@@ -1,101 +1,39 @@
-# Release Notes - Version 6.0.0
+# Release Notes Draft
 
-**Release Date**: 2026-01-30
+**Target Version**: Next release after v19.0.0
+**Release Date**: TBD
 
-Version 6.0.0 is a major feature release that adds comprehensive enhancements to Old Reddit Enhanced. This release includes dark mode support, enhanced nag blocking, and powerful content filtering capabilities.
+This draft captures the current unreleased work that is ready to be turned into store copy once the release version is finalized.
 
-## 🎨 Dark Mode & Theming
+## Highlights
 
-### Dark Mode for old.reddit.com
+- **Switch All Tabs** - Added popup actions to switch open Reddit tabs to old or new Reddit in one click.
+- **Audit hardening** - Implemented 20 fixes across security, reliability, performance, and accessibility.
+- **Staged packaging** - Build and Firefox validation now run against a staged extension payload, with required locale files and package verification checks.
+- **Docs cleanup** - README, roadmap, contributor guidance, and release automation docs now reflect the implemented feature set and current support boundaries.
 
-Experience old Reddit with a beautiful dark theme that's easy on your eyes.
+## User-Facing Changes
 
-- **Auto mode** - Automatically switches between light and dark based on your system preference
-- **Manual modes** - Choose Light, Dark, or OLED Black (pure black #000 for OLED screens)
-- **Real-time switching** - Toggle between modes instantly without reloading the page
-- **Comprehensive styling** - Works on all pages: feeds, comments, user profiles, search results, and more
-- **Syncs across devices** - Your preference syncs when extension sync is enabled
+- Fixed `/videos/<id>/<slug>/` redirects so they land on the correct old Reddit comments page.
+- Improved comment tooling with shipped breadcrumbs, in-thread search, and comment bookmarks now documented as current features.
+- Added switch-all-tabs controls in the popup for batch migration between old and new Reddit.
 
-### Auto-collapse Bot Comments
+## Reliability and Maintenance
 
-Bot comments (AutoModerator, RemindMeBot, etc.) are automatically collapsed to reduce clutter.
+- Rebuilt service-worker tab state from persisted session rules after MV3 restarts.
+- Fixed storage race conditions and nested-merge data loss in settings updates.
+- Reduced unnecessary polling and layout thrashing in comment/feed features.
+- Added staged build verification to ensure packaged artifacts include `_locales/` and exclude repo-only files.
 
-- Supports 13 common bots
-- Uses old Reddit's native collapse mechanism
-- Can be disabled in options if preferred
+## Validation Status
 
-## 🚫 Enhanced Nag & Banner Blocking
+- `npm run lint`
+- `npm run format:check`
+- `npm test` (940 tests across 37 suites)
+- `make`
 
-Block Reddit's annoying prompts and banners with granular controls.
+## Follow-Up Before Release
 
-### Granular Category Controls
-
-- **Login prompts** - Hide modal overlays asking you to log in
-- **Email verification** - Remove email verification nag banners
-- **Premium banners** - Block Reddit Premium/Gold promotional content
-- **App prompts** - Hide mobile app download prompts
-
-### Smart Blocking
-
-- 40+ CSS selectors covering various nag types
-- MutationObserver watches for dynamically inserted nags
-- Individual toggles let you enable/disable each category
-
-## 🎯 Content Filtering
-
-Powerful filtering tools to customize your Reddit experience.
-
-### Subreddit Muting
-
-Hide posts from specific subreddits on /r/all and /r/popular.
-
-- **Context menu integration** - Right-click any subreddit link to mute it
-- **Tag-based UI** - Visual chips make it easy to see and manage your mute list
-- **Import/Export** - Backup and share your mute lists as JSON
-- **Real-time filtering** - Posts disappear immediately without page reload
-- Supports up to 100 muted subreddits
-
-### Keyword Muting
-
-Filter posts by keywords or phrases in their titles.
-
-- **Smart matching** - Word boundary matching prevents false positives
-  - Muting "cat" won't hide posts about "catch" or "vacation"
-- **Case-sensitive option** - Toggle between case-sensitive and case-insensitive matching
-- **Multi-word phrases** - Filter phrases like "breaking news" or "spoiler alert"
-- **Import/Export** - Backup and share keyword lists
-- Supports up to 200 muted keywords
-
-### Domain Muting
-
-Filter posts linking to specific websites.
-
-- **Wildcard subdomains** - `*.example.com` matches all subdomains
-- **Automatic normalization** - Removes https://, http://, www. automatically
-- **Import/Export** - Backup and share domain lists
-- Supports up to 100 muted domains
-
-## 🛠️ Technical Improvements
-
-- **Performance optimized** - 100ms debounced MutationObserver for smooth performance
-- **Storage schema extensions** - New typed accessor methods for all settings
-- **Cross-browser sync** - All new settings sync across devices
-- **Zero ESLint errors** - Clean, maintainable code
-- **120 tests passing** - Comprehensive test coverage
-
-## 📦 Installation
-
-- **Chrome/Edge**: [Chrome Web Store](https://chrome.google.com/webstore/detail/old-reddit-redirect/dneaehbmnbhcippjikoajpoabadpodje)
-- **Firefox**: [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/old-reddit-redirect)
-
-## 🐛 Bug Reports
-
-Found an issue? [Report it on GitHub](https://github.com/jerdaw/old-reddit-enhanced/issues)
-
-## 🙏 Acknowledgments
-
-This release implements features inspired by community feedback and competitive analysis of similar extensions. Special thanks to all users who provided suggestions and bug reports.
-
----
-
-**Full Changelog**: [v5.0.0...v6.0.0](https://github.com/jerdaw/old-reddit-enhanced/compare/v5.0.0...v6.0.0)
+- Choose the release version number and finalize store copy.
+- Decide whether Firefox publishing remains enabled with the current MV3 compatibility gap.
+- Triage remaining dev-only `npm audit` findings that require future tooling upgrades.

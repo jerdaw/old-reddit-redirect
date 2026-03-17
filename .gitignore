@@ -1,5 +1,6 @@
 _metadata
 node_modules
+build
 *.swp
 *.zip
 .DS_Store

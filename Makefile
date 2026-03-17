@@ -1,17 +1,16 @@
-.PHONY: run clean
+.PHONY: all package-stage run clean
 
-old-reddit-enhanced.zip: manifest.json rules.json src/ modules/ img/ LICENSE.txt
-	zip -r old-reddit-enhanced.zip \
-		manifest.json \
-		rules.json \
-		src/ \
-		modules/ \
-		img/icon*.png \
-		LICENSE.txt \
-		-x "*.DS_Store"
+all: old-reddit-enhanced.zip
+
+package-stage: manifest.json rules.json src/ modules/ img/ _locales/ LICENSE.txt scripts/build-package.js
+	node scripts/build-package.js --stage-dir build/package
+
+old-reddit-enhanced.zip: package-stage scripts/check-package.js
+	node scripts/build-package.js --stage-dir build/package --zip old-reddit-enhanced.zip
+	node scripts/check-package.js --stage-dir build/package --zip old-reddit-enhanced.zip
 
 run:
 	npx web-ext run
 
 clean:
-	rm -f *.zip
+	rm -rf build *.zip

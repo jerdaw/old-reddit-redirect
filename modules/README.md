@@ -454,7 +454,7 @@ describe("Custom Feature", () => {
 
 - Add feature to this README
 - Document in `CHANGELOG.md`
-- Update `CLAUDE.md` if needed
+- Update `AGENTS.md` if contributor or architecture guidance needs to change
 
 ## Testing Modules
 
@@ -593,7 +593,7 @@ See detailed migration documentation in `docs/migration/`:
 - `PHASE-7-COMPLETE.md` - Legacy code removal
 
 **Timeline:** Completed in 1 day (2026-02-04)
-**Result:** 13.8% smaller, 830/830 tests passing, zero regressions
+**Result:** 13.8% smaller, 938 tests passing today, zero known migration regressions
 
 ## Future Optimization Opportunities
 
@@ -607,5 +607,5 @@ See detailed migration documentation in `docs/migration/`:
 For questions or issues with the modular architecture:
 
 - Check migration docs in `docs/migration/`
-- Review CLAUDE.md for architecture overview
+- Review `AGENTS.md` for architecture overview
 - Open an issue on GitHub

@@ -2,20 +2,20 @@
 
 > **Purpose**: Track completed work and plan future enhancements for Old Reddit Enhanced
 >
-> **Reference**: See `docs/SINK-IT-FEATURE-ANALYSIS.md` for competitive analysis
+> **Reference**: See `docs/archive/SINK-IT-FEATURE-ANALYSIS.md` for competitive analysis
 
 ---
 
 ## Executive Summary
 
 **Current Version (manifest.json)**: 19.0.0
-**Status**: Released through v19.0.0; additional work may be in `CHANGELOG.md#Unreleased`
+**Status**: Released through v19.0.0 with release-readiness, audit, and packaging work queued in `CHANGELOG.md#Unreleased`
 **Architecture**: Manifest V3, modular ES6 with lazy loading
 **Bundle Size**: 156KB (13.8% reduction from v18)
-**Test Coverage**: See `npm test` output for current counts
+**Test Coverage**: 940 tests across 37 suites
 
-**Latest Addition (unreleased)**: Security/reliability audit (20 fixes), Switch All Tabs
-**Next Focus**: Stabilize and ship items in `CHANGELOG.md#Unreleased`
+**Latest Addition (unreleased)**: Security/reliability audit (20 fixes), Switch All Tabs, staged packaging/CI cleanup
+**Next Focus**: Prepare the next release and resolve the remaining support/maintenance decisions
 
 ---
 
@@ -209,7 +209,9 @@ Core features released through v19.0.0:
 - Collapsed comment indicators (striped pattern)
 - Auto-hide mode for reduced clutter
 
-### (Draft) Phase 15: Advanced Navigation (v20.0)
+### Phase 15: Advanced Navigation (implemented in current codebase)
+
+These features are already implemented, wired into comment-page loading, and covered by tests. The remaining work is release positioning and documentation polish, not core implementation.
 
 **Breadcrumbs**:
 
@@ -238,7 +240,9 @@ Core features released through v19.0.0:
 - Ko-fi and GitHub Sponsors integration
 - Non-intrusive reminders
 
-### (Draft) Phase 16: Content Discovery (v21.0)
+### Phase 16: Content Discovery (partially implemented / experimental)
+
+Related posts and smart collections exist in the runtime, but they are still lightly surfaced and should be treated as experimental until their UX and release positioning are finalized.
 
 **Related Posts**:
 
@@ -260,7 +264,9 @@ Core features released through v19.0.0:
 </details>
 
 <details>
-<summary>(Draft) Phase 8: Community & Collaboration (v22.0)</summary>
+<summary>Phase 8: Community & Collaboration (partially implemented / experimental)</summary>
+
+Marketplace browsing, subscription storage, issue reporting, and DOM monitoring exist today, but this area still needs release-positioning cleanup and clearer support boundaries.
 
 **Shared Filter Lists**:
 
@@ -290,17 +296,11 @@ Core features released through v19.0.0:
 
 ## Current Focus: Unreleased
 
-### Phase 18: Internationalization (i18n)
+### Release Preparation
 
-**Timeline**: 3-4 weeks
-**Focus**: Make the extension accessible to a global audience by translating the UI and handling text direction.
-
-| Feature                        | Description                                                    | Impact        |
-| ------------------------------ | -------------------------------------------------------------- | ------------- |
-| **Translation Infrastructure** | Implement `_locales` support and i18n helper functions         | Foundation    |
-| **UI Text Extraction**         | Extract hardcoded strings from HTML and JS into messages.json  | Preparation   |
-| **Language Selection**         | UI to override browser language preference                     | User Control  |
-| **RTL Support**                | CSS updates for Right-to-Left languages (Arabic, Hebrew, etc.) | Accessibility |
+- Ship the current unreleased feature and maintenance work already tracked in `CHANGELOG.md`.
+- Decide whether Firefox remains a publish target and, if so, resolve the remaining MV3/service-worker compatibility gap.
+- Reduce current dev-only audit warnings with nonbreaking dependency updates and schedule breaking tooling upgrades separately.
 
 ### Stabilization (Completed 2026-02-15)
 
@@ -309,6 +309,12 @@ Archived implementation plan: `docs/archive/2026-02-15-v23-stabilization-plan.md
 - Restored project-standard `src/pages/**` script architecture and fixed Options/Popup wiring regressions.
 - Established i18n foundation (language override, RTL-aware dir/lang, locale catalogs, key-drift tests).
 - Localized Options/Popup UI and key runtime messages to locale-backed `msg()` keys.
+
+### Near-Term Follow-Up
+
+- Complete multi-locale i18n rollout beyond the existing English-only foundation.
+- Decide whether experimental discovery/community features should be promoted, hidden, or further scoped.
+- Keep packaging and staged-artifact validation covered by automated tests as release automation evolves.
 
 ---
 
@@ -370,11 +376,11 @@ See `CONTRIBUTING.md` for development guidelines.
 
 ## References
 
-- **Competitive Analysis**: `docs/SINK-IT-FEATURE-ANALYSIS.md`
+- **Competitive Analysis**: `docs/archive/SINK-IT-FEATURE-ANALYSIS.md`
 - **Contributing Guide**: `CONTRIBUTING.md`
-- **Architecture**: `CLAUDE.md`
-- **Migration Docs**: `MIGRATION-COMPLETE.md`, `PHASE-1-COMPLETE.md` through `PHASE-7-COMPLETE.md`
+- **Architecture**: `modules/README.md`
+- **Migration Docs**: `docs/migration/MIGRATION-COMPLETE.md`, `docs/migration/PHASE-1-COMPLETE.md` through `docs/migration/PHASE-7-COMPLETE.md`
 
 ---
 
-_Last updated: 2026-02-26_
+_Last updated: 2026-03-16_

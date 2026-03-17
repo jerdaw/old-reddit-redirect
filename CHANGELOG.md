@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Staged extension packaging**: Build and Firefox validation now operate on a staged extension payload that includes root `_locales/`, excludes repo-only files, and verifies required package contents before release artifacts are used
 - **Dependabot auto-merge**: Weekly grouped dev-dependency updates (patch/minor) are now squash-merged automatically once CI passes; major updates require manual review
 - **Options page sidebar navigation**: Sticky sidebar with anchor links to all settings sections, IntersectionObserver-based active highlighting, and debounced search filtering
 - **Firefox compatibility CI**: Added `web-ext lint` step to CI workflow for Firefox manifest validation
@@ -16,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Background.js test suite**: 10 tests covering session rule recovery, message dispatch, tab disable/enable cycle, and toggle behavior
 - **Storage helpers test suite**: 5 tests for concurrent write serialization and deep merge correctness
 - **Integration test suite**: 10 tests for cross-module interactions, storage round-trips, and error resilience
+- **Package scripts test suite**: 2 tests covering staged package contents and zip verification checks
 
 ### Fixed
 
@@ -46,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Visual feedback showing count of switched tabs
 
 ### Changed
+
+- **CI/release Firefox gating**: Main CI now treats Firefox compatibility linting as advisory while Firefox publishing remains explicitly gated by staged-package validation in the release workflow
+- **Documentation status cleanup**: README and ROADMAP now reflect shipped comment breadcrumbs/search/bookmarks, partial discovery/community work, and current release-readiness focus
 
 #### Rebrand: Old Reddit Redirect → Old Reddit Enhanced (2026-02-24)
 

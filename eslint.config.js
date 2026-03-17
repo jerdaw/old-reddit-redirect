@@ -76,6 +76,7 @@ export default [
   },
   {
     ignores: [
+      "build/**",
       "node_modules/**",
       "*.zip",
       "_metadata/**",

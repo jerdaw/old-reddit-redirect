@@ -31,12 +31,12 @@ This extension uses a **modular ES6 architecture** (v19.0.0+) with lazy loading:
 - **Conditional loading**: Optional features only load when enabled
 - **No bundler**: Native ES6 modules for simple builds and easy debugging
 
-See `CLAUDE.md` for complete architectural details and patterns.
+See `AGENTS.md` for complete architectural details and contributor rules.
 
 ### Testing Your Changes
 
 1. Make your changes to the source files
-2. Run automated tests: `npm test` (860 tests across 26 suites)
+2. Run automated tests: `npm test` (940 tests across 37 suites)
 3. Run linting and formatting:
    ```bash
    npm run lint:fix
@@ -91,12 +91,12 @@ See `CLAUDE.md` for complete architectural details and patterns.
 
 **Testing & Documentation:**
 
-- `tests/` - Comprehensive test suite (860 tests across 26 suites)
-- `CLAUDE.md` - Complete architecture guide for AI coding assistants
-- `MIGRATION-COMPLETE.md` - Modular architecture migration summary
+- `tests/` - Comprehensive test suite (940 tests across 37 suites)
+- `AGENTS.md` - Complete architecture and contributor guide
+- `docs/migration/MIGRATION-COMPLETE.md` - Modular architecture migration summary
 - `ROADMAP.md` - Feature roadmap and release planning
 
-See `CLAUDE.md` for complete architecture documentation.
+See `AGENTS.md` for complete architecture documentation.
 
 ## Submitting Changes
 
@@ -161,10 +161,10 @@ When adding new features to the extension, follow the modular architecture patte
 4. **Add comprehensive tests:**
    - Create `tests/my-feature.test.js`
    - Cover initialization, edge cases, and error handling
-   - Run `npm test` to ensure all 860+ tests still pass
+   - Run `npm test` to ensure all 940+ tests still pass
 
 5. **Update documentation:**
-   - Add feature description to `CLAUDE.md`
+   - Add feature description to `AGENTS.md` when architecture guidance changes
    - Update `ROADMAP.md` with version and phase info
 
 **Key patterns:**
@@ -174,7 +174,12 @@ When adding new features to the extension, follow the modular architecture patte
 - Export both init functions AND individual functions (for cross-module integration)
 - Use `requestIdleCallback` for non-critical operations
 
-See `MIGRATION-COMPLETE.md` for detailed migration patterns and learnings.
+See `docs/migration/MIGRATION-COMPLETE.md` for detailed migration patterns and learnings.
+
+## Attribution Policy
+
+- Only human contributors may be credited as authors or contributors in commits, docs, code comments, release notes, or trailers.
+- Do not add non-human attribution of any kind.
 
 ## Adding New Redirect Rules
 

@@ -87,6 +87,15 @@
   - Supports imgur, i.redd.it, and other common hosts
   - Click to expand/collapse
   - Works with jpg, png, gif, webp formats
+- **Breadcrumb navigation** - Sticky ancestor trail for deep threads
+  - Shows the current comment path while scrolling
+  - Click any ancestor to jump back up the thread
+- **Comment search** - Search within the current thread
+  - Open with `Ctrl+Shift+F` / `Cmd+Shift+F`
+  - Highlights matches and provides next/previous navigation
+- **Comment bookmarks** - Save important comments for later in the thread
+  - Bookmark buttons are added to comment action rows
+  - Floating bookmark navigation appears when saved comments are present
 
 ### User Experience Polish
 
@@ -170,6 +179,13 @@
 - **URL testing tool** - Check if a URL would redirect before visiting
 - **Import/export settings** - Backup and restore configuration
 
+### Community Tools
+
+- **Shared filter list subscriptions** - Subscribe to community-curated subreddit, keyword, and domain lists
+  - Manage current subscriptions from the options page
+  - Browse available lists in the built-in marketplace page
+- **Issue reporter** - Open pre-filled GitHub issue links for broken selectors and general bugs
+
 ### Bug Fixes & Quality
 
 - **Fix /videos/ links** redirecting to 404 pages ([#176](https://github.com/tom-james-watson/old-reddit-redirect/issues/176))
@@ -177,7 +193,7 @@
 - **Storage race condition fix** - Prevents data corruption
 - **Proper clipboard API** - Copy links reliably in MV3
 - **Centralized logging** - Better debugging with contextual errors
-- **Comprehensive test suite** - Vitest tests for rules and patterns
+- **Comprehensive test suite** - 940 Vitest tests across 37 suites
 
 [Chrome extension](https://chrome.google.com/webstore/detail/old-reddit-redirect/dneaehbmnbhcippjikoajpoabadpodje)
 

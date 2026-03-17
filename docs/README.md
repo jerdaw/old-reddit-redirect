@@ -8,6 +8,7 @@ Significant architectural and project decisions:
 
 - **[ADR-001](adr/001-rebrand-to-old-reddit-enhanced.md)** — Rebrand to Old Reddit Enhanced (2026-02-24)
 - **[ADR-002](adr/002-comprehensive-audit-2026-02.md)** — Comprehensive security, reliability, and performance audit (2026-02-26)
+- **[ADR-003](adr/003-staged-packaging-and-firefox-validation.md)** — Stage release artifacts before zipping and scope Firefox validation to the packaged extension (2026-03-16)
 
 ## Migration Documentation (`migration/`)
 
@@ -48,18 +49,17 @@ Historical planning and implementation documents:
 
 These documents are kept for historical reference but represent completed work.
 
-## Planning (`planning/`)
-
-Short-lived implementation/maintenance plans that are actively being worked. When a plan is complete, it should be archived into `archive/`.
-
 ## Active Documentation (root directory)
 
 For actively maintained documentation, see the project root:
 
 - **README.md** - Project overview and installation
-- **AGENTS.md** - AI coding agent instructions
+- **AGENTS.md** - Contributor and automation instructions
 - **CHANGELOG.md** - User-facing version history
 - **CONTRIBUTING.md** - Contributor guidelines
 - **ROADMAP.md** - Future plans and priorities
+- **RELEASE_NOTES.md** - Store/release copy and highlights
 - **PRIVACY.md** - Privacy policy
 - **LICENSE.txt** - MIT License
+
+Temporary implementation plans should live in the project root while active and be moved into `docs/archive/` once completed.
