@@ -262,6 +262,7 @@ Shared filter list subscriptions, marketplace browsing, and DOM monitoring were 
 - Ship the current unreleased feature and maintenance work already tracked in `CHANGELOG.md`.
 - Keep Chrome and Firefox desktop artifacts validated from browser-specific staged packages.
 - Reduce existing Firefox lint warning volume from legacy `innerHTML` usage where practical.
+- Update GitHub Actions dependencies/runtime before the announced Node 24 switchover for JavaScript actions.
 - Reduce current dev-only audit warnings with nonbreaking dependency updates and schedule breaking tooling upgrades separately.
 
 ### Stabilization (Completed 2026-02-15)

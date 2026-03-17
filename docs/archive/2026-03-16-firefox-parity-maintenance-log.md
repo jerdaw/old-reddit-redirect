@@ -39,6 +39,7 @@ Scope: Complete the Firefox desktop parity/product-scope cleanup pass and reconc
 - [ ] Reduce current `web-ext lint` warning volume from existing `innerHTML` usage where practical
 - [ ] Add Firefox data collection metadata if/when AMO makes `browser_specific_settings.gecko.data_collection_permissions` mandatory
 - [ ] Continue monitoring GitHub Actions usage and avoid adding quota-heavy jobs until needed
+- [ ] Update GitHub Actions dependencies/runtime before the announced Node 24 switchover for JavaScript actions
 
 ## Notes
 
