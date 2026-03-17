@@ -204,22 +204,6 @@
             back" option
           </p>
         </div>
-
-        <div class="option-row">
-          <label for="language-override" data-i18n="opt_i18n_lang_label"
-            >Interface language</label
-          >
-          <select id="language-override" class="select-input">
-            <option value="auto" data-i18n="opt_i18n_auto">
-              Auto (browser default)
-            </option>
-            <option value="en" data-i18n="opt_i18n_en">English</option>
-          </select>
-          <p class="option-description" data-i18n="opt_i18n_desc">
-            Override UI language for extension pages. "Auto" follows your
-            browser language.
-          </p>
-        </div>
       </section>
 
       <!-- Dark Mode -->
@@ -1987,10 +1971,6 @@
           >
             📥 Export List
           </button>
-          <button class="button secondary" id="share-muted">
-            <span class="icon">🔗</span>
-            <span data-i18n="opt_muted_share">Share List</span>
-          </button>
           <button
             class="button secondary"
             id="import-muted"
@@ -2250,38 +2230,6 @@
             accept=".json"
             style="display: none"
           />
-        </div>
-      </section>
-
-      <!-- Community Lists -->
-      <section class="setting">
-        <h2 data-i18n="opt_comm_list_heading">Community Lists</h2>
-        <p class="section-description" data-i18n="opt_comm_list_desc">
-          Subscribe to shared filter lists curated by the community.
-        </p>
-
-        <div class="option-row">
-          <button
-            class="button primary"
-            id="browse-marketplace"
-            data-i18n="opt_comm_browse"
-          >
-            Browse Marketplace
-          </button>
-        </div>
-
-        <div class="whitelist-container">
-          <h3 data-i18n="opt_comm_subs_heading">Your Subscriptions</h3>
-          <ul id="subscription-list" class="tag-list">
-            <!-- Populated by JS -->
-          </ul>
-          <p
-            class="empty-state"
-            id="subscriptions-empty"
-            data-i18n="opt_comm_subs_empty"
-          >
-            No subscriptions yet. Visit the marketplace to find lists.
-          </p>
         </div>
       </section>
 
@@ -3119,7 +3067,6 @@
     <script src="../../core/storage-operations.js"></script>
     <script src="../../core/storage-migration.js"></script>
     <script src="../../core/storage.js"></script>
-    <script src="../../core/i18n.js"></script>
     <script src="../../content/suggestions.js"></script>
     <script src="../../core/frontends.js"></script>
     <script src="options.js"></script>

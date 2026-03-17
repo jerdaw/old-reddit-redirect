@@ -783,8 +783,14 @@ if (typeof importScripts === "function") {
   async function ensureOffscreenDocument() {
     if (offscreenDocumentCreated) return;
 
+    const offscreenApi = chrome["offscreen"];
+    const createDocument = offscreenApi?.["createDocument"];
+    if (typeof createDocument !== "function") {
+      throw new Error("Offscreen API is unavailable");
+    }
+
     try {
-      await chrome.offscreen.createDocument({
+      await createDocument.call(offscreenApi, {
         url: "src/content/offscreen.html",
         reasons: ["CLIPBOARD"],
         justification: "Copy Reddit link to clipboard",

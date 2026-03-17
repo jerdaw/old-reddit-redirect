@@ -5,8 +5,10 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "fs";
 import { dirname, join, resolve } from "path";
 import { execFileSync } from "child_process";
@@ -24,8 +26,13 @@ const rootDir = process.cwd();
 const stageDir = resolve(rootDir, getArg("--stage-dir") || "build/package");
 const zipPathArg = getArg("--zip");
 const zipPath = zipPathArg ? resolve(rootDir, zipPathArg) : null;
+const target = getArg("--target") || "chrome";
 
-const FILES_TO_COPY = ["manifest.json", "rules.json", "LICENSE.txt"];
+if (!["chrome", "firefox"].includes(target)) {
+  throw new Error(`Unsupported target "${target}". Use chrome or firefox.`);
+}
+
+const FILES_TO_COPY = ["rules.json", "LICENSE.txt"];
 const DIRECTORIES_TO_COPY = ["src", "modules", "_locales"];
 const REQUIRED_STAGE_FILES = [
   "manifest.json",
@@ -57,6 +64,33 @@ function copyEntry(relativePath) {
 
   mkdirSync(dirname(targetPath), { recursive: true });
   cpSync(sourcePath, targetPath, { recursive: true });
+}
+
+function buildManifest() {
+  const manifest = JSON.parse(
+    readFileSync(resolve(rootDir, "manifest.json"), "utf8")
+  );
+
+  if (target === "firefox") {
+    manifest.background = {
+      scripts: ["src/core/background.js"],
+    };
+    manifest.permissions = (manifest.permissions || []).filter(
+      (permission) => permission !== "offscreen"
+    );
+
+    if (manifest.browser_specific_settings?.gecko_android) {
+      delete manifest.browser_specific_settings.gecko_android;
+    }
+  }
+
+  return manifest;
+}
+
+function writeManifest() {
+  const targetPath = resolve(stageDir, "manifest.json");
+  mkdirSync(dirname(targetPath), { recursive: true });
+  writeFileSync(targetPath, `${JSON.stringify(buildManifest(), null, 2)}\n`);
 }
 
 function copyIcons() {
@@ -95,6 +129,8 @@ function stagePackage() {
   rmSync(stageDir, { recursive: true, force: true });
   mkdirSync(stageDir, { recursive: true });
 
+  writeManifest();
+
   for (const filePath of FILES_TO_COPY) {
     copyEntry(filePath);
   }
@@ -129,7 +165,7 @@ try {
 
   createZip();
 
-  console.log(`Staged extension at ${stageDir}`);
+  console.log(`Staged ${target} extension at ${stageDir}`);
   if (zipPath) {
     console.log(`Created package ${zipPath}`);
   }

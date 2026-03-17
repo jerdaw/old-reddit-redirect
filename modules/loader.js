@@ -41,20 +41,6 @@ export async function initializeFeatures() {
       initCompliance(),
     ]);
 
-    // Phase 2b: DevTools & Monitoring
-    try {
-      const { startDomMonitor, checkCriticalSelectors } =
-        await import("./devtools/dom-monitor.js");
-      startDomMonitor();
-      checkCriticalSelectors();
-    } catch (e) {
-      if (typeof console.warn === "function") {
-        console.warn("[ORE] DOM Monitor failed to start", e);
-      } else if (typeof console.log === "function") {
-        console.log("[ORE] DOM Monitor failed to start", e);
-      }
-    }
-
     // Phase 3: Comment modules (lazy load for comment pages)
     if (isCommentsPage()) {
       debugLog("[ORE] Module loader: Comments page detected, loading features");
@@ -72,11 +58,6 @@ export async function initializeFeatures() {
     // Phase 4: Optional features (lazy load when enabled)
     const { initOptionalFeatures } = await import("./optional/index.js");
     await initOptionalFeatures();
-
-    // Phase 5: Discovery modules (load if enabled)
-    debugLog("[ORE] Module loader: Loading discovery features");
-    const { initDiscovery } = await import("./discovery/index.js");
-    await initDiscovery();
 
     // Auto-collapse bot comments (part of dark mode)
     const { autoCollapseBotComments } = await import("./core/dark-mode.js");

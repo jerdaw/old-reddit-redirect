@@ -406,6 +406,13 @@
     set: (...args) => StorageOps.set(...args),
 
     /**
+     * Remove a value from storage
+     * @param {string | string[]} key - The key or keys to remove
+     * @returns {Promise<void>}
+     */
+    remove: (...args) => StorageOps.remove(...args),
+
+    /**
      * Get all data from storage
      * @returns {Promise<Object>} All stored data
      */
@@ -705,23 +712,6 @@
     },
 
     /**
-     * Get i18n preferences
-     * @returns {Promise<Object>}
-     */
-    async getI18n() {
-      return this.get("i18n", DEFAULTS.i18n);
-    },
-
-    /**
-     * Set i18n preferences
-     * @param {Object} prefs
-     * @returns {Promise<void>}
-     */
-    async setI18n(prefs) {
-      return this.set("i18n", prefs);
-    },
-
-    /**
      * Get sync configuration
      * @returns {Promise<Object>}
      */
@@ -750,6 +740,7 @@
       return StorageMig.migrateFromLegacy(
         this.getAll.bind(this),
         this.set.bind(this),
+        this.remove.bind(this),
         this.initialize.bind(this)
       );
     },
@@ -2480,23 +2471,6 @@
      */
     async setBookmarks(bookmarks) {
       return this.set("bookmarks", bookmarks);
-    },
-
-    /**
-     * Get discovery settings
-     * @returns {Promise<Object>}
-     */
-    async getDiscovery() {
-      return this.get("discovery", DEFAULTS.discovery);
-    },
-
-    /**
-     * Set discovery settings
-     * @param {Object} discovery
-     * @returns {Promise<void>}
-     */
-    async setDiscovery(discovery) {
-      return this.set("discovery", discovery);
     },
   };
 

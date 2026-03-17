@@ -15,7 +15,7 @@
   }
 
   // Schema version for future migrations
-  const SCHEMA_VERSION = 3;
+  const SCHEMA_VERSION = 4;
 
   // Application Constants
   const MAX_USER_TAGS = 500;
@@ -51,12 +51,10 @@
     "readingHistory",
     "nsfwControls",
     "commentMinimap",
-    "i18n",
     "compliance",
     "breadcrumbs",
     "commentSearch",
     "bookmarks",
-    "discovery",
   ];
 
   // Default configuration
@@ -385,9 +383,6 @@
       enabled: false,
       lastSync: null,
     },
-    i18n: {
-      languageOverride: "auto", // "auto" or explicit locale code (e.g., "en")
-    },
     compliance: {
       ageVerificationEnabled: false,
       lastVerified: 0,
@@ -404,16 +399,6 @@
       enabled: true,
       maxBookmarks: 50,
       entries: [], // Array of { id, url, title, timestamp, author, contentSnippet }
-    },
-    discovery: {
-      enabled: true,
-      relatedPosts: true,
-      collections: true,
-      smartCollections: true,
-    },
-    community: {
-      subscriptions: [], // Array of { id, url, name, lastUpdated, filters: {} }
-      contributions: [], // Array of submitted issues
     },
   };
 

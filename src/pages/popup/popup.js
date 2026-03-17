@@ -25,33 +25,14 @@
   };
 
   function msg(key, substitutions) {
-    if (window.ORRI18n?.msg) {
-      return window.ORRI18n.msg(key, substitutions);
-    }
     return chrome.i18n.getMessage(key, substitutions) || key;
   }
 
-  function applyDocumentLanguageAndDirection() {
-    if (window.ORRI18n?.applyDocumentLanguageAndDirection) {
-      window.ORRI18n.applyDocumentLanguageAndDirection();
-      return;
-    }
-
-    const uiLanguage = (chrome.i18n.getUILanguage?.() || "en").toLowerCase();
-    const rtlPrefixes = ["ar", "he", "fa", "ur", "ps", "dv", "ku", "yi"];
-    const isRtl = rtlPrefixes.some(
-      (prefix) => uiLanguage === prefix || uiLanguage.startsWith(`${prefix}-`)
-    );
-    document.documentElement.lang = uiLanguage;
-    document.documentElement.dir = isRtl ? "rtl" : "ltr";
+  function applyDocumentLanguage() {
+    document.documentElement.lang = "en";
   }
 
   function localizePage() {
-    if (window.ORRI18n?.localizePage) {
-      window.ORRI18n.localizePage();
-      return;
-    }
-
     document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
       const key = el.getAttribute("data-i18n-aria-label");
       const text = msg(key);
@@ -135,10 +116,7 @@
    * Initialize popup
    */
   async function init() {
-    if (window.ORRI18n?.init) {
-      await window.ORRI18n.init();
-    }
-    applyDocumentLanguageAndDirection();
+    applyDocumentLanguage();
     localizePage();
     await loadState();
     await loadStats();

@@ -179,11 +179,8 @@
 - **URL testing tool** - Check if a URL would redirect before visiting
 - **Import/export settings** - Backup and restore configuration
 
-### Community Tools
+### Support Tools
 
-- **Shared filter list subscriptions** - Subscribe to community-curated subreddit, keyword, and domain lists
-  - Manage current subscriptions from the options page
-  - Browse available lists in the built-in marketplace page
 - **Issue reporter** - Open pre-filled GitHub issue links for broken selectors and general bugs
 
 ### Bug Fixes & Quality
@@ -193,7 +190,7 @@
 - **Storage race condition fix** - Prevents data corruption
 - **Proper clipboard API** - Copy links reliably in MV3
 - **Centralized logging** - Better debugging with contextual errors
-- **Comprehensive test suite** - 940 Vitest tests across 37 suites
+- **Comprehensive test suite** - 925 Vitest tests across 37 suites
 
 [Chrome extension](https://chrome.google.com/webstore/detail/old-reddit-redirect/dneaehbmnbhcippjikoajpoabadpodje)
 
@@ -247,7 +244,7 @@ These paths don't exist on old Reddit and are allowed through:
 ## Development
 
 > [!NOTE]
-> This is a Manifest V3 extension, primarily targeting Chrome. Firefox support may vary.
+> This project targets Chrome and Firefox desktop. Firefox builds are packaged and validated separately because Firefox MV3 uses a different background runtime model.
 
 ### Prerequisites
 

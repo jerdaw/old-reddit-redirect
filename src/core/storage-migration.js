@@ -8,6 +8,7 @@
 (function () {
   // Assumes StorageSchema is already loaded
   const { SCHEMA_VERSION, DEFAULTS } = window.StorageSchema;
+  const DEPRECATED_KEYS = ["i18n", "discovery", "community"];
 
   /**
    * Handle Chrome runtime errors
@@ -27,29 +28,41 @@
      * @param {Function} initialize - Function to initialize storage
      * @returns {Promise<void>}
      */
-    async migrateFromLegacy(getAll, set, initialize) {
+    async migrateFromLegacy(getAll, set, remove, initialize) {
       const all = await getAll();
 
       // If schema version exists, no migration needed
-      if (all._schemaVersion) {
+      if (!all._schemaVersion) {
+        // Legacy version used DNR API for state, no storage
+        // Get current DNR state
+        const rulesets = await new Promise((resolve) => {
+          chrome.declarativeNetRequest.getEnabledRulesets((rs) => {
+            handleLastError();
+            resolve(rs || []);
+          });
+        });
+
+        const enabled = rulesets.includes("ruleset_1");
+
+        // Initialize with defaults and current enabled state
+        await set("_schemaVersion", SCHEMA_VERSION);
+        await set("enabled", enabled);
+        await initialize();
         return;
       }
 
-      // Legacy version used DNR API for state, no storage
-      // Get current DNR state
-      const rulesets = await new Promise((resolve) => {
-        chrome.declarativeNetRequest.getEnabledRulesets((rs) => {
-          handleLastError();
-          resolve(rs || []);
-        });
-      });
+      if (all._schemaVersion >= SCHEMA_VERSION) {
+        return;
+      }
 
-      const enabled = rulesets.includes("ruleset_1");
+      if (all._schemaVersion < 4) {
+        const keysToRemove = DEPRECATED_KEYS.filter((key) => key in all);
+        if (keysToRemove.length > 0) {
+          await remove(keysToRemove);
+        }
+      }
 
-      // Initialize with defaults and current enabled state
       await set("_schemaVersion", SCHEMA_VERSION);
-      await set("enabled", enabled);
-      await initialize();
     },
 
     /**

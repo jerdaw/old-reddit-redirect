@@ -47,33 +47,14 @@
   }
 
   function msg(key, substitutions) {
-    if (window.ORRI18n?.msg) {
-      return window.ORRI18n.msg(key, substitutions);
-    }
     return chrome.i18n.getMessage(key, substitutions) || key;
   }
 
-  function applyDocumentLanguageAndDirection() {
-    if (window.ORRI18n?.applyDocumentLanguageAndDirection) {
-      window.ORRI18n.applyDocumentLanguageAndDirection();
-      return;
-    }
-
-    const uiLanguage = (chrome.i18n.getUILanguage?.() || "en").toLowerCase();
-    const rtlPrefixes = ["ar", "he", "fa", "ur", "ps", "dv", "ku", "yi"];
-    const isRtl = rtlPrefixes.some(
-      (prefix) => uiLanguage === prefix || uiLanguage.startsWith(`${prefix}-`)
-    );
-    document.documentElement.lang = uiLanguage;
-    document.documentElement.dir = isRtl ? "rtl" : "ltr";
+  function applyDocumentLanguage() {
+    document.documentElement.lang = "en";
   }
 
   function localizePage() {
-    if (window.ORRI18n?.localizePage) {
-      window.ORRI18n.localizePage();
-      return;
-    }
-
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-i18n-placeholder");
       const text = msg(key);
@@ -129,7 +110,6 @@
     animateToggle: document.getElementById("animate-toggle"),
     showNotifications: document.getElementById("show-notifications"),
     showRedirectNotice: document.getElementById("show-redirect-notice"),
-    languageOverride: document.getElementById("language-override"),
     subredditInput: document.getElementById("subreddit-input"),
     addSubreddit: document.getElementById("add-subreddit"),
     whitelist: document.getElementById("whitelist"),
@@ -199,7 +179,6 @@
     mutedSubredditInput: document.getElementById("muted-subreddit-input"),
     addMutedSubreddit: document.getElementById("add-muted-subreddit"),
     exportMuted: document.getElementById("export-muted"),
-    shareMuted: document.getElementById("share-muted"),
     importMuted: document.getElementById("import-muted"),
     importMutedFile: document.getElementById("import-muted-file"),
 
@@ -208,7 +187,6 @@
     addKeyword: document.getElementById("add-keyword"),
     caseSensitive: document.getElementById("case-sensitive"),
     exportKeywords: document.getElementById("export-keywords"),
-    shareKeywords: document.getElementById("share-keywords"),
     importKeywords: document.getElementById("import-keywords"),
     importKeywordsFile: document.getElementById("import-keywords-file"),
 
@@ -216,14 +194,9 @@
     domainInput: document.getElementById("domain-input"),
     addDomain: document.getElementById("add-domain"),
     exportDomains: document.getElementById("export-domains"),
-    shareDomains: document.getElementById("share-domains"),
     importDomains: document.getElementById("import-domains"),
     importDomainsFile: document.getElementById("import-domains-file"),
 
-    // Community
-    browseMarketplace: document.getElementById("browse-marketplace"),
-    subscriptionList: document.getElementById("subscription-list"),
-    subscriptionsEmpty: document.getElementById("subscriptions-empty"),
     addMutedSubreddit: document.getElementById("add-muted-subreddit"),
     mutedList: document.getElementById("muted-list"),
     mutedEmpty: document.getElementById("muted-empty"),
@@ -444,10 +417,7 @@
    * Initialize options page
    */
   async function init() {
-    if (window.ORRI18n?.init) {
-      await window.ORRI18n.init();
-    }
-    applyDocumentLanguageAndDirection();
+    applyDocumentLanguage();
     localizePage();
     await loadAllSettings();
     attachListeners();
@@ -462,7 +432,6 @@
     await loadMainToggle();
     await loadStats();
     await loadUIPreferences();
-    await loadI18nSettings();
     await loadDarkModeSettings();
     await loadAccessibilitySettings();
     await loadReadingHistorySettings();
@@ -626,17 +595,6 @@
     elements.animateToggle.checked = prefs.animateToggle !== false;
     elements.showNotifications.checked = prefs.showNotifications || false;
     elements.showRedirectNotice.checked = prefs.showRedirectNotice || false;
-  }
-
-  /**
-   * Load i18n settings
-   */
-  async function loadI18nSettings() {
-    if (!elements.languageOverride) return;
-
-    const i18n = await window.Storage.getI18n();
-    const override = i18n?.languageOverride || "auto";
-    elements.languageOverride.value = override;
   }
 
   /**
@@ -4017,27 +3975,6 @@
   }
 
   /**
-   * Handle language override changes
-   */
-  async function handleLanguageOverrideChange() {
-    if (!elements.languageOverride) return;
-
-    const override = elements.languageOverride.value || "auto";
-    const current = await window.Storage.getI18n();
-    await window.Storage.setI18n({
-      ...current,
-      languageOverride: override,
-    });
-
-    if (window.ORRI18n?.setLanguageOverride) {
-      await window.ORRI18n.setLanguageOverride(override);
-    }
-
-    showToast(msg("opt_i18n_saved"));
-    setTimeout(() => location.reload(), 200);
-  }
-
-  /**
    * Handle dark mode preference changes
    */
   async function handleDarkModeChange() {
@@ -5727,12 +5664,6 @@
       "change",
       handleUIPreferenceChange
     );
-    if (elements.languageOverride) {
-      elements.languageOverride.addEventListener(
-        "change",
-        handleLanguageOverrideChange
-      );
-    }
   }
 
   /**
@@ -6128,169 +6059,6 @@
         handleTestUrl();
       }
     });
-
-    // Community
-    if (elements.shareMuted) {
-      elements.shareMuted.addEventListener("click", () =>
-        handleShareList("subreddits")
-      );
-    }
-    if (elements.shareKeywords) {
-      elements.shareKeywords.addEventListener("click", () =>
-        handleShareList("keywords")
-      );
-    }
-    if (elements.shareDomains) {
-      elements.shareDomains.addEventListener("click", () =>
-        handleShareList("domains")
-      );
-    }
-
-    if (elements.browseMarketplace) {
-      elements.browseMarketplace.addEventListener(
-        "click",
-        handleBrowseMarketplace
-      );
-    }
-  }
-
-  function exportCommunityList(type, list, metadata) {
-    const exportData = {
-      type: "ore-list",
-      contentType: type,
-      metadata: {
-        ...metadata,
-        version: "1.0",
-        timestamp: new Date().toISOString(),
-      },
-      items: list,
-    };
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${metadata.name.toLowerCase().replace(/\s+/g, "-")}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  /**
-   * Handle sharing a list
-   * @param {string} type - 'subreddits', 'keywords', 'domains'
-   */
-  async function handleShareList(type) {
-    try {
-      const settings = await window.Storage.get(null);
-      let list = [];
-      let name = "";
-
-      switch (type) {
-        case "subreddits":
-          list = settings.mutedSubreddits || [];
-          name = msg("opt_js_list_name_muted_subreddits");
-          break;
-        case "keywords":
-          list = settings.mutedKeywords || [];
-          name = msg("opt_js_list_name_muted_keywords");
-          break;
-        case "domains":
-          list = settings.mutedDomains || [];
-          name = msg("opt_js_list_name_muted_domains");
-          break;
-      }
-
-      if (!list || list.length === 0) {
-        showToast(msg("opt_js_toast_list_is_empty"), "error");
-        return;
-      }
-
-      const description = prompt(
-        msg("opt_js_prompt_enter_description_for_list", [String(name)]),
-        msg("opt_js_prompt_default_list_name", [String(name)])
-      );
-      if (description === null) return; // Cancelled
-
-      const author = prompt(
-        msg("opt_js_prompt_enter_name_handle_optional"),
-        msg("opt_js_author_anonymous")
-      );
-
-      exportCommunityList(type, list, {
-        name,
-        description,
-        author: author || msg("opt_js_author_anonymous"),
-      });
-
-      showToast(msg("opt_js_toast_list_exported_for_sharing"));
-    } catch (error) {
-      console.error(error);
-      showToast(msg("opt_js_toast_failed_to_share_list"), "error");
-    }
-  }
-
-  /**
-   * Handle browsing marketplace
-   */
-  function handleBrowseMarketplace() {
-    window.open("marketplace.html", "_blank");
-  }
-
-  /**
-   * Initialize community lists
-   */
-  async function initCommunityLists() {
-    const result = await chrome.storage.local.get("community");
-    const subscriptions = result.community?.subscriptions || [];
-    renderSubscriptions(subscriptions);
-  }
-
-  /**
-   * Render subscriptions list
-   */
-  function renderSubscriptions(subscriptions) {
-    if (!elements.subscriptionList) return;
-
-    elements.subscriptionList.innerHTML = "";
-
-    if (subscriptions.length === 0) {
-      if (elements.subscriptionsEmpty)
-        elements.subscriptionsEmpty.style.display = "block";
-      return;
-    }
-
-    if (elements.subscriptionsEmpty)
-      elements.subscriptionsEmpty.style.display = "none";
-
-    subscriptions.forEach((sub) => {
-      const li = document.createElement("li");
-      li.className = "tag-item";
-      li.innerHTML = `
-        <span class="tag-name">${sub.name}</span>
-        <span class="tag-meta" style="margin-left:8px;opacity:0.7">${escapeHtml(msg("opt_js_by_author", [String(sub.author)]))}</span>
-        <button class="remove-tag" data-id="${sub.id}" title="${msg("opt_js_action_unsubscribe")}">×</button>
-      `;
-
-      li.querySelector(".remove-tag").addEventListener("click", async () => {
-        if (
-          confirm(
-            msg("opt_js_confirm_unsubscribe_from_list", [String(sub.name)])
-          )
-        ) {
-          const data = await chrome.storage.local.get("community");
-          const newSubs = (data.community?.subscriptions || []).filter(
-            (s) => s.id !== sub.id
-          );
-          await chrome.storage.local.set({
-            community: { ...data.community, subscriptions: newSubs },
-          });
-          initCommunityLists();
-        }
-      });
-
-      elements.subscriptionList.appendChild(li);
-    });
   }
 
   /**
@@ -6549,9 +6317,6 @@
 
     // Layout Presets (has its own sub-function)
     initLayoutPresetsListeners();
-
-    // Community Lists
-    initCommunityLists();
 
     if (elements.reportIssueBtn) {
       elements.reportIssueBtn.addEventListener("click", () =>

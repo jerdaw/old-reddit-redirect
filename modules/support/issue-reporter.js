@@ -1,12 +1,12 @@
 /**
  * Issue Reporter Module
- * Generates pre-filled GitHub issue links for reporting broken selectors
+ * Generates pre-filled GitHub issue links for bug and broken-selector reports.
  */
 
 const REPO_URL = "https://github.com/jerdaw/old-reddit-enhanced/issues/new";
 
 /**
- * Open the issue reporter with pre-filled details
+ * Open the issue reporter with pre-filled details.
  * @param {string} type - 'selector' or 'bug'
  * @param {Object} details - Contextual details
  */
@@ -22,11 +22,10 @@ export function openIssueReporter(type = "bug", details = {}) {
     params.set("body", generateSelectorTemplate(details));
   } else {
     params.set("labels", "bug");
-    params.set("body", generateBugTemplate(details));
+    params.set("body", generateBugTemplate());
   }
 
-  const url = `${REPO_URL}?${params.toString()}`;
-  window.open(url, "_blank");
+  window.open(`${REPO_URL}?${params.toString()}`, "_blank");
 }
 
 function generateSelectorTemplate(details) {
@@ -48,15 +47,15 @@ function generateSelectorTemplate(details) {
 `;
 }
 
-function generateBugTemplate(_details) {
+function generateBugTemplate() {
   return `
 **Description**:
 <!-- Describe the bug -->
 
 **Steps to Reproduce**:
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 **Expected Behavior**:
 

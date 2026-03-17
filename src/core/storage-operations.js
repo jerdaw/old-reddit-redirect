@@ -85,6 +85,25 @@
     },
 
     /**
+     * Remove a value from storage.
+     * @param {string | string[]} key - The key or keys to remove
+     * @returns {Promise<void>}
+     */
+    async remove(key) {
+      await Promise.all(
+        ["local", "sync"].map(
+          (area) =>
+            new Promise((resolve) => {
+              chrome.storage[area].remove(key, () => {
+                handleLastError();
+                resolve();
+              });
+            })
+        )
+      );
+    },
+
+    /**
      * Get all data from storage
      * @returns {Promise<Object>} All stored data
      */

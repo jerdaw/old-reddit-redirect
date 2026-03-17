@@ -63,37 +63,3 @@ export async function importSettings(data) {
     return { success: false, message: error.message };
   }
 }
-
-/**
- * Export specific list (for community sharing)
- * @param {string} type - 'subreddits', 'keywords', 'domains', 'users'
- * @param {Array} list - The list data
- * @param {Object} metadata - Name, description, author
- */
-export function exportList(type, list, metadata) {
-  const exportData = {
-    type: "ore-list",
-    contentType: type,
-    metadata: {
-      ...metadata,
-      version: "1.0",
-      timestamp: new Date().toISOString(),
-    },
-    items: list,
-  };
-
-  const filename = `ore-${type}-${metadata.name.toLowerCase().replace(/\s+/g, "-")}.json`;
-
-  const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}

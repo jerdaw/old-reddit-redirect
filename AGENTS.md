@@ -9,21 +9,22 @@ Contributor and automation instructions for this repository.
 | Command                | Purpose                                  |
 | ---------------------- | ---------------------------------------- |
 | `npm ci`               | Install dependencies from lockfile       |
-| `npm test`             | Run test suite (940 tests)               |
+| `npm test`             | Run test suite (925 tests)               |
 | `npm run dev`          | Live-reload dev server                   |
 | `npm run lint:fix`     | Fix linting issues                       |
 | `npm run format`       | Format with Prettier                     |
 | `npm run lint:firefox` | Lint staged extension for Firefox checks |
 | `make`                 | Build verified extension zip             |
+| `make firefox`         | Build verified Firefox desktop zip       |
 
 ---
 
 ## Project Overview
 
-**Type:** Browser extension (Chrome-first, Firefox compatibility checked separately)
+**Type:** Browser extension (Chrome + Firefox desktop)
 **Purpose:** Enhances old.reddit.com with redirects, dark mode, content filtering, and more
 **API:** Manifest V3 with `declarativeNetRequest`
-**Tests:** Vitest (940 tests across 37 suites)
+**Tests:** Vitest (925 tests across 37 suites)
 
 ---
 
@@ -57,23 +58,23 @@ Contributor and automation instructions for this repository.
 
 ### Core Files
 
-| File                            | Purpose                                                      |
-| ------------------------------- | ------------------------------------------------------------ |
-| `manifest.json`                 | Extension manifest (V3) with ES module support               |
-| `rules.json`                    | Declarative net request redirect rules                       |
-| `src/core/background.js`        | Service worker (toggle, stats, context menus)                |
-| `src/core/storage.js`           | Centralized storage abstraction with sync                    |
-| `src/core/logger.js`            | Logging utility with configurable levels                     |
-| `src/core/frontends.js`         | Alternative frontend configurations                          |
-| `src/content/content-script.js` | Entry point (25 lines) that imports modular loader           |
-| `src/content/styles.css`        | Content script CSS (themes, nag blocking)                    |
-| `src/content/keyboard-utils.js` | Keyboard utilities and shortcut handling                     |
-| `src/content/suggestions.js`    | Subreddit suggestions                                        |
-| `src/content/offscreen.html/js` | Clipboard access (MV3)                                       |
-| `modules/`                      | Modular features (24 ES6 modules, lazy + conditional loaded) |
-| `src/pages/popup/`              | Extension popup UI (HTML/JS/CSS)                             |
-| `src/pages/options/`            | Full options page (HTML/JS/CSS + constants module)           |
-| `src/pages/onboarding/`         | First-run experience (HTML/JS/CSS)                           |
+| File                            | Purpose                                                     |
+| ------------------------------- | ----------------------------------------------------------- |
+| `manifest.json`                 | Base extension manifest used for browser-targeted packaging |
+| `rules.json`                    | Declarative net request redirect rules                      |
+| `src/core/background.js`        | Service worker (toggle, stats, context menus)               |
+| `src/core/storage.js`           | Centralized storage abstraction with sync                   |
+| `src/core/logger.js`            | Logging utility with configurable levels                    |
+| `src/core/frontends.js`         | Alternative frontend configurations                         |
+| `src/content/content-script.js` | Entry point (25 lines) that imports modular loader          |
+| `src/content/styles.css`        | Content script CSS (themes, nag blocking)                   |
+| `src/content/keyboard-utils.js` | Keyboard utilities and shortcut handling                    |
+| `src/content/suggestions.js`    | Subreddit suggestions                                       |
+| `src/content/offscreen.html/js` | Clipboard access (MV3)                                      |
+| `modules/`                      | Modular features (lazy + conditional loaded)                |
+| `src/pages/popup/`              | Extension popup UI (HTML/JS/CSS)                            |
+| `src/pages/options/`            | Full options page (HTML/JS/CSS + constants module)          |
+| `src/pages/onboarding/`         | First-run experience (HTML/JS/CSS)                          |
 
 ### Modular Architecture (v19.0.0+)
 
@@ -130,14 +131,14 @@ Rules in `rules.json` use priority ordering (higher = processed first):
 
 ### Test Suites
 
-The suite currently covers 37 files and 940 tests. High-signal areas include:
+The suite currently covers 37 files and 925 tests. High-signal areas include:
 
 - Redirect rules and URL transforms: `rules.test.js`, `patterns.test.js`, `switch-tabs.test.js`
 - Core infrastructure: `storage.test.js`, `storage-helpers.test.js`, `background.test.js`, `integration.test.js`
 - Comment features: `comments.test.js`, `comment-minimap.test.js`, `breadcrumbs.test.js`, `comment-search.test.js`, `bookmarks.test.js`
 - Feed, filtering, privacy, and accessibility: `feed-enhancements.test.js`, `advanced-keyword-filtering.test.js`, `privacy*.test.js`, `accessibility.test.js`
-- Discovery and community: `discovery.test.js`, `community.test.js`
 - Packaging and release automation: `package-scripts.test.js`
+- Upgrade and support flows: `storage-migration.test.js`, `issue-reporter.test.js`
 
 ### Running Tests
 
@@ -311,15 +312,16 @@ GitHub Actions workflows:
 │       ├── popup/         # Extension popup (HTML/JS/CSS)
 │       ├── options/       # Options page (HTML/JS/CSS)
 │       └── onboarding/    # First-run UX (HTML/JS/CSS)
-├── modules/               # Modular features (24 files)
+├── modules/               # Modular features
 │   ├── loader.js          # Module orchestrator
-│   ├── shared/            # Shared utilities (3 files)
-│   ├── core/              # Always-loaded features (4 files)
-│   ├── comments/          # Lazy-loaded for /comments/ (5 files)
-│   ├── feed/              # Lazy-loaded for feeds (3 files)
-│   └── optional/          # Conditionally loaded (5 files)
+│   ├── shared/            # Shared utilities
+│   ├── core/              # Always-loaded features
+│   ├── comments/          # Lazy-loaded for /comments/
+│   ├── feed/              # Lazy-loaded for feeds
+│   ├── optional/          # Conditionally loaded features
+│   └── support/           # Support utilities such as issue reporting
 ├── img/                   # Icons (16-128px)
-├── tests/                 # Test suites (940 tests)
+├── tests/                 # Test suites (925 tests)
 ├── scripts/               # Build scripts
 ├── store/                 # Store metadata
 └── docs/                  # Documentation

@@ -6,6 +6,7 @@ import { execFileSync } from "child_process";
 const repoRoot = process.cwd();
 const testRoot = path.join(repoRoot, "build", "test-package-scripts");
 const stageDir = path.join(testRoot, "stage");
+const firefoxStageDir = path.join(testRoot, "stage-firefox");
 const zipPath = path.join(testRoot, "old-reddit-enhanced-test.zip");
 
 function runNodeScript(scriptPath, args = []) {
@@ -35,7 +36,12 @@ describe.sequential("package scripts", () => {
   });
 
   it("stages the extension payload with required files", () => {
-    runNodeScript("scripts/build-package.js", ["--stage-dir", stageDir]);
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "chrome",
+      "--stage-dir",
+      stageDir,
+    ]);
 
     expect(fs.existsSync(path.join(stageDir, "manifest.json"))).toBe(true);
     expect(
@@ -46,8 +52,29 @@ describe.sequential("package scripts", () => {
     expect(fs.existsSync(path.join(stageDir, "scripts"))).toBe(false);
   });
 
+  it("stages a Firefox manifest without Chrome-only permissions", () => {
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "firefox",
+      "--stage-dir",
+      firefoxStageDir,
+    ]);
+
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(firefoxStageDir, "manifest.json"), "utf8")
+    );
+
+    expect(manifest.background).toEqual({
+      scripts: ["src/core/background.js"],
+    });
+    expect(manifest.permissions).not.toContain("offscreen");
+    expect(manifest.browser_specific_settings.gecko_android).toBeUndefined();
+  });
+
   it("builds a zip and verifies the packaged contents", () => {
     runNodeScript("scripts/build-package.js", [
+      "--target",
+      "chrome",
       "--stage-dir",
       stageDir,
       "--zip",

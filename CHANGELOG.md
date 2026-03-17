@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Background.js test suite**: 10 tests covering session rule recovery, message dispatch, tab disable/enable cycle, and toggle behavior
 - **Storage helpers test suite**: 5 tests for concurrent write serialization and deep merge correctness
 - **Integration test suite**: 10 tests for cross-module interactions, storage round-trips, and error resilience
-- **Package scripts test suite**: 2 tests covering staged package contents and zip verification checks
+- **Package scripts test suite**: 3 tests covering staged package contents, Firefox manifest shaping, and zip verification checks
+- **Firefox desktop packaging**: Added browser-targeted staged packaging so Chrome and Firefox desktop builds can use different manifest/runtime wiring while sharing the same feature code
 
 ### Fixed
 
@@ -37,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Silent error swallowing**: All 3 `Promise.allSettled` call sites (optional, comments, feed modules) now log rejected promise reasons
 - **Modal focus trapping**: Reusable `trapFocus()` utility traps Tab/Shift+Tab in preset and keyboard edit modals; added `role="dialog"`, `aria-modal="true"`, `aria-labelledby` attributes
 - **Video URL redirect**: URLs with a title slug after the post ID (e.g. `/videos/ID/title-slug/`) now correctly redirect to `old.reddit.com/comments/ID/title-slug/` instead of falling through to a 404. Rule 12's regex was extended to capture the optional slug segment.
+- **Deprecated settings cleanup**: Schema migration now removes legacy `community`, `discovery`, and i18n override keys during upgrade instead of carrying dead settings forward
 
 ---
 
@@ -49,8 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **CI/release Firefox gating**: Main CI now treats Firefox compatibility linting as advisory while Firefox publishing remains explicitly gated by staged-package validation in the release workflow
-- **Documentation status cleanup**: README and ROADMAP now reflect shipped comment breadcrumbs/search/bookmarks, partial discovery/community work, and current release-readiness focus
+- **Firefox support posture**: Firefox desktop compatibility linting is now a required CI check and Firefox artifacts are built from a Firefox-targeted staged package
+- **English-only extension pages**: Removed the language override/runtime catalog scaffold and kept manifest-backed English locale strings as the supported UI path for now
+- **Documentation status cleanup**: README and ROADMAP now reflect Firefox desktop support and the removal of discovery/community experiments
+
+### Removed
+
+- **Discovery experiments**: Removed related-post recommendations, smart collections, and their runtime/storage/test scaffolding from the supported product
+- **Community experiments**: Removed shared-list subscriptions, marketplace UI/assets, DOM monitoring, and related storage/test scaffolding
 
 #### Rebrand: Old Reddit Redirect → Old Reddit Enhanced (2026-02-24)
 

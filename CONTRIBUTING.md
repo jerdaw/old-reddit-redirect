@@ -36,14 +36,19 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 ### Testing Your Changes
 
 1. Make your changes to the source files
-2. Run automated tests: `npm test` (940 tests across 37 suites)
+2. Run automated tests: `npm test` (925 tests across 37 suites)
 3. Run linting and formatting:
    ```bash
    npm run lint:fix
    npm run format
    ```
-4. The `web-ext` development server will auto-reload the extension
-5. Test manually by:
+4. If your changes affect Firefox support or packaging, run:
+   ```bash
+   npm run lint:firefox
+   make firefox
+   ```
+5. The `web-ext` development server will auto-reload the extension
+6. Test manually by:
    - Navigating to various Reddit URLs
    - Clicking the extension icon to toggle on/off
    - Testing keyboard shortcut (Alt+Shift+R)
@@ -91,10 +96,11 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 
 **Testing & Documentation:**
 
-- `tests/` - Comprehensive test suite (940 tests across 37 suites)
+- `tests/` - Comprehensive test suite (925 tests across 37 suites)
 - `AGENTS.md` - Complete architecture and contributor guide
 - `docs/migration/MIGRATION-COMPLETE.md` - Modular architecture migration summary
 - `ROADMAP.md` - Feature roadmap and release planning
+- `documentation-guidelines.md`, `roadmap-process.md`, `testing-guidelines.md` - Repo maintenance conventions
 
 See `AGENTS.md` for complete architecture documentation.
 
@@ -161,7 +167,7 @@ When adding new features to the extension, follow the modular architecture patte
 4. **Add comprehensive tests:**
    - Create `tests/my-feature.test.js`
    - Cover initialization, edge cases, and error handling
-   - Run `npm test` to ensure all 940+ tests still pass
+   - Run `npm test` to ensure all 925+ tests still pass
 
 5. **Update documentation:**
    - Add feature description to `AGENTS.md` when architecture guidance changes
