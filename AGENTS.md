@@ -24,6 +24,7 @@ Contributor and automation instructions for this repository.
 **Type:** Browser extension (Chrome + Firefox desktop)
 **Purpose:** Enhances old.reddit.com with redirects, dark mode, content filtering, and more
 **API:** Manifest V3 with `declarativeNetRequest`
+**Tooling:** Node.js 20+
 **Tests:** Vitest (925 tests across 37 suites)
 
 ---

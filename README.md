@@ -248,14 +248,14 @@ These paths don't exist on old Reddit and are allowed through:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/en) (v18+)
+- [Node.js](https://nodejs.org/en) (v20+)
 - npm
 
 ### Setup
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start live-reloading development server
 npm run dev
@@ -284,8 +284,9 @@ npm run build         # Build extension zip (or use: make)
 ### Building
 
 ```bash
-make        # Creates old-reddit-enhanced.zip
-make clean  # Remove build artifacts
+make         # Creates old-reddit-enhanced.zip
+make firefox # Creates old-reddit-enhanced-firefox.zip
+make clean   # Remove build artifacts
 ```
 
 ## Contributing

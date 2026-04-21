@@ -2,7 +2,7 @@
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "manifest_version": 3,
   "browser_specific_settings": {
     "gecko": {

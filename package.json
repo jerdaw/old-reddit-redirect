@@ -1,6 +1,6 @@
 {
   "name": "old-reddit-enhanced",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "private": true,
   "type": "module",
   "description": "Browser extension to enhance old Reddit with modern features",
@@ -23,15 +23,15 @@
     "build": "make"
   },
   "devDependencies": {
-    "eslint": "^9.0.0",
+    "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.3.0",
-    "jsdom": "^28.0.0",
-    "prettier": "^3.2.0",
-    "vitest": "^4.0.18",
-    "web-ext": "^8.0.0"
+    "globals": "^17.5.0",
+    "jsdom": "^28.1.0",
+    "prettier": "^3.8.3",
+    "vitest": "^4.1.4",
+    "web-ext": "^8.10.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   }
 }

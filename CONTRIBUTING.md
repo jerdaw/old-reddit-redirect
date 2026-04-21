@@ -12,9 +12,15 @@ Thank you for your interest in contributing to this actively maintained fork of 
    cd old-reddit-enhanced
    ```
 
-3. Ensure you have [Node.js](https://nodejs.org/en) installed
+3. Ensure you have [Node.js](https://nodejs.org/en) 20+ installed
 
-4. Start the development server:
+4. Install dependencies from the lockfile:
+
+   ```bash
+   npm ci
+   ```
+
+5. Start the development server:
    ```bash
    make run
    ```
@@ -39,8 +45,8 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 2. Run automated tests: `npm test` (925 tests across 37 suites)
 3. Run linting and formatting:
    ```bash
-   npm run lint:fix
-   npm run format
+   npm run lint
+   npm run format:check
    ```
 4. If your changes affect Firefox support or packaging, run:
    ```bash

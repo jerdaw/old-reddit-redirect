@@ -79,7 +79,13 @@ export async function initMinimap() {
   // Create minimap header
   const header = document.createElement("div");
   header.className = "orr-minimap-header";
-  header.innerHTML = `<span class="orr-minimap-title">Comments</span><span class="orr-minimap-count">${comments.length}</span>`;
+  const title = document.createElement("span");
+  title.className = "orr-minimap-title";
+  title.textContent = "Comments";
+  const count = document.createElement("span");
+  count.className = "orr-minimap-count";
+  count.textContent = String(comments.length);
+  header.append(title, count);
   minimap.appendChild(header);
 
   // Create viewport indicator

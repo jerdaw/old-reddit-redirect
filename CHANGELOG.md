@@ -5,7 +5,7 @@ All notable changes to Old Reddit Enhanced will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [19.1.0] - 2026-04-20
 
 ### Added
 
@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Modal focus trapping**: Reusable `trapFocus()` utility traps Tab/Shift+Tab in preset and keyboard edit modals; added `role="dialog"`, `aria-modal="true"`, `aria-labelledby` attributes
 - **Video URL redirect**: URLs with a title slug after the post ID (e.g. `/videos/ID/title-slug/`) now correctly redirect to `old.reddit.com/comments/ID/title-slug/` instead of falling through to a 404. Rule 12's regex was extended to capture the optional slug segment.
 - **Deprecated settings cleanup**: Schema migration now removes legacy `community`, `discovery`, and i18n override keys during upgrade instead of carrying dead settings forward
+- **Firefox lint warning burn-down**: Replaced the remaining flagged dynamic `innerHTML` renderers in popup/options/navigation/minimap/user-tags UIs with DOM-based builders, leaving only the expected future AMO metadata notice
 
 ---
 
@@ -54,6 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Firefox support posture**: Firefox desktop compatibility linting is now a required CI check and Firefox artifacts are built from a Firefox-targeted staged package
 - **English-only extension pages**: Removed the language override/runtime catalog scaffold and kept manifest-backed English locale strings as the supported UI path for now
 - **Documentation status cleanup**: README and ROADMAP now reflect Firefox desktop support and the removal of discovery/community experiments
+- **Node baseline**: Contributor tooling and validation now target Node 20+ to match the current Vitest/jsdom stack and CI runtime
+- **Release workflow parity**: GitHub releases now attach both Chrome and Firefox packages, and Firefox publishing uses `old-reddit-enhanced-firefox.zip`
+- **Workflow maintenance**: Official GitHub Actions references were updated to current major versions for checkout/setup-node and release publishing
+- **Dev dependency refresh**: Updated non-breaking versions of eslint, globals, jsdom, prettier, vitest, and web-ext; dev-only audit findings now fall from 11 to 6 without taking a major `web-ext` upgrade
 
 ### Removed
 

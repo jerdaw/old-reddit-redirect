@@ -353,13 +353,57 @@
     }, 3000);
   }
 
-  /**
-   * Escape HTML
-   */
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+  function clearElement(element) {
+    if (element) {
+      element.replaceChildren();
+    }
+  }
+
+  function createLinkElement(
+    href,
+    text,
+    className = "",
+    target = "_blank",
+    rel = "noopener"
+  ) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = text;
+    if (className) {
+      link.className = className;
+    }
+    if (target) {
+      link.target = target;
+    }
+    if (rel) {
+      link.rel = rel;
+    }
+    return link;
+  }
+
+  function createButtonElement(
+    text,
+    className,
+    dataset = {},
+    title = "",
+    ariaLabel = ""
+  ) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    if (className) {
+      button.className = className;
+    }
+    if (title) {
+      button.title = title;
+    }
+    if (ariaLabel) {
+      button.setAttribute("aria-label", ariaLabel);
+    }
+    Object.entries(dataset).forEach(([key, value]) => {
+      button.dataset[key] = value;
+    });
+    return button;
   }
 
   /**
@@ -515,34 +559,46 @@
     // Check for any data
     const hasData = days.some((d) => d.count > 0);
     if (!hasData) {
-      container.innerHTML = `
-        <div class="chart-empty">
-          No redirect data yet. Browse some Reddit to see your stats!
-        </div>
-      `;
+      const empty = document.createElement("div");
+      empty.className = "chart-empty";
+      empty.textContent =
+        "No redirect data yet. Browse some Reddit to see your stats!";
+      container.replaceChildren(empty);
       return;
     }
 
     const maxCount = Math.max(...days.map((d) => d.count), 1);
+    clearElement(container);
 
-    container.innerHTML = days
-      .map((d) => {
-        const height = (d.count / maxCount) * 100; // Percentage height
-        const formattedDate = new Date(d.date).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        });
-        return `
-          <div class="bar-wrapper">
-            <span class="bar-value">${d.count > 0 ? formatNumber(d.count) : ""}</span>
-            <div class="bar${d.isToday ? " today" : ""}" style="height: ${Math.max(height, 4)}%">
-              <span class="bar-tooltip">${formattedDate}: ${formatNumber(d.count)} redirects</span>
-            </div>
-            <span class="bar-label">${d.day}</span>
-          </div>
-        `;
-      })
-      .join("");
+    days.forEach((d) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "bar-wrapper";
+
+      const value = document.createElement("span");
+      value.className = "bar-value";
+      value.textContent = d.count > 0 ? formatNumber(d.count) : "";
+
+      const bar = document.createElement("div");
+      bar.className = d.isToday ? "bar today" : "bar";
+      const height = (d.count / maxCount) * 100; // Percentage height
+      bar.style.height = `${Math.max(height, 4)}%`;
+
+      const tooltip = document.createElement("span");
+      tooltip.className = "bar-tooltip";
+      const formattedDate = new Date(d.date).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+      tooltip.textContent = `${formattedDate}: ${formatNumber(d.count)} redirects`;
+      bar.appendChild(tooltip);
+
+      const label = document.createElement("span");
+      label.className = "bar-label";
+      label.textContent = d.day;
+
+      wrapper.append(value, bar, label);
+      container.appendChild(wrapper);
+    });
   }
 
   /**
@@ -562,26 +618,36 @@
 
     elements.subredditEmpty.hidden = true;
     const maxCount = entries[0][1];
+    clearElement(elements.topSubreddits);
 
-    elements.topSubreddits.innerHTML = entries
-      .slice(0, 10)
-      .map(([subreddit, count], index) => {
-        const percentage = (count / maxCount) * 100;
-        const totalPercent =
-          totalRedirects > 0
-            ? ((count / totalRedirects) * 100).toFixed(1)
-            : "0.0";
-        return `
-          <li>
-            <div class="subreddit-bar" style="width: ${percentage}%"></div>
-            <span class="subreddit-rank">${index + 1}.</span>
-            <span class="subreddit-name">r/${escapeHtml(subreddit)}</span>
-            <span class="subreddit-count">${formatNumber(count)}</span>
-            <span class="subreddit-percent">${totalPercent}%</span>
-          </li>
-        `;
-      })
-      .join("");
+    entries.slice(0, 10).forEach(([subreddit, count], index) => {
+      const li = document.createElement("li");
+
+      const bar = document.createElement("div");
+      bar.className = "subreddit-bar";
+      bar.style.width = `${(count / maxCount) * 100}%`;
+
+      const rank = document.createElement("span");
+      rank.className = "subreddit-rank";
+      rank.textContent = `${index + 1}.`;
+
+      const name = document.createElement("span");
+      name.className = "subreddit-name";
+      name.textContent = `r/${subreddit}`;
+
+      const countText = document.createElement("span");
+      countText.className = "subreddit-count";
+      countText.textContent = formatNumber(count);
+
+      const percent = document.createElement("span");
+      percent.className = "subreddit-percent";
+      percent.textContent = `${
+        totalRedirects > 0 ? ((count / totalRedirects) * 100).toFixed(1) : "0.0"
+      }%`;
+
+      li.append(bar, rank, name, countText, percent);
+      elements.topSubreddits.appendChild(li);
+    });
   }
 
   /**
@@ -961,10 +1027,19 @@
     for (const subreddit of allowed) {
       const tag = document.createElement("span");
       tag.className = "tag";
-      tag.innerHTML = `
-        <span class="tag-text">r/${escapeHtml(subreddit)}</span>
-        <button class="tag-remove" data-subreddit="${escapeHtml(subreddit)}" aria-label="${escapeHtml(msg("opt_js_aria_remove_subreddit", [String(subreddit)]))}">×</button>
-      `;
+      const text = document.createElement("span");
+      text.className = "tag-text";
+      text.textContent = `r/${subreddit}`;
+
+      const button = createButtonElement(
+        "×",
+        "tag-remove",
+        { subreddit },
+        "",
+        msg("opt_js_aria_remove_subreddit", [String(subreddit)])
+      );
+
+      tag.append(text, button);
       elements.nsfwAllowedList.appendChild(tag);
     }
 
@@ -1215,36 +1290,43 @@
 
     emptyState.style.display = "none";
     document.getElementById("prefs-table").style.display = "table";
+    clearElement(tbody);
 
-    tbody.innerHTML = filtered
-      .map(([subreddit, data]) => {
-        const sortDisplay = formatSortDisplay(data.sort);
-        const timeDisplay = data.time ? formatTimeDisplay(data.time) : "—";
-        const dateDisplay = formatDate(data.timestamp);
+    filtered.forEach(([subreddit, data]) => {
+      const row = document.createElement("tr");
+      row.dataset.subreddit = subreddit;
 
-        return `
-      <tr data-subreddit="${escapeHtml(subreddit)}">
-        <td class="subreddit-cell">
-          <a href="https://old.reddit.com/r/${escapeHtml(subreddit)}/"
-             target="_blank"
-             rel="noopener">
-            r/${escapeHtml(subreddit)}
-          </a>
-        </td>
-        <td>${sortDisplay}</td>
-        <td>${timeDisplay}</td>
-        <td>${dateDisplay}</td>
-        <td>
-          <button class="delete-pref secondary-button"
-                  data-subreddit="${escapeHtml(subreddit)}"
-                  title=msg("opt_js_title_delete_preference")>
-            ${msg("opt_js_action_delete")}
-          </button>
-        </td>
-      </tr>
-    `;
-      })
-      .join("");
+      const subredditCell = document.createElement("td");
+      subredditCell.className = "subreddit-cell";
+      subredditCell.appendChild(
+        createLinkElement(
+          `https://old.reddit.com/r/${subreddit}/`,
+          `r/${subreddit}`
+        )
+      );
+
+      const sortCell = document.createElement("td");
+      sortCell.textContent = formatSortDisplay(data.sort);
+
+      const timeCell = document.createElement("td");
+      timeCell.textContent = data.time ? formatTimeDisplay(data.time) : "—";
+
+      const dateCell = document.createElement("td");
+      dateCell.textContent = formatDate(data.timestamp);
+
+      const actionsCell = document.createElement("td");
+      actionsCell.appendChild(
+        createButtonElement(
+          msg("opt_js_action_delete"),
+          "delete-pref secondary-button",
+          { subreddit },
+          msg("opt_js_title_delete_preference")
+        )
+      );
+
+      row.append(subredditCell, sortCell, timeCell, dateCell, actionsCell);
+      tbody.appendChild(row);
+    });
 
     // Attach delete handlers
     tbody.querySelectorAll(".delete-pref").forEach((btn) => {
@@ -1466,46 +1548,58 @@
   }
 
   /**
-   * Render a single tag row HTML
+   * Render a single tag row
    * @param {string} username - Reddit username
    * @param {Object} data - Tag data (text, color, timestamp)
-   * @returns {string} - HTML string for table row
+   * @returns {HTMLTableRowElement} Table row element
    */
   function renderTagRow(username, data) {
-    const dateDisplay = formatDate(data.timestamp);
+    const row = document.createElement("tr");
+    row.dataset.username = username;
 
-    return `
-      <tr data-username="${escapeHtml(username)}">
-        <td class="username-cell">
-          <a href="https://old.reddit.com/user/${escapeHtml(username)}"
-             target="_blank"
-             rel="noopener">
-            u/${escapeHtml(username)}
-          </a>
-        </td>
-        <td>
-          <span class="tag-badge-preview" style="background: ${data.color}">
-            ${escapeHtml(data.text)}
-          </span>
-        </td>
-        <td>
-          <span class="tag-color-preview" style="background: ${data.color}"></span>
-        </td>
-        <td>${dateDisplay}</td>
-        <td>
-          <button class="edit-tag secondary-button"
-                  data-username="${escapeHtml(username)}"
-                  title=msg("opt_js_title_edit_tag")>
-            ${msg("opt_js_action_edit")}
-          </button>
-          <button class="delete-tag secondary-button"
-                  data-username="${escapeHtml(username)}"
-                  title=msg("opt_js_title_delete_tag")>
-            ${msg("opt_js_action_delete")}
-          </button>
-        </td>
-      </tr>
-    `;
+    const usernameCell = document.createElement("td");
+    usernameCell.className = "username-cell";
+    usernameCell.appendChild(
+      createLinkElement(
+        `https://old.reddit.com/user/${username}`,
+        `u/${username}`
+      )
+    );
+
+    const badgeCell = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = "tag-badge-preview";
+    badge.style.background = data.color;
+    badge.textContent = data.text;
+    badgeCell.appendChild(badge);
+
+    const colorCell = document.createElement("td");
+    const colorPreview = document.createElement("span");
+    colorPreview.className = "tag-color-preview";
+    colorPreview.style.background = data.color;
+    colorCell.appendChild(colorPreview);
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = formatDate(data.timestamp);
+
+    const actionsCell = document.createElement("td");
+    actionsCell.append(
+      createButtonElement(
+        msg("opt_js_action_edit"),
+        "edit-tag secondary-button",
+        { username },
+        msg("opt_js_title_edit_tag")
+      ),
+      createButtonElement(
+        msg("opt_js_action_delete"),
+        "delete-tag secondary-button",
+        { username },
+        msg("opt_js_title_delete_tag")
+      )
+    );
+
+    row.append(usernameCell, badgeCell, colorCell, dateCell, actionsCell);
+    return row;
   }
 
   /**
@@ -1548,10 +1642,10 @@
 
     emptyState.style.display = "none";
     document.getElementById("tags-table").style.display = "table";
-
-    tbody.innerHTML = filtered
-      .map(([username, data]) => renderTagRow(username, data))
-      .join("");
+    clearElement(tbody);
+    filtered.forEach(([username, data]) => {
+      tbody.appendChild(renderTagRow(username, data));
+    });
 
     attachTagActionHandlers(tbody);
   }
@@ -1774,33 +1868,38 @@
     }
 
     emptyState.style.display = "none";
+    clearElement(listContainer);
 
-    listContainer.innerHTML = entries
-      .map(([username, data]) => {
-        const dateDisplay = formatDate(data.timestamp);
-        const reason = data.reason
-          ? escapeHtml(data.reason)
-          : msg("opt_js_reason_none");
+    entries.forEach(([username, data]) => {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.dataset.username = username;
 
-        return `
-        <div class="item-row" data-username="${escapeHtml(username)}">
-          <div class="item-info">
-            <a href="https://old.reddit.com/user/${escapeHtml(username)}"
-               target="_blank"
-               rel="noopener"
-               class="item-link">
-              u/${escapeHtml(username)}
-            </a>
-            <span class="item-meta">${reason} &middot; ${dateDisplay}</span>
-          </div>
-          <button class="button secondary remove-muted-user"
-                  data-username="${escapeHtml(username)}">
-            ${msg("opt_js_action_unmute")}
-          </button>
-        </div>
-      `;
-      })
-      .join("");
+      const info = document.createElement("div");
+      info.className = "item-info";
+
+      const link = createLinkElement(
+        `https://old.reddit.com/user/${username}`,
+        `u/${username}`,
+        "item-link"
+      );
+      const meta = document.createElement("span");
+      meta.className = "item-meta";
+      meta.textContent = `${
+        data.reason || msg("opt_js_reason_none")
+      } · ${formatDate(data.timestamp)}`;
+
+      info.append(link, meta);
+
+      const button = createButtonElement(
+        msg("opt_js_action_unmute"),
+        "button secondary remove-muted-user",
+        { username }
+      );
+
+      row.append(info, button);
+      listContainer.appendChild(row);
+    });
 
     // Attach delete handlers
     listContainer.querySelectorAll(".remove-muted-user").forEach((btn) => {
@@ -2177,23 +2276,34 @@
    */
   function updateStorageBreakdown(breakdown) {
     if (!elements.storageBreakdownGrid) return;
+    clearElement(elements.storageBreakdownGrid);
 
     const items = Object.entries(breakdown)
       .filter(([key]) => !key.startsWith("_"))
-      .slice(0, 8) // Top 8 items
-      .map(([key, bytes]) => {
-        const kb = (bytes / 1024).toFixed(1);
-        return `
-          <div class="breakdown-item">
-            <span class="breakdown-key">${formatStorageKey(key)}</span>
-            <span class="breakdown-value">${kb} KB</span>
-          </div>
-        `;
-      })
-      .join("");
+      .slice(0, 8);
 
-    elements.storageBreakdownGrid.innerHTML =
-      items || `<p>${escapeHtml(msg("opt_js_storage_no_data"))}</p>`;
+    if (items.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = msg("opt_js_storage_no_data");
+      elements.storageBreakdownGrid.appendChild(empty);
+      return;
+    }
+
+    items.forEach(([key, bytes]) => {
+      const item = document.createElement("div");
+      item.className = "breakdown-item";
+
+      const keySpan = document.createElement("span");
+      keySpan.className = "breakdown-key";
+      keySpan.textContent = formatStorageKey(key);
+
+      const valueSpan = document.createElement("span");
+      valueSpan.className = "breakdown-value";
+      valueSpan.textContent = `${(bytes / 1024).toFixed(1)} KB`;
+
+      item.append(keySpan, valueSpan);
+      elements.storageBreakdownGrid.appendChild(item);
+    });
   }
 
   /**
@@ -2488,41 +2598,64 @@
     if (elements.presetsTable) elements.presetsTable.style.display = "table";
 
     if (elements.presetsTbody) {
-      elements.presetsTbody.innerHTML = entries
-        .map(([name, data]) => {
-          const settings = formatPresetSettings(data);
-          const dateDisplay = formatDate(data.timestamp);
-          const isActive = config.activePreset === name;
+      clearElement(elements.presetsTbody);
 
-          return `
-          <tr data-preset="${escapeHtml(name)}" class="${isActive ? "active-preset" : ""}">
-            <td class="preset-name-cell">
-              <span class="preset-name">${escapeHtml(name)}</span>
-              ${isActive ? `<span class="active-badge">${msg("opt_js_status_active")}</span>` : ""}
-            </td>
-            <td class="preset-settings">${settings}</td>
-            <td>${dateDisplay}</td>
-            <td class="preset-actions">
-              <button class="secondary-button apply-preset"
-                      data-preset="${escapeHtml(name)}"
-                      title=msg("opt_js_title_apply_preset")>
-                ${msg("opt_js_action_apply")}
-              </button>
-              <button class="secondary-button edit-preset"
-                      data-preset="${escapeHtml(name)}"
-                      title=msg("opt_js_title_edit_preset")>
-                ${msg("opt_js_action_edit")}
-              </button>
-              <button class="secondary-button delete-preset"
-                      data-preset="${escapeHtml(name)}"
-                      title=msg("opt_js_title_delete_preset")>
-                ${msg("opt_js_action_delete")}
-              </button>
-            </td>
-          </tr>
-        `;
-        })
-        .join("");
+      entries.forEach(([name, data]) => {
+        const row = document.createElement("tr");
+        row.dataset.preset = name;
+        const isActive = config.activePreset === name;
+        if (isActive) {
+          row.classList.add("active-preset");
+        }
+
+        const nameCell = document.createElement("td");
+        nameCell.className = "preset-name-cell";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "preset-name";
+        nameSpan.textContent = name;
+        nameCell.appendChild(nameSpan);
+
+        if (isActive) {
+          const badge = document.createElement("span");
+          badge.className = "active-badge";
+          badge.textContent = msg("opt_js_status_active");
+          nameCell.appendChild(badge);
+        }
+
+        const settingsCell = document.createElement("td");
+        settingsCell.className = "preset-settings";
+        settingsCell.textContent = formatPresetSettings(data);
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = formatDate(data.timestamp);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "preset-actions";
+        actionsCell.append(
+          createButtonElement(
+            msg("opt_js_action_apply"),
+            "secondary-button apply-preset",
+            { preset: name },
+            msg("opt_js_title_apply_preset")
+          ),
+          createButtonElement(
+            msg("opt_js_action_edit"),
+            "secondary-button edit-preset",
+            { preset: name },
+            msg("opt_js_title_edit_preset")
+          ),
+          createButtonElement(
+            msg("opt_js_action_delete"),
+            "secondary-button delete-preset",
+            { preset: name },
+            msg("opt_js_title_delete_preset")
+          )
+        );
+
+        row.append(nameCell, settingsCell, dateCell, actionsCell);
+        elements.presetsTbody.appendChild(row);
+      });
 
       // Attach event handlers
       elements.presetsTbody.querySelectorAll(".apply-preset").forEach((btn) => {
@@ -2633,28 +2766,36 @@
     if (elements.mappingsTable) elements.mappingsTable.style.display = "table";
 
     if (elements.mappingsTbody) {
-      elements.mappingsTbody.innerHTML = entries
-        .map(([subreddit, presetName]) => {
-          return `
-          <tr data-subreddit="${escapeHtml(subreddit)}">
-            <td>
-              <a href="https://old.reddit.com/r/${escapeHtml(subreddit)}/"
-                 target="_blank" rel="noopener">
-                r/${escapeHtml(subreddit)}
-              </a>
-            </td>
-            <td>${escapeHtml(presetName)}</td>
-            <td>
-              <button class="secondary-button delete-mapping"
-                      data-subreddit="${escapeHtml(subreddit)}"
-                      title=msg("opt_js_title_remove_mapping")>
-                ${msg("opt_js_action_remove")}
-              </button>
-            </td>
-          </tr>
-        `;
-        })
-        .join("");
+      clearElement(elements.mappingsTbody);
+
+      entries.forEach(([subreddit, presetName]) => {
+        const row = document.createElement("tr");
+        row.dataset.subreddit = subreddit;
+
+        const subredditCell = document.createElement("td");
+        subredditCell.appendChild(
+          createLinkElement(
+            `https://old.reddit.com/r/${subreddit}/`,
+            `r/${subreddit}`
+          )
+        );
+
+        const presetCell = document.createElement("td");
+        presetCell.textContent = presetName;
+
+        const actionsCell = document.createElement("td");
+        actionsCell.appendChild(
+          createButtonElement(
+            msg("opt_js_action_remove"),
+            "secondary-button delete-mapping",
+            { subreddit },
+            msg("opt_js_title_remove_mapping")
+          )
+        );
+
+        row.append(subredditCell, presetCell, actionsCell);
+        elements.mappingsTbody.appendChild(row);
+      });
 
       // Attach event handlers
       elements.mappingsTbody
@@ -3364,13 +3505,19 @@
 
     // Update recommendations
     if (elements.privacyRecommendations && recommendations.length > 0) {
-      const html =
-        `<strong>${escapeHtml(msg("opt_js_privacy_tips_label"))}</strong><ul>` +
-        recommendations.map((r) => `<li>${escapeHtml(r)}</li>`).join("") +
-        "</ul>";
-      elements.privacyRecommendations.innerHTML = html;
+      const title = document.createElement("strong");
+      title.textContent = msg("opt_js_privacy_tips_label");
+      const list = document.createElement("ul");
+
+      recommendations.forEach((recommendation) => {
+        const item = document.createElement("li");
+        item.textContent = recommendation;
+        list.appendChild(item);
+      });
+
+      elements.privacyRecommendations.replaceChildren(title, list);
     } else if (elements.privacyRecommendations) {
-      elements.privacyRecommendations.innerHTML = "";
+      clearElement(elements.privacyRecommendations);
     }
   }
 
@@ -3576,10 +3723,8 @@
     for (const subreddit of whitelist) {
       const li = document.createElement("li");
       li.className = "tag";
-      li.innerHTML = `
-        r/${escapeHtml(subreddit)}
-        <button class="remove" data-subreddit="${escapeHtml(subreddit)}">×</button>
-      `;
+      li.appendChild(document.createTextNode(`r/${subreddit}`));
+      li.appendChild(createButtonElement("×", "remove", { subreddit }));
       elements.whitelist.appendChild(li);
     }
 
@@ -3604,10 +3749,8 @@
     for (const subreddit of mutedSubreddits) {
       const li = document.createElement("li");
       li.className = "tag";
-      li.innerHTML = `
-        r/${escapeHtml(subreddit)}
-        <button class="remove" data-subreddit="${escapeHtml(subreddit)}">×</button>
-      `;
+      li.appendChild(document.createTextNode(`r/${subreddit}`));
+      li.appendChild(createButtonElement("×", "remove", { subreddit }));
       elements.mutedList.appendChild(li);
     }
 
@@ -3644,10 +3787,8 @@
     for (const keyword of filtering.mutedKeywords) {
       const li = document.createElement("li");
       li.className = "tag";
-      li.innerHTML = `
-        ${escapeHtml(keyword)}
-        <button class="remove" data-keyword="${escapeHtml(keyword)}">×</button>
-      `;
+      li.appendChild(document.createTextNode(keyword));
+      li.appendChild(createButtonElement("×", "remove", { keyword }));
       elements.keywordList.appendChild(li);
     }
 
@@ -3682,10 +3823,8 @@
       for (const flair of flairs) {
         const li = document.createElement("li");
         li.className = "tag";
-        li.innerHTML = `
-          ${escapeHtml(flair)}
-          <button class="remove" data-flair="${escapeHtml(flair)}">×</button>
-        `;
+        li.appendChild(document.createTextNode(flair));
+        li.appendChild(createButtonElement("×", "remove", { flair }));
         flairList.appendChild(li);
       }
 
@@ -3737,13 +3876,26 @@
     for (const suggestion of available) {
       const card = document.createElement("div");
       card.className = "suggestion-card";
-      card.innerHTML = `
-        <div class="suggestion-info">
-          <div class="suggestion-name">r/${escapeHtml(suggestion.name)}</div>
-          <div class="suggestion-reason">${escapeHtml(suggestion.reason)}</div>
-        </div>
-        <button class="suggestion-add" data-subreddit="${escapeHtml(suggestion.name)}">${msg("opt_js_action_add")}</button>
-      `;
+
+      const info = document.createElement("div");
+      info.className = "suggestion-info";
+
+      const name = document.createElement("div");
+      name.className = "suggestion-name";
+      name.textContent = `r/${suggestion.name}`;
+
+      const reason = document.createElement("div");
+      reason.className = "suggestion-reason";
+      reason.textContent = suggestion.reason;
+
+      const button = createButtonElement(
+        msg("opt_js_action_add"),
+        "suggestion-add",
+        { subreddit: suggestion.name }
+      );
+
+      info.append(name, reason);
+      card.append(info, button);
       elements.suggestionsList.appendChild(card);
     }
 
@@ -4897,10 +5049,8 @@
     for (const domain of filtering.mutedDomains) {
       const li = document.createElement("li");
       li.className = "tag";
-      li.innerHTML = `
-        ${escapeHtml(domain)}
-        <button class="remove" data-domain="${escapeHtml(domain)}">×</button>
-      `;
+      li.appendChild(document.createTextNode(domain));
+      li.appendChild(createButtonElement("×", "remove", { domain }));
       elements.domainList.appendChild(li);
     }
 
@@ -5451,26 +5601,44 @@
     const frontends = window.Frontends.getAll();
     const frontendConfig = await window.Storage.getFrontend();
     const currentTarget = frontendConfig.target || "old.reddit.com";
+    clearElement(elements.frontendOptions);
 
-    elements.frontendOptions.innerHTML = frontends
-      .map(
-        (frontend) => `
-      <label class="frontend-card ${currentTarget === frontend.domain || (currentTarget === "custom" && frontend.id === "custom") ? "selected" : ""}">
-        <input
-          type="radio"
-          name="frontend"
-          value="${frontend.id}"
-          ${currentTarget === frontend.domain || (currentTarget === "custom" && frontend.id === "custom") ? "checked" : ""}
-        />
-        <div class="frontend-header">
-          <span class="frontend-icon">${frontend.icon}</span>
-          <span class="frontend-name">${escapeHtml(frontend.name)}</span>
-        </div>
-        <p class="frontend-description">${escapeHtml(frontend.description)}</p>
-      </label>
-    `
-      )
-      .join("");
+    frontends.forEach((frontend) => {
+      const isSelected =
+        currentTarget === frontend.domain ||
+        (currentTarget === "custom" && frontend.id === "custom");
+
+      const label = document.createElement("label");
+      label.className = "frontend-card";
+      if (isSelected) {
+        label.classList.add("selected");
+      }
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "frontend";
+      input.value = frontend.id;
+      input.checked = isSelected;
+
+      const header = document.createElement("div");
+      header.className = "frontend-header";
+
+      const icon = document.createElement("span");
+      icon.className = "frontend-icon";
+      icon.textContent = frontend.icon;
+
+      const name = document.createElement("span");
+      name.className = "frontend-name";
+      name.textContent = frontend.name;
+
+      const description = document.createElement("p");
+      description.className = "frontend-description";
+      description.textContent = frontend.description;
+
+      header.append(icon, name);
+      label.append(input, header, description);
+      elements.frontendOptions.appendChild(label);
+    });
 
     // Show custom domain section if custom is selected
     if (currentTarget === "custom") {
@@ -6430,11 +6598,16 @@
 
       // Group header
       const headerRow = document.createElement("tr");
-      headerRow.innerHTML = `
-        <td colspan="5" style="background: #272729; font-weight: 600; color: #818384; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;">
-          ${groupName}
-        </td>
-      `;
+      const headerCell = document.createElement("td");
+      headerCell.colSpan = 5;
+      headerCell.style.background = "#272729";
+      headerCell.style.fontWeight = "600";
+      headerCell.style.color = "#818384";
+      headerCell.style.textTransform = "uppercase";
+      headerCell.style.fontSize = "12px";
+      headerCell.style.letterSpacing = "0.5px";
+      headerCell.textContent = groupName;
+      headerRow.appendChild(headerCell);
       tbody.appendChild(headerRow);
 
       // Shortcuts in group
@@ -6442,25 +6615,51 @@
         const row = document.createElement("tr");
         row.dataset.shortcutId = shortcut.id;
 
-        const contextBadge = getContextBadge(shortcut.context);
+        const descriptionCell = document.createElement("td");
+        descriptionCell.className = "shortcut-description";
+        descriptionCell.textContent = shortcut.description;
 
-        row.innerHTML = `
-          <td class="shortcut-description">${shortcut.description}</td>
-          <td class="shortcut-keys">${escapeHtml(shortcut.keys)}</td>
-          <td class="shortcut-context">${contextBadge}</td>
-          <td>
-            <label class="switch" style="margin: 0;">
-              <input type="checkbox" ${shortcut.enabled ? "checked" : ""}
-                     onchange="toggleShortcut('${shortcut.id}', this.checked)" />
-              <span class="slider"></span>
-            </label>
-          </td>
-          <td class="shortcut-actions">
-            <button class="shortcut-edit-btn" onclick="editShortcut('${shortcut.id}')">
-              ${msg("opt_js_action_edit")}
-            </button>
-          </td>
-        `;
+        const keysCell = document.createElement("td");
+        keysCell.className = "shortcut-keys";
+        keysCell.textContent = shortcut.keys;
+
+        const contextCell = document.createElement("td");
+        contextCell.className = "shortcut-context";
+        contextCell.appendChild(createContextBadge(shortcut.context));
+
+        const toggleCell = document.createElement("td");
+        const switchLabel = document.createElement("label");
+        switchLabel.className = "switch";
+        switchLabel.style.margin = "0";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = shortcut.enabled;
+        checkbox.addEventListener("change", () => {
+          window.toggleShortcut(shortcut.id, checkbox.checked);
+        });
+        const slider = document.createElement("span");
+        slider.className = "slider";
+        switchLabel.append(checkbox, slider);
+        toggleCell.appendChild(switchLabel);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "shortcut-actions";
+        const editButton = createButtonElement(
+          msg("opt_js_action_edit"),
+          "shortcut-edit-btn"
+        );
+        editButton.addEventListener("click", () => {
+          window.editShortcut(shortcut.id);
+        });
+        actionsCell.appendChild(editButton);
+
+        row.append(
+          descriptionCell,
+          keysCell,
+          contextCell,
+          toggleCell,
+          actionsCell
+        );
 
         tbody.appendChild(row);
       });
@@ -6468,24 +6667,22 @@
   }
 
   /**
-   * Get context badge HTML
+   * Get context badge label
    */
-  function getContextBadge(context) {
+  function getContextLabel(context) {
     const labels = {
       any: msg("opt_js_shortcut_context_any"),
       feed: msg("opt_js_shortcut_context_feed"),
       comments: msg("opt_js_shortcut_context_comments"),
     };
-    return `<span class="shortcut-context-badge">${labels[context] || context}</span>`;
+    return labels[context] || context;
   }
 
-  /**
-   * Escape HTML
-   */
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+  function createContextBadge(context) {
+    const badge = document.createElement("span");
+    badge.className = "shortcut-context-badge";
+    badge.textContent = getContextLabel(context);
+    return badge;
   }
 
   /**
@@ -6526,7 +6723,7 @@
       shortcut.description;
     document.getElementById("keyboard-edit-keys").value = shortcut.keys;
     document.getElementById("keyboard-edit-context").textContent =
-      getContextBadge(shortcut.context).replace(/<[^>]*>/g, "");
+      getContextLabel(shortcut.context);
     document.getElementById("keyboard-edit-enabled").checked = shortcut.enabled;
     document.getElementById("keyboard-edit-validation").textContent = "";
 
@@ -6729,13 +6926,25 @@
 
     if (conflicts.length > 0) {
       banner.style.display = "block";
-      const conflictList = conflicts
-        .map(
-          (c) =>
-            `<strong>${c.keys}</strong>: ${c.shortcuts.join(` ${msg("opt_js_word_and")} `)}`
-        )
-        .join("<br>");
-      message.innerHTML = `${escapeHtml(msg("opt_js_shortcuts_conflict_prefix"))}<br>${conflictList}`;
+      clearElement(message);
+      message.appendChild(
+        document.createTextNode(msg("opt_js_shortcuts_conflict_prefix"))
+      );
+      message.appendChild(document.createElement("br"));
+
+      conflicts.forEach((conflict, index) => {
+        const keys = document.createElement("strong");
+        keys.textContent = conflict.keys;
+        message.appendChild(keys);
+        message.appendChild(
+          document.createTextNode(
+            `: ${conflict.shortcuts.join(` ${msg("opt_js_word_and")} `)}`
+          )
+        );
+        if (index < conflicts.length - 1) {
+          message.appendChild(document.createElement("br"));
+        }
+      });
 
       // Highlight conflicting rows
       conflicts.forEach((c) => {

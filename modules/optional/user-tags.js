@@ -27,17 +27,6 @@ let currentTagDialog = null;
 let currentEscapeHandler = null;
 
 /**
- * Escape HTML to prevent XSS
- * @param {string} text - Text to escape
- * @returns {string} Escaped HTML string
- */
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-/**
  * Check if user tags feature is enabled
  * @returns {Promise<boolean>} True if user tags are enabled
  */
@@ -119,7 +108,7 @@ function showTagBadge(authorElement, username, tag) {
 
   const badge = document.createElement("span");
   badge.className = "orr-user-tag";
-  badge.textContent = escapeHtml(tag.text);
+  badge.textContent = tag.text;
   badge.style.backgroundColor = tag.color;
   badge.dataset.username = username;
   badge.title = "Click to edit tag";
@@ -186,44 +175,88 @@ function showTagDialog(username, existingTag = null) {
   const dialog = document.createElement("div");
   dialog.className = "orr-tag-dialog";
 
-  dialog.innerHTML = `
-    <div class="orr-tag-dialog-header">
-      <h3>Tag User: u/${escapeHtml(username)}</h3>
-      <button class="orr-tag-dialog-close">×</button>
-    </div>
-    <div class="orr-tag-dialog-body">
-      <label>
-        Tag Text (max 50 characters)
-        <input type="text" id="orr-tag-text" maxlength="50" placeholder="e.g., Friend, Expert, etc." value="${existingTag ? escapeHtml(existingTag.text) : ""}">
-      </label>
-      <label>
-        Color
-        <div class="orr-color-picker">
-          ${TAG_COLORS.map(
-            (color) => `
-            <button class="orr-color-option ${existingTag && existingTag.color === color ? "selected" : ""}"
-                    data-color="${color}"
-                    style="background: ${color};"
-                    title="${color}"></button>
-          `
-          ).join("")}
-        </div>
-      </label>
-    </div>
-    <div class="orr-tag-dialog-footer">
-      <button class="orr-tag-save">Save Tag</button>
-      ${existingTag ? '<button class="orr-tag-delete">Remove Tag</button>' : ""}
-      <button class="orr-tag-cancel">Cancel</button>
-    </div>
-  `;
+  const header = document.createElement("div");
+  header.className = "orr-tag-dialog-header";
+
+  const title = document.createElement("h3");
+  title.textContent = `Tag User: u/${username}`;
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "orr-tag-dialog-close";
+  closeButton.type = "button";
+  closeButton.textContent = "×";
+
+  header.append(title, closeButton);
+
+  const body = document.createElement("div");
+  body.className = "orr-tag-dialog-body";
+
+  const textLabel = document.createElement("label");
+  textLabel.appendChild(
+    document.createTextNode("Tag Text (max 50 characters)")
+  );
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.id = "orr-tag-text";
+  input.maxLength = 50;
+  input.placeholder = "e.g., Friend, Expert, etc.";
+  input.value = existingTag ? existingTag.text : "";
+  textLabel.appendChild(input);
+
+  const colorLabel = document.createElement("label");
+  colorLabel.appendChild(document.createTextNode("Color"));
+
+  const colorPicker = document.createElement("div");
+  colorPicker.className = "orr-color-picker";
+
+  TAG_COLORS.forEach((color) => {
+    const button = document.createElement("button");
+    button.className = "orr-color-option";
+    if (existingTag && existingTag.color === color) {
+      button.classList.add("selected");
+    }
+    button.type = "button";
+    button.dataset.color = color;
+    button.style.background = color;
+    button.title = color;
+    colorPicker.appendChild(button);
+  });
+
+  colorLabel.appendChild(colorPicker);
+  body.append(textLabel, colorLabel);
+
+  const footer = document.createElement("div");
+  footer.className = "orr-tag-dialog-footer";
+
+  const saveButton = document.createElement("button");
+  saveButton.className = "orr-tag-save";
+  saveButton.type = "button";
+  saveButton.textContent = "Save Tag";
+  footer.appendChild(saveButton);
+
+  let deleteBtn = null;
+  if (existingTag) {
+    deleteBtn = document.createElement("button");
+    deleteBtn.className = "orr-tag-delete";
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Remove Tag";
+    footer.appendChild(deleteBtn);
+  }
+
+  const cancelButton = document.createElement("button");
+  cancelButton.className = "orr-tag-cancel";
+  cancelButton.type = "button";
+  cancelButton.textContent = "Cancel";
+  footer.appendChild(cancelButton);
+
+  dialog.append(header, body, footer);
 
   // Append to body
   document.body.appendChild(overlay);
   document.body.appendChild(dialog);
   currentTagDialog = dialog;
 
-  // Focus input
-  const input = dialog.querySelector("#orr-tag-text");
   input.focus();
 
   // Selected color (default to first color if no existing tag)
@@ -244,7 +277,7 @@ function showTagDialog(username, existingTag = null) {
   });
 
   // Save button
-  dialog.querySelector(".orr-tag-save").addEventListener("click", async () => {
+  saveButton.addEventListener("click", async () => {
     const text = input.value.trim();
     if (!text) {
       alert("Please enter tag text");
@@ -257,7 +290,6 @@ function showTagDialog(username, existingTag = null) {
   });
 
   // Delete button
-  const deleteBtn = dialog.querySelector(".orr-tag-delete");
   if (deleteBtn) {
     deleteBtn.addEventListener("click", async () => {
       if (!confirm(`Remove tag for u/${username}?`)) return;
@@ -269,16 +301,13 @@ function showTagDialog(username, existingTag = null) {
   }
 
   // Cancel button
-  dialog.querySelector(".orr-tag-cancel").addEventListener("click", () => {
+  cancelButton.addEventListener("click", () => {
     closeTagDialog();
   });
 
-  // Close button
-  dialog
-    .querySelector(".orr-tag-dialog-close")
-    .addEventListener("click", () => {
-      closeTagDialog();
-    });
+  closeButton.addEventListener("click", () => {
+    closeTagDialog();
+  });
 
   // Click overlay to close
   overlay.addEventListener("click", () => {

@@ -191,13 +191,17 @@
     const hasData = days.some((d) => d.count > 0);
     const maxCount = Math.max(...days.map((d) => d.count), 1);
 
-    container.innerHTML = days
-      .map((d) => {
-        const height = hasData ? (d.count / maxCount) * 20 : 3; // Max 20px
-        const barClass = d.count === 0 ? "empty" : d.isToday ? "today" : "";
-        return `<div class="sparkline-bar ${barClass}" style="height: ${Math.max(height, 3)}px"></div>`;
-      })
-      .join("");
+    container.replaceChildren();
+
+    days.forEach((d) => {
+      const bar = document.createElement("div");
+      const height = hasData ? (d.count / maxCount) * 20 : 3; // Max 20px
+      const barClass = d.count === 0 ? "empty" : d.isToday ? "today" : "";
+
+      bar.className = `sparkline-bar ${barClass}`.trim();
+      bar.style.height = `${Math.max(height, 3)}px`;
+      container.appendChild(bar);
+    });
   }
 
   /**
@@ -207,13 +211,35 @@
     return num.toLocaleString();
   }
 
-  /**
-   * Escape HTML to prevent XSS
-   */
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+  function renderShortcutHint(keys) {
+    elements.shortcutHint.replaceChildren();
+
+    keys.forEach((key, index) => {
+      const kbd = document.createElement("kbd");
+      kbd.textContent = key;
+      elements.shortcutHint.appendChild(kbd);
+
+      if (index < keys.length - 1) {
+        elements.shortcutHint.appendChild(document.createTextNode("+"));
+      }
+    });
+
+    elements.shortcutHint.appendChild(
+      document.createTextNode(msg("popup_toToggle"))
+    );
+  }
+
+  function renderShortcutSettingsLink() {
+    const link = document.createElement("a");
+    link.href = "#";
+    link.id = "set-shortcut";
+    link.textContent = msg("popup_setShortcut");
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      openShortcutSettings();
+    });
+
+    elements.shortcutHint.replaceChildren(link);
   }
 
   /**
@@ -227,23 +253,9 @@
       );
 
       if (toggleCommand && toggleCommand.shortcut) {
-        const keys = toggleCommand.shortcut.split("+");
-        elements.shortcutHint.innerHTML =
-          keys.map((k) => `<kbd>${escapeHtml(k)}</kbd>`).join("+") +
-          msg("popup_toToggle");
+        renderShortcutHint(toggleCommand.shortcut.split("+"));
       } else {
-        elements.shortcutHint.innerHTML = `<a href="#" id="set-shortcut">${msg("popup_setShortcut")}</a>`;
-
-        // Add click handler for setting shortcut
-        setTimeout(() => {
-          const link = document.getElementById("set-shortcut");
-          if (link) {
-            link.addEventListener("click", (e) => {
-              e.preventDefault();
-              openShortcutSettings();
-            });
-          }
-        }, 0);
+        renderShortcutSettingsLink();
       }
     });
   }

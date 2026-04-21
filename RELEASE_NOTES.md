@@ -1,9 +1,9 @@
 # Release Notes Draft
 
-**Target Version**: Next release after v19.0.0
+**Target Version**: v19.1.0
 **Release Date**: TBD
 
-This draft captures the current unreleased work that is ready to be turned into store copy once the release version is finalized.
+This draft captures the current unreleased work that is ready to be turned into store copy for v19.1.0.
 
 ## Highlights
 
@@ -24,16 +24,20 @@ This draft captures the current unreleased work that is ready to be turned into 
 - Fixed storage race conditions and nested-merge data loss in settings updates.
 - Reduced unnecessary polling and layout thrashing in comment/feed features.
 - Added staged build verification to ensure packaged artifacts include `_locales/` and exclude repo-only files.
+- Updated contributor tooling guidance to a Node 20+ baseline, matching the current test and CI stack.
+- Reduced Firefox compatibility lint noise to a notice-only state by replacing the remaining flagged dynamic `innerHTML` renderers.
+- Corrected release automation so Chrome and Firefox assets are built and published from their browser-specific packages.
 
 ## Validation Status
 
 - `npm run lint`
 - `npm run format:check`
-- `npm test` (940 tests across 37 suites)
+- `npm test` (925 tests across 37 suites)
 - `make`
+- `make firefox`
 
 ## Follow-Up Before Release
 
-- Choose the release version number and finalize store copy.
-- Decide whether Firefox publishing remains enabled with the current MV3 compatibility gap.
+- Finalize store copy.
+- Keep Firefox store publishing disabled for this release while retaining Firefox desktop build/lint support in-repo.
 - Triage remaining dev-only `npm audit` findings that require future tooling upgrades.

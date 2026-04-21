@@ -13,6 +13,8 @@ import {
   TRANSITION_DURATION,
 } from "../shared/constants.js";
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 /**
  * Get all parent (top-level) comments on the page
  * @returns {Array<Element>} Array of parent comment elements
@@ -106,6 +108,27 @@ function navigateToTop() {
   });
 }
 
+function createNavButton(id, title, pathData) {
+  const button = document.createElement("button");
+  button.id = id;
+  button.className = "orr-nav-button";
+  button.type = "button";
+  button.title = title;
+
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("fill", "currentColor");
+
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", pathData);
+  svg.appendChild(path);
+  button.appendChild(svg);
+
+  return button;
+}
+
 /**
  * Create navigation button container with buttons
  * @param {string} position - Button position ("bottom-right" or "bottom-left")
@@ -116,49 +139,36 @@ function createNavigationButtons(position) {
   container.id = "orr-comment-nav";
   container.className = `orr-comment-nav orr-nav-${position}`;
 
-  // SVG icons
-  const upArrowSVG = `
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-      <path d="M8 3.5l-6 6 1.5 1.5L8 6.5l4.5 4.5L14 9.5z"/>
-    </svg>
-  `;
+  const prevButton = createNavButton(
+    "orr-nav-prev",
+    "Previous parent comment (Shift+K)",
+    "M8 3.5l-6 6 1.5 1.5L8 6.5l4.5 4.5L14 9.5z"
+  );
+  const nextButton = createNavButton(
+    "orr-nav-next",
+    "Next parent comment (Shift+J)",
+    "M8 12.5l6-6-1.5-1.5L8 9.5 3.5 5 2 6.5z"
+  );
+  const topButton = createNavButton(
+    "orr-nav-top",
+    "Back to top",
+    "M8 2l-6 6 1.5 1.5L8 5l4.5 4.5L14 8l-6-6zm0 6l-6 6 1.5 1.5L8 11l4.5 4.5L14 14l-6-6z"
+  );
 
-  const downArrowSVG = `
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-      <path d="M8 12.5l6-6-1.5-1.5L8 9.5 3.5 5 2 6.5z"/>
-    </svg>
-  `;
-
-  const topArrowSVG = `
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-      <path d="M8 2l-6 6 1.5 1.5L8 5l4.5 4.5L14 8l-6-6zm0 6l-6 6 1.5 1.5L8 11l4.5 4.5L14 14l-6-6z"/>
-    </svg>
-  `;
-
-  container.innerHTML = `
-    <button id="orr-nav-prev" class="orr-nav-button" title="Previous parent comment (Shift+K)">
-      ${upArrowSVG}
-    </button>
-    <button id="orr-nav-next" class="orr-nav-button" title="Next parent comment (Shift+J)">
-      ${downArrowSVG}
-    </button>
-    <button id="orr-nav-top" class="orr-nav-button" title="Back to top">
-      ${topArrowSVG}
-    </button>
-  `;
+  container.append(prevButton, nextButton, topButton);
 
   // Attach event handlers
-  container.querySelector("#orr-nav-prev").addEventListener("click", (e) => {
+  prevButton.addEventListener("click", (e) => {
     e.preventDefault();
     navigateToPrevious();
   });
 
-  container.querySelector("#orr-nav-next").addEventListener("click", (e) => {
+  nextButton.addEventListener("click", (e) => {
     e.preventDefault();
     navigateToNext();
   });
 
-  container.querySelector("#orr-nav-top").addEventListener("click", (e) => {
+  topButton.addEventListener("click", (e) => {
     e.preventDefault();
     navigateToTop();
   });
