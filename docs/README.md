@@ -31,6 +31,7 @@ Key outcomes:
 
 Manual test checklists for major releases:
 
+- **MANUAL-TEST-v19.1.0.md** - Current Chrome/Firefox release smoke test
 - **MANUAL-TEST-v7.0.0.md** - Dark mode and content filtering tests
 - **MANUAL-TEST-v7.1.0.md** - Comment enhancements tests
 - **MANUAL-TEST-v7.2.0.md** - Navigation features tests
