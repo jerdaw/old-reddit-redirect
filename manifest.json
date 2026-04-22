@@ -39,11 +39,25 @@
   },
   "content_scripts": [
     {
+      "matches": [
+        "https://reddit.com/*",
+        "https://www.reddit.com/*",
+        "https://new.reddit.com/*",
+        "https://np.reddit.com/*",
+        "https://nr.reddit.com/*",
+        "https://ns.reddit.com/*",
+        "https://amp.reddit.com/*",
+        "https://i.reddit.com/*",
+        "https://m.reddit.com/*"
+      ],
+      "js": ["src/content/nsfw-redirect-detector.js"],
+      "run_at": "document_start"
+    },
+    {
       "matches": ["https://old.reddit.com/*"],
       "css": ["src/content/styles.css"],
       "js": ["src/content/content-script.js"],
-      "run_at": "document_end",
-      "type": "module"
+      "run_at": "document_end"
     }
   ],
   "permissions": [

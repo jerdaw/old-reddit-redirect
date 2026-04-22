@@ -62,6 +62,56 @@
           </p>
         </section>
 
+        <section
+          class="toggle-section"
+          role="region"
+          aria-labelledby="nsfw-override-label"
+        >
+          <label class="toggle-row secondary" for="nsfw-override-toggle">
+            <span
+              class="toggle-label"
+              id="nsfw-override-label"
+              data-i18n="popup_nsfwOverride"
+              >NSFW Override</span
+            >
+            <div
+              class="switch secondary"
+              role="switch"
+              aria-checked="false"
+              aria-labelledby="nsfw-override-label"
+            >
+              <input type="checkbox" id="nsfw-override-toggle" />
+              <span class="slider" aria-hidden="true"></span>
+            </div>
+          </label>
+          <p class="toggle-status" data-i18n="popup_nsfwOverrideHelp">
+            Redirect NSFW subreddits to old Reddit, even when the main redirect
+            toggle is off.
+          </p>
+        </section>
+
+        <section
+          class="permission-notice"
+          id="reddit-permission-notice"
+          hidden
+          role="status"
+          aria-live="polite"
+        >
+          <span class="notice-icon" aria-hidden="true">⚠️</span>
+          <div class="permission-notice-body">
+            <p data-i18n="popup_redditAccessNotice">
+              Reddit site access is required for redirects to work in Firefox.
+            </p>
+            <button
+              class="action-btn permission-btn"
+              id="request-reddit-permission"
+              data-i18n="popup_redditAccessGrant"
+            >
+              Grant Reddit Access
+            </button>
+          </div>
+        </section>
+
         <!-- Temporary Disable Section (hidden by default) -->
         <section
           class="temp-disable-section"
@@ -306,6 +356,7 @@
       </footer>
     </div>
     <script src="../../core/logger.js"></script>
+    <script src="../../core/reddit-permissions.js"></script>
     <script src="../../core/storage-schema.js"></script>
     <script src="../../core/storage-operations.js"></script>
     <script src="../../core/storage-migration.js"></script>

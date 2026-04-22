@@ -10,6 +10,7 @@ Significant architectural and project decisions:
 - **[ADR-002](adr/002-comprehensive-audit-2026-02.md)** — Comprehensive security, reliability, and performance audit (2026-02-26)
 - **[ADR-003](adr/003-staged-packaging-and-firefox-validation.md)** — Stage release artifacts before zipping and scope Firefox validation to the packaged extension (2026-03-16)
 - **[ADR-004](adr/004-firefox-desktop-parity-and-product-scope.md)** — Support Firefox desktop with browser-targeted packaging and remove experimental product surface (2026-03-16)
+- **[ADR-005](adr/005-runtime-nsfw-redirect-and-firefox-permissions.md)** — Keep standard redirects DNR-based while handling NSFW subreddit redirects and Firefox host-permission recovery at runtime (2026-04-22)
 
 ## Migration Documentation (`migration/`)
 
@@ -48,6 +49,7 @@ Historical planning and implementation documents:
 - **2026-02-24-maintenance-log.md** - Rebrand + maintenance log (completed)
 - **2026-03-16-maintenance-log.md** - Release-readiness maintenance log (completed)
 - **2026-03-16-firefox-parity-maintenance-log.md** - Firefox parity and product-scope cleanup log (completed)
+- **2026-04-22-v19.1.0-maintenance-log.md** - v19.1.0 maintenance, Firefox runtime recovery, and NSFW redirect completion log
 - **PHASE-\*-SUMMARY.md** - Phase completion summaries
 - **SINK-IT-FEATURE-ANALYSIS.md** - Feature comparison analysis
 

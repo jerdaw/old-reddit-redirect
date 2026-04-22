@@ -9,7 +9,7 @@ Contributor and automation instructions for this repository.
 | Command                | Purpose                                  |
 | ---------------------- | ---------------------------------------- |
 | `npm ci`               | Install dependencies from lockfile       |
-| `npm test`             | Run test suite (925 tests)               |
+| `npm test`             | Run test suite (948 tests)               |
 | `npm run dev`          | Live-reload dev server                   |
 | `npm run lint:fix`     | Fix linting issues                       |
 | `npm run format`       | Format with Prettier                     |
@@ -25,7 +25,7 @@ Contributor and automation instructions for this repository.
 **Purpose:** Enhances old.reddit.com with redirects, dark mode, content filtering, and more
 **API:** Manifest V3 with `declarativeNetRequest`
 **Tooling:** Node.js 20+
-**Tests:** Vitest (925 tests across 37 suites)
+**Tests:** Vitest (948 tests across 40 suites)
 
 ---
 
@@ -132,7 +132,7 @@ Rules in `rules.json` use priority ordering (higher = processed first):
 
 ### Test Suites
 
-The suite currently covers 37 files and 925 tests. High-signal areas include:
+The suite currently covers 40 files and 948 tests. High-signal areas include:
 
 - Redirect rules and URL transforms: `rules.test.js`, `patterns.test.js`, `switch-tabs.test.js`
 - Core infrastructure: `storage.test.js`, `storage-helpers.test.js`, `background.test.js`, `integration.test.js`
@@ -158,6 +158,8 @@ Do not run Playwright locally in normal maintenance passes; leave browser-end-to
 3. `https://reddit.com/gallery/abc123` → redirects to `old.reddit.com/comments/abc123`
 4. Alt+Shift+R → toggles redirect on/off
 5. Extension icon badge shows "OFF" when disabled
+6. Whitelisted NSFW subreddit still redirects to `old.reddit.com` when the NSFW override setting is enabled
+7. In Firefox, verify Reddit host access is still granted if redirects appear enabled but inert
 
 ---
 
@@ -203,6 +205,7 @@ Do not run Playwright locally in normal maintenance passes; leave browser-end-to
 - Accessibility enhancements (focus indicators, ARIA)
 - Navigation enhancements (permalink highlighting, parent navigation)
 - NSFW content controls (blur, hide, per-subreddit allowlist)
+- Optional NSFW subreddit redirect override for whitelisted communities
 - Comment thread minimap (visual navigation)
 
 ---
@@ -262,15 +265,17 @@ Add priority 3 rule:
 
 1. `about:debugging#/runtime/this-firefox`
 2. Find extension → Click "Inspect"
+3. If redirects look enabled but do nothing, verify Reddit host access is still granted in `about:addons` → extension `Permissions`
 
 ### Common Issues
 
-| Problem            | Solution                                                  |
-| ------------------ | --------------------------------------------------------- |
-| Rules not applying | Check `chrome.declarativeNetRequest.getEnabledRulesets()` |
-| Toggle not working | Verify `RULESET_ID` matches "ruleset_1"                   |
-| Redirect loops     | Ensure allowlist priority >= redirect priority            |
-| Regex not matching | Test at regex101.com (ECMAScript flavor)                  |
+| Problem                            | Solution                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| Rules not applying                 | Check `chrome.declarativeNetRequest.getEnabledRulesets()`                            |
+| Firefox redirect is "on" but inert | Check Firefox host permissions for Reddit origins; they can be revoked after install |
+| Toggle not working                 | Verify `RULESET_ID` matches "ruleset_1"                                              |
+| Redirect loops                     | Ensure allowlist priority >= redirect priority                                       |
+| Regex not matching                 | Test at regex101.com (ECMAScript flavor)                                             |
 
 ---
 
@@ -322,7 +327,7 @@ GitHub Actions workflows:
 │   ├── optional/          # Conditionally loaded features
 │   └── support/           # Support utilities such as issue reporting
 ├── img/                   # Icons (16-128px)
-├── tests/                 # Test suites (925 tests)
+├── tests/                 # Test suites (948 tests)
 ├── scripts/               # Build scripts
 ├── store/                 # Store metadata
 └── docs/                  # Documentation

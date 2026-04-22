@@ -65,10 +65,22 @@ describe.sequential("package scripts", () => {
     );
 
     expect(manifest.background).toEqual({
-      scripts: ["src/core/background.js"],
+      scripts: [
+        "src/core/logger.js",
+        "src/core/reddit-permissions.js",
+        "src/core/storage-schema.js",
+        "src/core/storage-operations.js",
+        "src/core/storage-migration.js",
+        "src/core/storage.js",
+        "src/core/nsfw-redirect.js",
+        "src/core/background.js",
+      ],
     });
     expect(manifest.permissions).not.toContain("offscreen");
     expect(manifest.browser_specific_settings.gecko_android).toBeUndefined();
+    expect(manifest.content_scripts.every((entry) => !("type" in entry))).toBe(
+      true
+    );
   });
 
   it("builds a zip and verifies the packaged contents", () => {

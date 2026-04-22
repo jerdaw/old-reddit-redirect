@@ -1,12 +1,15 @@
 "use strict";
 
 (function () {
-  const RULESET_ID = "ruleset_1";
-
   // DOM elements
   const elements = {
     mainToggle: document.getElementById("main-toggle"),
+    nsfwOverrideToggle: document.getElementById("nsfw-override-toggle"),
     statusText: document.getElementById("status-text"),
+    redditPermissionNotice: document.getElementById("reddit-permission-notice"),
+    requestRedditPermission: document.getElementById(
+      "request-reddit-permission"
+    ),
     redirectCount: document.getElementById("redirect-count"),
     totalCount: document.getElementById("total-count"),
     openOptions: document.getElementById("open-options"),
@@ -130,11 +133,16 @@
    * Load current enabled state and temporary disable status
    */
   async function loadState() {
-    const enabled = await window.Storage.getEnabled();
-    const tempDisable = await window.Storage.getTemporaryDisable();
+    const [enabled, nsfwRedirect, tempDisable] = await Promise.all([
+      window.Storage.getEnabled(),
+      window.Storage.getNsfwRedirect(),
+      window.Storage.getTemporaryDisable(),
+    ]);
+    const nsfwOverrideEnabled = nsfwRedirect.enabled === true;
 
     elements.mainToggle.checked = enabled;
-    updateStatusText(enabled);
+    elements.nsfwOverrideToggle.checked = nsfwOverrideEnabled;
+    await updatePermissionNotice(enabled, nsfwOverrideEnabled);
 
     // Check if temporary disable is active
     if (tempDisable.active && tempDisable.expiresAt) {
@@ -143,17 +151,13 @@
         showTempDisable();
         startCountdown();
       } else {
-        // Expired, clear it
-        await window.Storage.setTemporaryDisable({
-          active: false,
-          expiresAt: null,
-          duration: null,
-        });
+        await chrome.runtime.sendMessage({ type: "CANCEL_TEMP_DISABLE" });
       }
     }
 
-    // Hide/show duration section based on main toggle
-    elements.durationSection.hidden = !enabled;
+    // Hide/show duration section based on whether any redirect mode is active
+    elements.durationSection.hidden =
+      tempDisable.active === true || (!enabled && !nsfwOverrideEnabled);
   }
 
   /**
@@ -281,12 +285,24 @@
 
       const tab = tabs[0];
       const isRedditTab = tab.url && /reddit\.com/.test(tab.url);
-      const enabled = await window.Storage.getEnabled();
+      const [enabled, nsfwRedirect, tempDisable, hasRequiredAccess] =
+        await Promise.all([
+          window.Storage.getEnabled(),
+          window.Storage.getNsfwRedirect(),
+          window.Storage.getTemporaryDisable(),
+          typeof window.RedditPermissions?.hasRequiredAccess === "function"
+            ? window.RedditPermissions.hasRequiredAccess()
+            : Promise.resolve(true),
+        ]);
+      const hasActiveRedirectMode =
+        (enabled === true || nsfwRedirect.enabled === true) &&
+        tempDisable.active !== true &&
+        hasRequiredAccess === true;
 
-      // Only show tab toggle if global is enabled and we're on Reddit
-      elements.tabToggleSection.hidden = !isRedditTab || !enabled;
+      // Only show tab toggle if some redirect mode is active and we're on Reddit
+      elements.tabToggleSection.hidden = !isRedditTab || !hasActiveRedirectMode;
 
-      if (isRedditTab && enabled) {
+      if (isRedditTab && hasActiveRedirectMode) {
         // Check if this tab is disabled
         const response = await chrome.runtime.sendMessage({
           type: "CHECK_TAB_STATE",
@@ -300,10 +316,57 @@
   /**
    * Update status text
    */
-  function updateStatusText(enabled) {
+  function updateStatusText(enabled, nsfwOverrideEnabled, hasRequiredAccess) {
+    if (
+      hasRequiredAccess === false &&
+      (enabled === true || nsfwOverrideEnabled === true)
+    ) {
+      elements.statusText.textContent = msg("popup_statusNeedsRedditAccess");
+      return;
+    }
+
     elements.statusText.textContent = enabled
       ? msg("popup_statusRedirecting")
-      : msg("popup_statusDisabled");
+      : nsfwOverrideEnabled
+        ? msg("popup_statusNsfwOnly")
+        : msg("popup_statusDisabled");
+  }
+
+  async function updatePermissionNotice(enabled, nsfwOverrideEnabled) {
+    const hasRequiredAccess =
+      (await window.RedditPermissions?.hasRequiredAccess?.()) !== false;
+
+    if (elements.redditPermissionNotice) {
+      elements.redditPermissionNotice.hidden =
+        hasRequiredAccess || (!enabled && !nsfwOverrideEnabled);
+    }
+
+    updateStatusText(enabled, nsfwOverrideEnabled, hasRequiredAccess);
+    return hasRequiredAccess;
+  }
+
+  async function ensureRedditAccess(nextMainEnabled, nextNsfwEnabled) {
+    if (!nextMainEnabled && !nextNsfwEnabled) {
+      return true;
+    }
+
+    const hasRequiredAccess = await updatePermissionNotice(
+      nextMainEnabled,
+      nextNsfwEnabled
+    );
+
+    if (hasRequiredAccess) {
+      return true;
+    }
+
+    const granted =
+      (await window.RedditPermissions?.requestRequiredAccess?.()) === true;
+    const refreshedAccess = await updatePermissionNotice(
+      nextMainEnabled,
+      nextNsfwEnabled
+    );
+
+    return granted && refreshedAccess;
   }
 
   /**
@@ -311,13 +374,22 @@
    */
   async function handleMainToggle() {
     const enabled = elements.mainToggle.checked;
+    const nsfwOverrideEnabled = elements.nsfwOverrideToggle.checked;
+
+    if (enabled && !(await ensureRedditAccess(enabled, nsfwOverrideEnabled))) {
+      elements.mainToggle.checked = false;
+      await updatePermissionNotice(false, nsfwOverrideEnabled);
+      elements.durationSection.hidden = !nsfwOverrideEnabled;
+      await checkTabContext();
+      return;
+    }
 
     await window.Storage.setEnabled(enabled);
-    await updateRuleset(enabled);
-    updateStatusText(enabled);
+    await chrome.runtime.sendMessage({ type: "UPDATE_FRONTEND_RULES" });
+    await updatePermissionNotice(enabled, nsfwOverrideEnabled);
 
     // Show/hide duration section
-    elements.durationSection.hidden = !enabled;
+    elements.durationSection.hidden = !enabled && !nsfwOverrideEnabled;
 
     // Notify background to update badge
     chrome.runtime.sendMessage({
@@ -330,20 +402,37 @@
   }
 
   /**
-   * Update DNR ruleset
+   * Handle NSFW override toggle
    */
-  async function updateRuleset(enabled) {
-    return new Promise((resolve) => {
-      chrome.declarativeNetRequest.updateEnabledRulesets(
-        enabled
-          ? { enableRulesetIds: [RULESET_ID], disableRulesetIds: [] }
-          : { enableRulesetIds: [], disableRulesetIds: [RULESET_ID] },
-        () => {
-          handleLastError();
-          resolve();
-        }
-      );
-    });
+  async function handleNsfwOverrideToggle() {
+    const enabled = elements.nsfwOverrideToggle.checked;
+    const mainEnabled = elements.mainToggle.checked;
+
+    if (enabled && !(await ensureRedditAccess(mainEnabled, enabled))) {
+      elements.nsfwOverrideToggle.checked = false;
+      await updatePermissionNotice(mainEnabled, false);
+      elements.durationSection.hidden = !mainEnabled;
+      await checkTabContext();
+      return;
+    }
+
+    await window.Storage.setNsfwRedirect({ enabled });
+    await updatePermissionNotice(mainEnabled, enabled);
+    elements.durationSection.hidden = !mainEnabled && !enabled;
+
+    chrome.runtime.sendMessage({ type: "UPDATE_BADGE" });
+    await checkTabContext();
+  }
+
+  async function handleRequestRedditPermission() {
+    await window.RedditPermissions?.requestRequiredAccess?.();
+    const enabled = elements.mainToggle.checked;
+    const nsfwOverrideEnabled = elements.nsfwOverrideToggle.checked;
+
+    await updatePermissionNotice(enabled, nsfwOverrideEnabled);
+    await chrome.runtime.sendMessage({ type: "UPDATE_FRONTEND_RULES" });
+    chrome.runtime.sendMessage({ type: "UPDATE_BADGE" });
+    await checkTabContext();
   }
 
   /**
@@ -353,31 +442,18 @@
     const duration = parseInt(elements.disableDuration.value, 10);
     if (!duration) return;
 
-    // Disable the extension
-    elements.mainToggle.checked = false;
-    await handleMainToggle();
-
-    // Set temporary disable
     const expiresAt = new Date(Date.now() + duration).toISOString();
-    await window.Storage.setTemporaryDisable({
-      active: true,
-      expiresAt,
-      duration,
-    });
 
-    // Notify background to set alarm
-    chrome.runtime.sendMessage({
+    await chrome.runtime.sendMessage({
       type: "SET_TEMP_DISABLE",
       duration,
       expiresAt,
     });
 
-    // Show temp disable section
-    showTempDisable();
-    startCountdown();
-
     // Reset dropdown
     elements.disableDuration.value = "";
+    await loadState();
+    await checkTabContext();
   }
 
   /**
@@ -401,6 +477,7 @@
    * Start countdown timer
    */
   function startCountdown() {
+    clearInterval(countdownInterval);
     updateCountdown();
     countdownInterval = setInterval(updateCountdown, 1000);
   }
@@ -432,21 +509,10 @@
    * Cancel temporary disable
    */
   async function handleCancelTempDisable() {
-    // Clear temp disable state
-    await window.Storage.setTemporaryDisable({
-      active: false,
-      expiresAt: null,
-      duration: null,
-    });
-
-    // Notify background to clear alarm
-    chrome.runtime.sendMessage({ type: "CANCEL_TEMP_DISABLE" });
-
-    // Re-enable
-    elements.mainToggle.checked = true;
-    await handleMainToggle();
-
+    await chrome.runtime.sendMessage({ type: "CANCEL_TEMP_DISABLE" });
     hideTempDisable();
+    await loadState();
+    await checkTabContext();
   }
 
   /**
@@ -554,6 +620,10 @@
    */
   function attachListeners() {
     elements.mainToggle.addEventListener("change", handleMainToggle);
+    elements.nsfwOverrideToggle.addEventListener(
+      "change",
+      handleNsfwOverrideToggle
+    );
     elements.disableDuration.addEventListener("change", handleDurationSelect);
     elements.cancelTempDisable.addEventListener(
       "click",
@@ -573,6 +643,12 @@
     elements.switchAllNew.addEventListener("click", () =>
       handleSwitchAllTabs("new", elements.switchAllNew)
     );
+    if (elements.requestRedditPermission) {
+      elements.requestRedditPermission.addEventListener(
+        "click",
+        handleRequestRedditPermission
+      );
+    }
 
     // Listen for storage changes to keep popup in sync (debounced for performance)
     let statsUpdateTimeout = null;
@@ -587,15 +663,34 @@
             loadStats();
           }, 100);
         }
-        if (changes.enabled || changes.temporaryDisable) {
+        if (
+          changes.enabled ||
+          changes.temporaryDisable ||
+          changes.nsfwRedirect
+        ) {
           // Debounce state updates
           clearTimeout(stateUpdateTimeout);
           stateUpdateTimeout = setTimeout(() => {
             loadState();
+            checkTabContext();
           }, 50);
         }
       }
     });
+
+    if (chrome.permissions?.onAdded?.addListener) {
+      chrome.permissions.onAdded.addListener(() => {
+        void loadState();
+        void checkTabContext();
+      });
+    }
+
+    if (chrome.permissions?.onRemoved?.addListener) {
+      chrome.permissions.onRemoved.addListener(() => {
+        void loadState();
+        void checkTabContext();
+      });
+    }
   }
 
   // Initialize when DOM is loaded

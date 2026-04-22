@@ -360,6 +360,7 @@ describe("Storage API", () => {
         _extensionVersion: "5.0.0",
         frontend: { target: "old.reddit.com" },
         subredditOverrides: { whitelist: ["wallstreetbets", "nba"] },
+        nsfwRedirect: { enabled: true },
         ui: { badgeStyle: "text" },
       };
 
@@ -402,6 +403,17 @@ describe("Storage API", () => {
           !["text", "count", "color"].includes(data.ui.badgeStyle)
         ) {
           errors.push("Invalid badge style");
+        }
+      }
+
+      if (data.nsfwRedirect) {
+        if (typeof data.nsfwRedirect !== "object") {
+          errors.push("Invalid NSFW redirect config");
+        } else if (
+          "enabled" in data.nsfwRedirect &&
+          typeof data.nsfwRedirect.enabled !== "boolean"
+        ) {
+          errors.push("Invalid NSFW redirect enabled flag");
         }
       }
 
@@ -480,6 +492,19 @@ describe("Storage API", () => {
       }
 
       expect(errors).toContain("Invalid badge style");
+    });
+
+    it("should reject invalid NSFW redirect enabled flag", () => {
+      const data = {
+        _exportVersion: 1,
+        nsfwRedirect: { enabled: "yes" },
+      };
+
+      const result = globalThis.StorageMigration.validateImport(data);
+      expect(result.valid).toBe(false);
+      expect(
+        result.errors.some((e) => e.includes("NSFW redirect enabled flag"))
+      ).toBe(true);
     });
 
     it("should reject oversized whitelist", () => {
@@ -564,6 +589,7 @@ describe("Storage API", () => {
         stats: { totalRedirects: 100 },
         frontend: { target: "old.reddit.com" },
         subredditOverrides: { whitelist: ["programming"] },
+        nsfwRedirect: { enabled: true },
         ui: { badgeStyle: "text" },
       };
 
@@ -573,12 +599,14 @@ describe("Storage API", () => {
         _extensionVersion: "5.1.0",
         frontend: allData.frontend,
         subredditOverrides: allData.subredditOverrides,
+        nsfwRedirect: allData.nsfwRedirect,
         ui: allData.ui,
       };
 
       expect(exportData.stats).toBeUndefined();
       expect(exportData.frontend).toBeDefined();
       expect(exportData.subredditOverrides).toBeDefined();
+      expect(exportData.nsfwRedirect).toBeDefined();
       expect(exportData.ui).toBeDefined();
     });
 
@@ -593,6 +621,57 @@ describe("Storage API", () => {
       expect(exportData._exportVersion).toBe(1);
       expect(exportData._exportDate).toBeTruthy();
       expect(exportData._extensionVersion).toBeTruthy();
+    });
+
+    it("should export the NSFW redirect setting from the migration module", async () => {
+      const originalChrome = globalThis.chrome;
+      globalThis.chrome = {
+        runtime: {
+          getManifest: () => ({ version: "5.1.0" }),
+        },
+      };
+
+      try {
+        const exportData = await globalThis.StorageMigration.exportSettings(
+          async () => ({
+            frontend: { target: "old.reddit.com" },
+            subredditOverrides: { whitelist: ["programming"] },
+            nsfwRedirect: { enabled: true },
+            ui: { badgeStyle: "text" },
+            stats: { totalRedirects: 42 },
+          })
+        );
+
+        expect(exportData.nsfwRedirect).toEqual({ enabled: true });
+        expect(exportData.stats).toBeUndefined();
+      } finally {
+        globalThis.chrome = originalChrome;
+      }
+    });
+  });
+
+  describe("importSettings", () => {
+    it("should import the NSFW redirect setting through the migration module", async () => {
+      const setFrontend = vi.fn(async () => {});
+      const setSubredditOverrides = vi.fn(async () => {});
+      const setNsfwRedirect = vi.fn(async () => {});
+      const setUIPreferences = vi.fn(async () => {});
+
+      await globalThis.StorageMigration.importSettings(
+        {
+          _exportVersion: 1,
+          frontend: { target: "old.reddit.com" },
+          subredditOverrides: { whitelist: ["programming"] },
+          nsfwRedirect: { enabled: true },
+          ui: { badgeStyle: "text" },
+        },
+        setFrontend,
+        setSubredditOverrides,
+        setNsfwRedirect,
+        setUIPreferences
+      );
+
+      expect(setNsfwRedirect).toHaveBeenCalledWith({ enabled: true });
     });
   });
 });

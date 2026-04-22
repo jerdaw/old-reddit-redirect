@@ -8,14 +8,14 @@
 
 ## Executive Summary
 
-**Current Version (manifest.json)**: 19.0.0
-**Status**: Released through v19.0.0 with Firefox desktop parity, release-readiness, and product-surface cleanup queued in `CHANGELOG.md#Unreleased`
+**Current Version (manifest.json)**: 19.1.0
+**Status**: Local v19.1.0 release candidate with release/tagging and store-publishing decisions still open
 **Architecture**: Manifest V3, modular ES6 with lazy loading
 **Bundle Size**: 156KB (13.8% reduction from v18)
-**Test Coverage**: 925 tests across 37 suites
+**Test Coverage**: 948 tests across 40 suites
 
-**Latest Addition (unreleased)**: Firefox desktop packaging parity, security/reliability audit fixes, and removal of discovery/community experiments
-**Next Focus**: Ship the current release, keep Chrome/Firefox desktop parity healthy, and reduce remaining Firefox lint noise where worthwhile
+**Latest Addition (unreleased)**: NSFW subreddit auto-redirect override, Firefox host-permission recovery UX, release automation parity, and release-readiness maintenance
+**Next Focus**: Finalize the v19.1.0 release, keep Firefox desktop support healthy, and defer tooling-only debt to separate maintenance passes
 
 ---
 
@@ -255,15 +255,15 @@ Shared filter list subscriptions, marketplace browsing, and DOM monitoring were 
 
 ---
 
-## Current Focus: Unreleased
+## Current Focus: v19.1.0 Release Completion
 
-### Release Preparation
+### Remaining Release Work
 
-- Ship the current unreleased feature and maintenance work already tracked in `CHANGELOG.md`.
-- Keep Chrome and Firefox desktop artifacts validated from browser-specific staged packages.
-- Reduce existing Firefox lint warning volume from legacy `innerHTML` usage where practical.
-- Update GitHub Actions dependencies/runtime before the announced Node 24 switchover for JavaScript actions.
-- Reduce current dev-only audit warnings with nonbreaking dependency updates and schedule breaking tooling upgrades separately.
+- Finalize the v19.1.0 release/tagging timing and store copy.
+- Decide when Chrome and Firefox store publishing should be re-enabled and set real credentials only when release timing is confirmed.
+- Keep Chrome and Firefox desktop artifacts validated from browser-specific staged packages and the current manual smoke checklist.
+- Add Firefox `browser_specific_settings.gecko.data_collection_permissions` metadata if/when AMO requires it.
+- Revisit the remaining dev-only `npm audit` findings in a future tooling-only pass that can evaluate a major `web-ext` upgrade deliberately.
 
 ### Stabilization (Completed 2026-02-15)
 
@@ -276,8 +276,8 @@ Archived implementation plan: `docs/archive/2026-02-15-v23-stabilization-plan.md
 
 - Maintain Firefox desktop feature parity as release automation evolves.
 - Keep the product surface focused on core supported features rather than experimental add-ons.
-- Add Firefox data collection metadata if/when AMO requires `browser_specific_settings.gecko.data_collection_permissions`.
-- Keep packaging and staged-artifact validation covered by automated tests as release automation evolves.
+- Keep packaging, staged-artifact validation, and Firefox permission recovery covered by automated tests and manual smoke checks.
+- Avoid quota-heavy CI additions while GitHub Actions usage remains constrained on the free tier.
 
 ---
 

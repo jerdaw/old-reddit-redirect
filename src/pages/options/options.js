@@ -1,8 +1,6 @@
 "use strict";
 
 (function () {
-  const RULESET_ID = "ruleset_1";
-
   function openIssueReporter(type = "bug", details = {}) {
     const params = new URLSearchParams();
     const repoUrl = "https://github.com/jerdaw/old-reddit-enhanced/issues/new";
@@ -99,6 +97,10 @@
   // DOM elements
   const elements = {
     toggleRedirect: document.getElementById("toggle-redirect"),
+    redditPermissionNotice: document.getElementById("reddit-permission-notice"),
+    requestRedditPermission: document.getElementById(
+      "request-reddit-permission"
+    ),
     totalRedirects: document.getElementById("total-redirects"),
     todayRedirects: document.getElementById("today-redirects"),
     topSubreddits: document.getElementById("top-subreddits"),
@@ -114,6 +116,7 @@
     addSubreddit: document.getElementById("add-subreddit"),
     whitelist: document.getElementById("whitelist"),
     whitelistEmpty: document.getElementById("whitelist-empty"),
+    nsfwRedirectEnabled: document.getElementById("nsfw-redirect-enabled"),
     suggestionsList: document.getElementById("suggestions-list"),
     suggestionsEmpty: document.getElementById("suggestions-empty"),
     shortcutDisplay: document.getElementById("shortcut-display"),
@@ -492,8 +495,10 @@
     await loadPrivacySettings();
     await loadNagBlockingSettings();
     await loadFrontendOptions();
-    await loadStorageManagement();
     await loadWhitelist();
+    await loadNsfwRedirectSettings();
+    await loadRedditPermissionStatus();
+    await loadStorageManagement();
     await loadMutedSubreddits();
     await loadKeywordFiltering();
     await loadFlairFiltering();
@@ -511,6 +516,43 @@
   async function loadMainToggle() {
     const enabled = await window.Storage.getEnabled();
     elements.toggleRedirect.checked = enabled;
+  }
+
+  async function loadRedditPermissionStatus() {
+    const hasRequiredAccess =
+      (await window.RedditPermissions?.hasRequiredAccess?.()) !== false;
+    const redirectEnabled = elements.toggleRedirect.checked === true;
+    const nsfwRedirectEnabled = elements.nsfwRedirectEnabled?.checked === true;
+
+    if (elements.redditPermissionNotice) {
+      elements.redditPermissionNotice.hidden =
+        hasRequiredAccess || (!redirectEnabled && !nsfwRedirectEnabled);
+    }
+
+    return hasRequiredAccess;
+  }
+
+  async function ensureRedditPermission(nextMainEnabled, nextNsfwEnabled) {
+    if (!nextMainEnabled && !nextNsfwEnabled) {
+      return true;
+    }
+
+    const hasRequiredAccess = await loadRedditPermissionStatus();
+    if (hasRequiredAccess) {
+      return true;
+    }
+
+    const granted =
+      (await window.RedditPermissions?.requestRequiredAccess?.()) === true;
+    const refreshedAccess = await loadRedditPermissionStatus();
+
+    if (granted && refreshedAccess) {
+      showToast(msg("opt_js_toast_permission_granted"), "success");
+      return true;
+    }
+
+    showToast(msg("opt_js_toast_reddit_access_required"), "error");
+    return false;
   }
 
   /**
@@ -3738,6 +3780,17 @@
   }
 
   /**
+   * Load NSFW subreddit redirect settings
+   */
+  async function loadNsfwRedirectSettings() {
+    const config = await window.Storage.getNsfwRedirect();
+
+    if (elements.nsfwRedirectEnabled) {
+      elements.nsfwRedirectEnabled.checked = config.enabled === true;
+    }
+  }
+
+  /**
    * Load muted subreddits list
    */
   async function loadMutedSubreddits() {
@@ -3998,18 +4051,20 @@
    */
   async function handleToggleRedirect() {
     const enabled = elements.toggleRedirect.checked;
+    const nsfwRedirectEnabled = elements.nsfwRedirectEnabled?.checked === true;
+
+    if (
+      enabled &&
+      !(await ensureRedditPermission(enabled, nsfwRedirectEnabled))
+    ) {
+      elements.toggleRedirect.checked = false;
+      await loadRedditPermissionStatus();
+      return;
+    }
 
     await window.Storage.setEnabled(enabled);
-
-    // Update DNR ruleset
-    chrome.declarativeNetRequest.updateEnabledRulesets(
-      enabled
-        ? { enableRulesetIds: [RULESET_ID], disableRulesetIds: [] }
-        : { enableRulesetIds: [], disableRulesetIds: [RULESET_ID] },
-      () => {
-        handleLastError();
-      }
-    );
+    await chrome.runtime.sendMessage({ type: "UPDATE_FRONTEND_RULES" });
+    await loadRedditPermissionStatus();
 
     // Notify background to update badge
     chrome.runtime.sendMessage({ type: "UPDATE_BADGE" });
@@ -4346,6 +4401,40 @@
     showToast(
       msg("opt_js_toast_subreddit_added_to_exceptions", [String(subreddit)])
     );
+  }
+
+  /**
+   * Handle NSFW subreddit redirect toggle
+   */
+  async function handleNsfwRedirectToggle() {
+    const enabled = elements.nsfwRedirectEnabled?.checked === true;
+    const redirectEnabled = elements.toggleRedirect.checked === true;
+
+    if (enabled && !(await ensureRedditPermission(redirectEnabled, enabled))) {
+      elements.nsfwRedirectEnabled.checked = false;
+      await loadRedditPermissionStatus();
+      return;
+    }
+
+    await window.Storage.setNsfwRedirect({ enabled });
+    await loadRedditPermissionStatus();
+
+    showToast(msg("opt_js_toast_nsfw_redirect_setting_saved"));
+  }
+
+  async function handleRequestRedditPermission() {
+    const granted =
+      (await window.RedditPermissions?.requestRequiredAccess?.()) === true;
+    const hasRequiredAccess = await loadRedditPermissionStatus();
+
+    if (granted && hasRequiredAccess) {
+      showToast(msg("opt_js_toast_permission_granted"), "success");
+    } else {
+      showToast(msg("opt_js_toast_reddit_access_required"), "error");
+    }
+
+    await chrome.runtime.sendMessage({ type: "UPDATE_FRONTEND_RULES" });
+    chrome.runtime.sendMessage({ type: "UPDATE_BADGE" });
   }
 
   /**
@@ -5517,6 +5606,37 @@
   }
 
   /**
+   * Check whether the NSFW whitelist override would still redirect this URL.
+   * @param {string} url
+   * @param {string} subreddit
+   * @returns {Promise<boolean>}
+   */
+  async function checkNsfwWhitelistOverride(url, subreddit) {
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: "CHECK_NSFW_REDIRECT_URL",
+        url,
+      });
+
+      if (response?.shouldRedirect && response?.redirectUrl) {
+        displayTestResult(
+          "redirect",
+          msg("opt_js_urltest_would_redirect_title"),
+          msg("opt_js_urltest_nsfw_override_detail", [
+            String(subreddit),
+            String(response.redirectUrl),
+          ])
+        );
+        return true;
+      }
+    } catch {
+      // Fail open in the tester if the background evaluation is unavailable.
+    }
+
+    return false;
+  }
+
+  /**
    * Check for domain-level redirects with subreddit override support
    * @param {URL} urlObj - Parsed URL object
    * @param {string} url - Original URL string
@@ -5545,6 +5665,10 @@
         const overrides = await window.Storage.getSubredditOverrides();
 
         if (overrides.whitelist.includes(subreddit)) {
+          if (await checkNsfwWhitelistOverride(url, subreddit)) {
+            return true;
+          }
+
           displayTestResult(
             "allow",
             msg("opt_js_urltest_not_redirected_whitelisted_title"),
@@ -5812,6 +5936,12 @@
   function attachBasicSettingsListeners() {
     // Main toggle
     elements.toggleRedirect.addEventListener("change", handleToggleRedirect);
+    if (elements.requestRedditPermission) {
+      elements.requestRedditPermission.addEventListener(
+        "click",
+        handleRequestRedditPermission
+      );
+    }
 
     // Statistics
     elements.clearStats.addEventListener("click", handleClearStats);
@@ -6121,6 +6251,12 @@
         handleAddSubreddit();
       }
     });
+    if (elements.nsfwRedirectEnabled) {
+      elements.nsfwRedirectEnabled.addEventListener(
+        "change",
+        handleNsfwRedirectToggle
+      );
+    }
 
     // Muted subreddits
     elements.addMutedSubreddit.addEventListener(
@@ -6461,6 +6597,14 @@
           clearTimeout(enabledUpdateTimeout);
           enabledUpdateTimeout = setTimeout(() => {
             loadMainToggle();
+            loadRedditPermissionStatus();
+          }, 50);
+        }
+        if (changes.nsfwRedirect) {
+          clearTimeout(enabledUpdateTimeout);
+          enabledUpdateTimeout = setTimeout(() => {
+            loadNsfwRedirectSettings();
+            loadRedditPermissionStatus();
           }, 50);
         }
       }
@@ -6497,6 +6641,18 @@
 
     // Storage change listeners
     attachStorageChangeListeners();
+
+    if (chrome.permissions?.onAdded?.addListener) {
+      chrome.permissions.onAdded.addListener(() => {
+        void loadRedditPermissionStatus();
+      });
+    }
+
+    if (chrome.permissions?.onRemoved?.addListener) {
+      chrome.permissions.onRemoved.addListener(() => {
+        void loadRedditPermissionStatus();
+      });
+    }
   }
 
   /**

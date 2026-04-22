@@ -43,6 +43,16 @@ const REQUIRED_STAGE_FILES = [
   "modules/loader.js",
   "img/icon128.png",
 ];
+const FIREFOX_BACKGROUND_SCRIPTS = [
+  "src/core/logger.js",
+  "src/core/reddit-permissions.js",
+  "src/core/storage-schema.js",
+  "src/core/storage-operations.js",
+  "src/core/storage-migration.js",
+  "src/core/storage.js",
+  "src/core/nsfw-redirect.js",
+  "src/core/background.js",
+];
 const FORBIDDEN_STAGE_ENTRIES = [
   ".github",
   "docs",
@@ -73,7 +83,7 @@ function buildManifest() {
 
   if (target === "firefox") {
     manifest.background = {
-      scripts: ["src/core/background.js"],
+      scripts: FIREFOX_BACKGROUND_SCRIPTS,
     };
     manifest.permissions = (manifest.permissions || []).filter(
       (permission) => permission !== "offscreen"

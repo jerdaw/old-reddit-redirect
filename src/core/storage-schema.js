@@ -36,6 +36,7 @@
   const SYNC_KEYS = [
     "frontend",
     "subredditOverrides",
+    "nsfwRedirect",
     "ui",
     "debug",
     "darkMode",
@@ -76,10 +77,14 @@
       active: false,
       expiresAt: null,
       duration: null,
+      restoreEnabled: null,
     },
     subredditOverrides: {
       whitelist: [],
       mutedSubreddits: [],
+    },
+    nsfwRedirect: {
+      enabled: false,
     },
     contentFiltering: {
       mutedKeywords: [],

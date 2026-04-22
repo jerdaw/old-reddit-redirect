@@ -42,7 +42,7 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 ### Testing Your Changes
 
 1. Make your changes to the source files
-2. Run automated tests: `npm test` (925 tests across 37 suites)
+2. Run automated tests: `npm test` (948 tests across 40 suites)
 3. Run linting and formatting:
    ```bash
    npm run lint
@@ -53,6 +53,7 @@ See `AGENTS.md` for complete architectural details and contributor rules.
    npm run lint:firefox
    make firefox
    ```
+   If Firefox redirects look enabled but do nothing, verify Reddit host access is still granted in Firefox add-on permissions or re-grant it from the extension popup.
 5. The `web-ext` development server will auto-reload the extension
 6. Test manually by:
    - Navigating to various Reddit URLs
@@ -102,7 +103,7 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 
 **Testing & Documentation:**
 
-- `tests/` - Comprehensive test suite (925 tests across 37 suites)
+- `tests/` - Comprehensive test suite (948 tests across 40 suites)
 - `AGENTS.md` - Complete architecture and contributor guide
 - `docs/migration/MIGRATION-COMPLETE.md` - Modular architecture migration summary
 - `ROADMAP.md` - Feature roadmap and release planning

@@ -17,6 +17,7 @@
 - **Export statistics** - Download your redirect stats as JSON for analysis
 - **Alternative frontends** - Choose between old.reddit.com, Teddit, Redlib, or custom instances
 - **Per-tab control** - Disable redirect for specific tabs without affecting others
+- **NSFW subreddit override** - Optionally force NSFW communities back to old Reddit even when they are in your "Keep on New Reddit" list
 - **Redirect notice** - Optional notification with "Go back" button after redirects
 - **Settings sync** - Sync preferences across browsers (optional)
 
@@ -190,7 +191,7 @@
 - **Storage race condition fix** - Prevents data corruption
 - **Proper clipboard API** - Copy links reliably in MV3
 - **Centralized logging** - Better debugging with contextual errors
-- **Comprehensive test suite** - 925 Vitest tests across 37 suites
+- **Comprehensive test suite** - 948 Vitest tests across 40 suites
 
 [Chrome extension](https://chrome.google.com/webstore/detail/old-reddit-redirect/dneaehbmnbhcippjikoajpoabadpodje)
 
@@ -245,6 +246,7 @@ These paths don't exist on old Reddit and are allowed through:
 
 > [!NOTE]
 > This project targets Chrome and Firefox desktop. Firefox builds are packaged and validated separately because Firefox MV3 uses a different background runtime model.
+> Firefox can also revoke Reddit host access after install. If redirects suddenly stop working in Firefox while the extension still looks enabled, re-grant Reddit access from the popup or Firefox add-on permissions.
 
 ### Prerequisites
 

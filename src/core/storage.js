@@ -570,6 +570,33 @@
     },
 
     /**
+     * Get NSFW redirect configuration
+     * @returns {Promise<Object>}
+     */
+    async getNsfwRedirect() {
+      const config = await this.get("nsfwRedirect", DEFAULTS.nsfwRedirect);
+      return { ...DEFAULTS.nsfwRedirect, ...config };
+    },
+
+    /**
+     * Set NSFW redirect configuration
+     * @param {Object} config
+     * @returns {Promise<void>}
+     */
+    async setNsfwRedirect(config) {
+      return this.set("nsfwRedirect", config);
+    },
+
+    /**
+     * Check if NSFW subreddit redirect is enabled
+     * @returns {Promise<boolean>}
+     */
+    async isNsfwRedirectEnabled() {
+      const config = await this.getNsfwRedirect();
+      return config.enabled === true;
+    },
+
+    /**
      * Add subreddit to mute list
      * @param {string} subreddit - Subreddit name without r/ prefix
      * @returns {Promise<void>}
@@ -763,6 +790,7 @@
         data,
         this.setFrontend.bind(this),
         this.setSubredditOverrides.bind(this),
+        this.setNsfwRedirect.bind(this),
         this.setUIPreferences.bind(this)
       );
     },

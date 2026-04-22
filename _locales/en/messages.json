@@ -16,8 +16,20 @@
     "description": "Title of the options page"
   },
   "popup_enableRedirect": { "message": "Enable Redirect" },
+  "popup_nsfwOverride": { "message": "NSFW Override" },
+  "popup_nsfwOverrideHelp": {
+    "message": "Redirect NSFW subreddits to old Reddit, even when the main redirect toggle is off."
+  },
   "popup_statusRedirecting": { "message": "Redirecting to old.reddit.com" },
+  "popup_statusNsfwOnly": { "message": "NSFW-only mode active" },
+  "popup_statusNeedsRedditAccess": {
+    "message": "Grant Reddit access to enable redirects"
+  },
   "popup_statusDisabled": { "message": "Redirect disabled" },
+  "popup_redditAccessNotice": {
+    "message": "Reddit site access is required for redirects to work in Firefox."
+  },
+  "popup_redditAccessGrant": { "message": "Grant Reddit Access" },
   "popup_tempDisableStatus": { "message": "Temporary Disable Status" },
   "popup_reenablingIn": { "message": "Re-enabling in" },
   "popup_cancel": { "message": "Cancel" },
@@ -234,6 +246,10 @@
     "message": "This frontend requires additional permissions."
   },
   "opt_front_perm_grant": { "message": "Grant Permission" },
+  "opt_reddit_perm_notice": {
+    "message": "Reddit site access is currently disabled. Redirects and page features will not work until you grant access again."
+  },
+  "opt_reddit_perm_grant": { "message": "Grant Reddit Access" },
 
   "opt_exc_heading": { "message": "Subreddit Exceptions" },
   "opt_exc_desc": {
@@ -241,6 +257,12 @@
   },
   "opt_exc_empty": {
     "message": "No exceptions configured. All subreddits redirect to old Reddit."
+  },
+  "opt_exc_nsfw_redirect": {
+    "message": "Redirect NSFW subreddits to old Reddit"
+  },
+  "opt_exc_nsfw_redirect_help": {
+    "message": "Overrides \"Keep on New Reddit\" for NSFW communities. Works even when the main redirect toggle is off. Temporary disable and per-tab disable still win."
   },
   "opt_exc_suggest_heading": { "message": "Suggested Exceptions" },
   "opt_exc_suggest_help": {
@@ -917,6 +939,9 @@
   "opt_js_success_nsfw_allowed_cleared": {
     "message": "Cleared all allowed subreddits"
   },
+  "opt_js_toast_nsfw_redirect_setting_saved": {
+    "message": "NSFW subreddit redirect setting saved"
+  },
   "opt_js_success_preferences_saved": { "message": "Preferences saved" },
   "opt_js_success_presets_exported": { "message": "Presets exported" },
   "opt_js_success_privacy_report_exported": {
@@ -1080,6 +1105,9 @@
   "opt_js_toast_permission_granted": { "message": "Permission granted!" },
   "opt_js_toast_permission_request_failed": {
     "message": "Permission request failed"
+  },
+  "opt_js_toast_reddit_access_required": {
+    "message": "Grant Reddit access to use redirects in Firefox"
   },
   "opt_js_toast_please_enter_a_domain": {
     "message": "Please enter a domain"
@@ -1621,6 +1649,13 @@
     "message": "r/$subreddit$ is in your exceptions list",
     "placeholders": {
       "subreddit": { "content": "$1" }
+    }
+  },
+  "opt_js_urltest_nsfw_override_detail": {
+    "message": "r/$subreddit$ is NSFW, so it overrides your exceptions list and redirects to $target$",
+    "placeholders": {
+      "subreddit": { "content": "$1" },
+      "target": { "content": "$2" }
     }
   },
   "opt_js_urltest_would_redirect_title": {

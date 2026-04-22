@@ -162,6 +162,8 @@ describe("Background Service Worker", () => {
         "DISABLE_FOR_TAB",
         "ENABLE_FOR_TAB",
         "CHECK_TAB_STATE",
+        "CHECK_NSFW_SUBREDDIT_REDIRECT",
+        "CHECK_NSFW_REDIRECT_URL",
         "UPDATE_ICON_BEHAVIOR",
         "TRACKING_CLEANED",
         "SWITCH_ALL_TABS_OLD",

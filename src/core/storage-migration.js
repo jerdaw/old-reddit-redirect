@@ -81,6 +81,7 @@
         frontend: all.frontend || DEFAULTS.frontend,
         subredditOverrides:
           all.subredditOverrides || DEFAULTS.subredditOverrides,
+        nsfwRedirect: all.nsfwRedirect || DEFAULTS.nsfwRedirect,
         ui: all.ui || DEFAULTS.ui,
       };
 
@@ -92,6 +93,7 @@
      * @param {Object} data - Exported settings
      * @param {Function} setFrontend - Function to set frontend config
      * @param {Function} setSubredditOverrides - Function to set subreddit overrides
+     * @param {Function} setNsfwRedirect - Function to set NSFW redirect config
      * @param {Function} setUIPreferences - Function to set UI preferences
      * @returns {Promise<void>}
      */
@@ -99,6 +101,7 @@
       data,
       setFrontend,
       setSubredditOverrides,
+      setNsfwRedirect,
       setUIPreferences
     ) {
       const validation = this.validateImport(data);
@@ -112,6 +115,9 @@
       }
       if (data.subredditOverrides) {
         await setSubredditOverrides(data.subredditOverrides);
+      }
+      if (data.nsfwRedirect) {
+        await setNsfwRedirect(data.nsfwRedirect);
       }
       if (data.ui) {
         await setUIPreferences(data.ui);
@@ -205,6 +211,17 @@
       }
 
       // Validate UI preferences
+      if (data.nsfwRedirect) {
+        if (typeof data.nsfwRedirect !== "object") {
+          errors.push("Invalid NSFW redirect config");
+        } else if (
+          "enabled" in data.nsfwRedirect &&
+          typeof data.nsfwRedirect.enabled !== "boolean"
+        ) {
+          errors.push("Invalid NSFW redirect enabled flag");
+        }
+      }
+
       if (data.ui) {
         if (typeof data.ui !== "object") {
           errors.push("Invalid UI config");

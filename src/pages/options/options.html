@@ -64,6 +64,22 @@
             <span class="slider" aria-hidden="true"></span>
           </label>
         </div>
+        <div class="permission-notice" id="reddit-permission-notice" hidden>
+          <span class="notice-icon">⚠️</span>
+          <div>
+            <p data-i18n="opt_reddit_perm_notice">
+              Reddit site access is currently disabled. Redirects and page
+              features will not work until you grant access again.
+            </p>
+            <button
+              class="button"
+              id="request-reddit-permission"
+              data-i18n="opt_reddit_perm_grant"
+            >
+              Grant Reddit Access
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- Statistics -->
@@ -1906,6 +1922,20 @@
           </p>
         </div>
 
+        <div class="option-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="nsfw-redirect-enabled" />
+            <span data-i18n="opt_exc_nsfw_redirect"
+              >Redirect NSFW subreddits to old Reddit</span
+            >
+          </label>
+          <p class="help-text" data-i18n="opt_exc_nsfw_redirect_help">
+            Overrides "Keep on New Reddit" for NSFW communities. Works even when
+            the main redirect toggle is off. Temporary disable and per-tab
+            disable still win.
+          </p>
+        </div>
+
         <div class="suggestions-container">
           <h3 data-i18n="opt_exc_sug_heading">Suggested Exceptions</h3>
           <p class="help-text" data-i18n="opt_exc_sug_desc">
@@ -3063,6 +3093,7 @@
       </div>
     </div>
     <script src="../../core/logger.js"></script>
+    <script src="../../core/reddit-permissions.js"></script>
     <script src="../../core/storage-schema.js"></script>
     <script src="../../core/storage-operations.js"></script>
     <script src="../../core/storage-migration.js"></script>

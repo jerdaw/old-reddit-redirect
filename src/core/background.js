@@ -4,10 +4,12 @@
 if (typeof importScripts === "function") {
   importScripts(
     "logger.js",
+    "reddit-permissions.js",
     "storage-schema.js",
     "storage-operations.js",
     "storage-migration.js",
-    "storage.js"
+    "storage.js",
+    "nsfw-redirect.js"
   );
 }
 
@@ -17,9 +19,11 @@ if (typeof importScripts === "function") {
   const DYNAMIC_RULE_ID_BASE = 1000;
   const FRONTEND_RULE_ID_BASE = 2000;
   const TAB_RULE_ID_BASE = 10000;
+  const POPUP_PATH = "src/pages/popup/popup.html";
 
   // In-memory set for tracking disabled tabs (session-based)
   const disabledTabs = new Set();
+  const subredditNsfwCache = new Map();
 
   /**
    * Rebuild disabledTabs set from session rules after service worker restart
@@ -64,12 +68,32 @@ if (typeof importScripts === "function") {
    * Update action UI (badge and title)
    */
   async function updateActionUi(tabId = null) {
-    const enabled = await Storage.getEnabled();
-    const prefs = await Storage.getUIPreferences();
-    const stats = await Storage.getStats();
+    const [enabled, nsfwRedirectEnabled, tempDisable, prefs, stats] =
+      await Promise.all([
+        Storage.getEnabled(),
+        Storage.isNsfwRedirectEnabled(),
+        Storage.getTemporaryDisable(),
+        Storage.getUIPreferences(),
+        Storage.getStats(),
+      ]);
+    const hasRequiredRedditAccess =
+      (await globalThis.RedditPermissions?.hasRequiredAccess?.()) !== false;
+    const nsfwOnlyMode =
+      enabled !== true &&
+      nsfwRedirectEnabled === true &&
+      tempDisable?.active !== true;
+    const missingSiteAccess =
+      hasRequiredRedditAccess === false &&
+      (enabled === true || nsfwOnlyMode === true);
 
     // Badge color
-    const color = enabled ? "#4CAF50" : "#d14343"; // Green or red
+    const color = missingSiteAccess
+      ? "#ff9800"
+      : enabled
+        ? "#4CAF50"
+        : nsfwOnlyMode
+          ? "#ff9800"
+          : "#d14343";
     chrome.action.setBadgeBackgroundColor({ color }, () => {
       handleLastError();
     });
@@ -78,10 +102,22 @@ if (typeof importScripts === "function") {
     let badgeText = "";
     switch (prefs.badgeStyle) {
       case "text":
-        badgeText = enabled ? "" : "OFF";
+        badgeText = missingSiteAccess
+          ? "!"
+          : enabled
+            ? ""
+            : nsfwOnlyMode
+              ? "18+"
+              : "OFF";
         break;
       case "count":
-        badgeText = enabled ? String(stats.todayRedirects || "") : "OFF";
+        badgeText = missingSiteAccess
+          ? "!"
+          : enabled
+            ? String(stats.todayRedirects || "")
+            : nsfwOnlyMode
+              ? "18+"
+              : "OFF";
         break;
       case "color":
         badgeText = ""; // Color-only indicator
@@ -95,9 +131,13 @@ if (typeof importScripts === "function") {
     });
 
     // Tooltip
-    const title = enabled
-      ? `Old Reddit Enhanced is ON\n${stats.todayRedirects} redirects today`
-      : "Old Reddit Enhanced is OFF (click to enable)";
+    const title = missingSiteAccess
+      ? "Old Reddit Enhanced needs Reddit site access\nGrant Reddit access in Firefox to enable redirects"
+      : enabled
+        ? `Old Reddit Enhanced is ON\n${stats.todayRedirects} redirects today`
+        : nsfwOnlyMode
+          ? "Old Reddit Enhanced is in NSFW-only mode\nNSFW subreddits still redirect to old.reddit.com"
+          : "Old Reddit Enhanced is OFF (click to enable)";
 
     const setTitle = tabId ? { title, tabId } : { title };
 
@@ -159,14 +199,63 @@ if (typeof importScripts === "function") {
   }
 
   /**
+   * Resolve the effective frontend target for redirect rules.
+   * Falls back to old.reddit.com if the stored custom target is invalid.
+   * @returns {Promise<string>}
+   */
+  async function getEffectiveFrontendTarget() {
+    const frontendConfig = await Storage.getFrontend();
+    let targetDomain = frontendConfig.target;
+
+    if (targetDomain === "custom") {
+      targetDomain = frontendConfig.customDomain;
+    }
+
+    if (!targetDomain || typeof targetDomain !== "string") {
+      Logger.warn(
+        "Invalid frontend configuration detected, falling back to old.reddit.com"
+      );
+      return "old.reddit.com";
+    }
+
+    return targetDomain;
+  }
+
+  /**
+   * Apply the effective redirect rules for the current enabled/frontend state.
+   */
+  async function applyRedirectMode() {
+    const enabled = await Storage.getEnabled();
+
+    if (enabled !== true) {
+      await disableStaticRuleset();
+      await clearDynamicFrontendRules();
+      Logger.info("Redirect rules disabled");
+      return;
+    }
+
+    const targetDomain = await getEffectiveFrontendTarget();
+
+    if (targetDomain === "old.reddit.com") {
+      await enableStaticRuleset();
+      await clearDynamicFrontendRules();
+      Logger.info("Using static ruleset for old.reddit.com");
+      return;
+    }
+
+    Logger.info("Switching to alternative frontend:", targetDomain);
+    await disableStaticRuleset();
+    await createDynamicFrontendRules(targetDomain);
+  }
+
+  /**
    * Toggle redirect on/off
    */
   async function toggleRedirect() {
     const enabled = await Storage.getEnabled();
     const newState = !enabled;
-
     await Storage.setEnabled(newState);
-    await updateRuleset(newState);
+    await applyRedirectMode();
     await animateToggle(newState);
     await updateActionUi();
   }
@@ -184,28 +273,11 @@ if (typeof importScripts === "function") {
       Logger.debug("Icon click behavior set to: toggle");
     } else {
       // Enable popup (default behavior)
-      chrome.action.setPopup({ popup: "popup.html" }, () => {
+      chrome.action.setPopup({ popup: POPUP_PATH }, () => {
         handleLastError("configureIconBehavior: setPopup");
       });
       Logger.debug("Icon click behavior set to: popup");
     }
-  }
-
-  /**
-   * Update DNR ruleset
-   */
-  async function updateRuleset(enabled) {
-    return new Promise((resolve) => {
-      chrome.declarativeNetRequest.updateEnabledRulesets(
-        enabled
-          ? { enableRulesetIds: [RULESET_ID], disableRulesetIds: [] }
-          : { enableRulesetIds: [], disableRulesetIds: [RULESET_ID] },
-        () => {
-          handleLastError();
-          resolve();
-        }
-      );
-    });
   }
 
   /**
@@ -243,15 +315,18 @@ if (typeof importScripts === "function") {
    * Set temporary disable
    */
   async function setTemporaryDisable(duration, expiresAt) {
+    const enabled = await Storage.getEnabled();
+
     await Storage.setTemporaryDisable({
       active: true,
       expiresAt,
       duration,
+      restoreEnabled: enabled === true,
     });
 
     // Disable the ruleset
     await Storage.setEnabled(false);
-    await updateRuleset(false);
+    await applyRedirectMode();
     await updateActionUi();
 
     // Set alarm for re-enabling
@@ -264,14 +339,18 @@ if (typeof importScripts === "function") {
    * Cancel temporary disable
    */
   async function cancelTemporaryDisable() {
+    const tempDisable = await Storage.getTemporaryDisable();
+    const restoreEnabled = tempDisable?.restoreEnabled === true;
+
     await Storage.setTemporaryDisable({
       active: false,
       expiresAt: null,
       duration: null,
+      restoreEnabled: null,
     });
 
-    await Storage.setEnabled(true);
-    await updateRuleset(true);
+    await Storage.setEnabled(restoreEnabled);
+    await applyRedirectMode();
     await updateActionUi();
 
     chrome.alarms.clear(TEMP_DISABLE_ALARM, () => {
@@ -346,30 +425,7 @@ if (typeof importScripts === "function") {
    * Update redirect rules based on frontend selection
    */
   async function updateFrontendRules() {
-    const frontendConfig = await Storage.getFrontend();
-    let targetDomain = frontendConfig.target;
-
-    // Handle custom domain
-    if (targetDomain === "custom") {
-      targetDomain = frontendConfig.customDomain;
-      if (!targetDomain) {
-        Logger.warn("Custom frontend selected but no domain configured");
-        return;
-      }
-    }
-
-    // If using old.reddit.com, use static ruleset
-    if (targetDomain === "old.reddit.com") {
-      await enableStaticRuleset();
-      await clearDynamicFrontendRules();
-      Logger.info("Using static ruleset for old.reddit.com");
-      return;
-    }
-
-    // For alternative frontends, use dynamic rules
-    Logger.info("Switching to alternative frontend:", targetDomain);
-    await disableStaticRuleset();
-    await createDynamicFrontendRules(targetDomain);
+    await applyRedirectMode();
   }
 
   /**
@@ -893,6 +949,126 @@ if (typeof importScripts === "function") {
   ];
 
   /**
+   * Fetch and cache subreddit NSFW metadata for the current service worker lifetime.
+   * @param {string} subreddit
+   * @returns {Promise<boolean|null>}
+   */
+  async function getCachedSubredditNsfwState(subreddit) {
+    const normalized = NsfwRedirect.normalizeSubredditName(subreddit);
+    if (!normalized) {
+      return null;
+    }
+
+    if (subredditNsfwCache.has(normalized)) {
+      return subredditNsfwCache.get(normalized);
+    }
+
+    const aboutUrl = NsfwRedirect.buildSubredditAboutUrl(normalized);
+    if (!aboutUrl) {
+      return null;
+    }
+
+    try {
+      const response = await fetch(aboutUrl, {
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        Logger.warn(
+          `Failed to fetch subreddit metadata for r/${normalized}: ${response.status}`
+        );
+        return null;
+      }
+
+      const payload = await response.json();
+      const isNsfw = NsfwRedirect.parseSubredditAboutPayload(payload);
+
+      if (typeof isNsfw === "boolean") {
+        subredditNsfwCache.set(normalized, isNsfw);
+      }
+
+      return isNsfw;
+    } catch (error) {
+      Logger.warn(`Failed to resolve NSFW state for r/${normalized}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Evaluate subreddit-scoped NSFW redirect state for a URL.
+   * @param {string} url
+   * @returns {Promise<Object>}
+   */
+  async function evaluateNsfwRedirectUrl(url) {
+    const featureEnabled = await Storage.isNsfwRedirectEnabled();
+    const eligible = NsfwRedirect.isEligibleSubredditUrl(url);
+    const subreddit = eligible
+      ? NsfwRedirect.extractSubredditFromUrl(url)
+      : null;
+
+    if (!eligible) {
+      return {
+        featureEnabled,
+        eligible: false,
+        subreddit: null,
+        subredditIsNsfw: null,
+        redirectUrl: null,
+        shouldRedirect: false,
+      };
+    }
+
+    if (featureEnabled !== true) {
+      return {
+        featureEnabled,
+        eligible: true,
+        subreddit,
+        subredditIsNsfw: null,
+        redirectUrl: null,
+        shouldRedirect: false,
+      };
+    }
+
+    const subredditIsNsfw = await getCachedSubredditNsfwState(subreddit);
+
+    return {
+      featureEnabled,
+      eligible: true,
+      subreddit,
+      subredditIsNsfw,
+      redirectUrl:
+        subredditIsNsfw === true ? NsfwRedirect.buildOldRedditUrl(url) : null,
+      shouldRedirect: featureEnabled === true && subredditIsNsfw === true,
+    };
+  }
+
+  /**
+   * Apply the NSFW subreddit override redirect for a tab when needed.
+   * @param {number|undefined} tabId
+   * @param {string} url
+   * @returns {Promise<Object>}
+   */
+  async function maybeRedirectNsfwSubredditTab(tabId, url) {
+    const evaluation = await evaluateNsfwRedirectUrl(url);
+    const temporaryDisable = await Storage.getTemporaryDisable();
+
+    const shouldRedirect = NsfwRedirect.shouldRedirectForNsfwSubreddit({
+      tempDisableActive: temporaryDisable?.active === true,
+      tabDisabled: typeof tabId === "number" ? disabledTabs.has(tabId) : false,
+      featureEnabled: evaluation.featureEnabled,
+      subredditIsNsfw: evaluation.subredditIsNsfw,
+    });
+
+    if (shouldRedirect && evaluation.redirectUrl && typeof tabId === "number") {
+      await chrome.tabs.update(tabId, { url: evaluation.redirectUrl });
+    }
+
+    return {
+      ...evaluation,
+      shouldRedirect,
+    };
+  }
+
+  /**
    * Switch all Reddit tabs to old.reddit.com
    * @returns {Promise<number>} Number of tabs switched
    */
@@ -999,6 +1175,21 @@ if (typeof importScripts === "function") {
           case "CHECK_TAB_STATE":
             sendResponse({ disabled: disabledTabs.has(message.tabId) });
             break;
+
+          case "CHECK_NSFW_SUBREDDIT_REDIRECT": {
+            const result = await maybeRedirectNsfwSubredditTab(
+              sender.tab?.id,
+              message.url
+            );
+            sendResponse(result);
+            break;
+          }
+
+          case "CHECK_NSFW_REDIRECT_URL": {
+            const result = await evaluateNsfwRedirectUrl(message.url);
+            sendResponse(result);
+            break;
+          }
 
           case "UPDATE_ICON_BEHAVIOR":
             await configureIconBehavior(message.behavior);
@@ -1112,7 +1303,7 @@ if (typeof importScripts === "function") {
     await updateSubredditRules();
 
     // Update frontend rules
-    await updateFrontendRules();
+    await applyRedirectMode();
 
     // Initialize UI
     await initializeActionUi();
@@ -1155,7 +1346,7 @@ if (typeof importScripts === "function") {
     await rebuildDisabledTabs();
     await initializeActionUi();
     await updateSubredditRules();
-    await updateFrontendRules();
+    await applyRedirectMode();
 
     // Configure icon behavior
     const prefs = await Storage.getUIPreferences();
@@ -1182,9 +1373,27 @@ if (typeof importScripts === "function") {
    */
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area === "local") {
-      if (changes.stats || changes.enabled || changes.ui) {
+      if (
+        changes.stats ||
+        changes.enabled ||
+        changes.ui ||
+        changes.nsfwRedirect ||
+        changes.temporaryDisable
+      ) {
         await updateActionUi();
       }
     }
   });
+
+  if (chrome.permissions?.onAdded?.addListener) {
+    chrome.permissions.onAdded.addListener(() => {
+      void updateActionUi();
+    });
+  }
+
+  if (chrome.permissions?.onRemoved?.addListener) {
+    chrome.permissions.onRemoved.addListener(() => {
+      void updateActionUi();
+    });
+  }
 })();

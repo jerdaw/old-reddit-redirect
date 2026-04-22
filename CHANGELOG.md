@@ -5,7 +5,7 @@ All notable changes to Old Reddit Enhanced will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [19.1.0] - 2026-04-20
+## [19.1.0] - Unreleased
 
 ### Added
 
@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Integration test suite**: 10 tests for cross-module interactions, storage round-trips, and error resilience
 - **Package scripts test suite**: 3 tests covering staged package contents, Firefox manifest shaping, and zip verification checks
 - **Firefox desktop packaging**: Added browser-targeted staged packaging so Chrome and Firefox desktop builds can use different manifest/runtime wiring while sharing the same feature code
+- **NSFW subreddit redirect override**: Added an off-by-default setting that can force NSFW subreddit pages back to `old.reddit.com`, even when those communities are in the "Keep on New Reddit" list
 
 ### Fixed
 
@@ -40,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Video URL redirect**: URLs with a title slug after the post ID (e.g. `/videos/ID/title-slug/`) now correctly redirect to `old.reddit.com/comments/ID/title-slug/` instead of falling through to a 404. Rule 12's regex was extended to capture the optional slug segment.
 - **Deprecated settings cleanup**: Schema migration now removes legacy `community`, `discovery`, and i18n override keys during upgrade instead of carrying dead settings forward
 - **Firefox lint warning burn-down**: Replaced the remaining flagged dynamic `innerHTML` renderers in popup/options/navigation/minimap/user-tags UIs with DOM-based builders, leaving only the expected future AMO metadata notice
+- **Firefox host-access recovery**: Popup/options now surface missing Reddit host permissions and can request them directly, so Firefox no longer appears "enabled" while redirects silently fail
 
 ---
 
@@ -53,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Firefox support posture**: Firefox desktop compatibility linting is now a required CI check and Firefox artifacts are built from a Firefox-targeted staged package
+- **NSFW-only mode**: The NSFW subreddit override can now redirect on its own even when the main redirect toggle is off, while temporary disable and per-tab disable still win
 - **English-only extension pages**: Removed the language override/runtime catalog scaffold and kept manifest-backed English locale strings as the supported UI path for now
 - **Documentation status cleanup**: README and ROADMAP now reflect Firefox desktop support and the removal of discovery/community experiments
 - **Node baseline**: Contributor tooling and validation now target Node 20+ to match the current Vitest/jsdom stack and CI runtime
