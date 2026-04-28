@@ -43,12 +43,7 @@ export default [
     },
   },
   {
-    files: [
-      "scripts/**/*.js",
-      "vitest.config.js",
-      "src/content/keyboard-utils.js",
-      "src/core/constants.js",
-    ],
+    files: ["scripts/**/*.js", "vitest.config.js", "src/core/constants.js"],
     languageOptions: {
       sourceType: "module",
       globals: {

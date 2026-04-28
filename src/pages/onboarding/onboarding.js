@@ -34,21 +34,7 @@
   }
 
   async function finishOnboarding() {
-    // Save onboarding preference
-    const enableNotifications = document.getElementById(
-      "enable-notifications"
-    ).checked;
-
-    if (enableNotifications) {
-      const prefs = await window.Storage.getUIPreferences();
-      prefs.showNotifications = true;
-      await window.Storage.setUIPreferences(prefs);
-    }
-
-    // Mark onboarding complete
     await window.Storage.set("onboardingComplete", true);
-
-    // Close tab
     window.close();
   }
 

@@ -1,162 +1,83 @@
 /**
  * Nag Blocking Module
- * Removes login prompts, premium banners, app prompts, and other annoyances
+ * One maintained selector set behind a single enabled toggle.
  */
 
 import { getStorage } from "../shared/storage-helpers.js";
 import { $$ } from "../shared/dom-helpers.js";
 
-/**
- * Define nag selectors by category
- */
-const nagSelectors = {
-  loginPrompts: [
-    ".login-required-popup",
-    ".login-form-side",
-    ".modal-dialog.login-popup",
-    "#login_login-main",
-    ".cover-overlay",
-    ".login-popup-overlay",
-    ".tooltip.login-required",
-  ],
-  emailVerification: [
-    ".infobar.verify-email",
-    ".newsletterbar",
-    ".email-collection",
-    "#newsletter-signup",
-    ".user-info .verify-email-cta",
-  ],
-  premiumBanners: [
-    ".gold-accent",
-    ".premium-banner",
-    ".gold-banner-wrap",
-    "#gold-promo",
-    ".sidecontentbox .premium-cta",
-    'a[href*="/premium"]',
-    ".native-banner-ad",
-    ".premium-tooltip",
-    ".side .spacer .titlebox .premium-banner-inner",
-    ".side .infobar.premium",
-    ".gold-accent.gold-accent-link",
-  ],
-  appPrompts: [
-    ".app-download-prompt",
-    ".mobile-app-banner",
-    ".get-app-banner",
-    "#app-download-splash",
-    ".download-app-button",
-    ".mobile-web-redirect",
-  ],
-  aiContent: [
-    '[data-ai-generated="true"]',
-    "[data-testid*='ai']",
-    ".ai-overview",
-    ".ai-answer",
-    ".ai-summary",
-    ".generated-content",
-    '[aria-label*="AI-generated"]',
-    '[aria-label*="AI answer"]',
-    ".search-ai-answer",
-    ".ai-comment",
-  ],
-  trending: [
-    ".trending-subreddits",
-    "#trending-posts",
-    ".trending-communities",
-    '[data-type="trending"]',
-    ".sidecontentbox .trending",
-  ],
-  recommended: [
-    ".recommended-communities",
-    ".recommended-subreddits",
-    ".subreddit-recommendations",
-    "[data-recommendation-type]",
-    ".side .rec-community",
-  ],
-  communityHighlights: [
-    ".community-highlights",
-    ".featured-content",
-    ".community-spotlight",
-    ".highlighted-post",
-  ],
-  morePosts: [
-    ".more-posts-you-may-like",
-    ".recommended-posts",
-    '[data-context="recommended"]',
-    ".continue-this-thread",
-    ".recommended-feed",
-  ],
-};
+const NAG_SELECTORS = [
+  ".login-required-popup",
+  ".login-form-side",
+  ".modal-dialog.login-popup",
+  "#login_login-main",
+  ".cover-overlay",
+  ".login-popup-overlay",
+  ".tooltip.login-required",
+  ".infobar.verify-email",
+  ".newsletterbar",
+  ".email-collection",
+  "#newsletter-signup",
+  ".user-info .verify-email-cta",
+  ".gold-accent",
+  ".premium-banner",
+  ".gold-banner-wrap",
+  "#gold-promo",
+  ".sidecontentbox .premium-cta",
+  'a[href*="/premium"]',
+  ".native-banner-ad",
+  ".premium-tooltip",
+  ".app-download-prompt",
+  ".mobile-app-banner",
+  ".get-app-banner",
+  "#app-download-splash",
+  ".download-app-button",
+  ".mobile-web-redirect",
+  '[data-ai-generated="true"]',
+  "[data-testid*='ai']",
+  ".ai-overview",
+  ".ai-answer",
+  ".ai-summary",
+  ".generated-content",
+  '[aria-label*="AI-generated"]',
+  '[aria-label*="AI answer"]',
+  ".search-ai-answer",
+  ".ai-comment",
+  ".trending-subreddits",
+  "#trending-posts",
+  ".trending-communities",
+  '[data-type="trending"]',
+  ".recommended-communities",
+  ".recommended-subreddits",
+  ".subreddit-recommendations",
+  "[data-recommendation-type]",
+  ".community-highlights",
+  ".featured-content",
+  ".community-spotlight",
+  ".highlighted-post",
+  ".more-posts-you-may-like",
+  ".recommended-posts",
+  '[data-context="recommended"]',
+  ".recommended-feed",
+];
 
-/**
- * Apply nag blocking based on user preferences
- * @returns {Promise<void>}
- */
 async function applyNagBlocking() {
-  const prefs = await getStorage({
-    nagBlocking: {
-      enabled: true,
-      blockLoginPrompts: true,
-      blockEmailVerification: true,
-      blockPremiumBanners: true,
-      blockAppPrompts: true,
-    },
-  });
-  const nagBlocking = prefs.nagBlocking || {};
+  const prefs = await getStorage({ nagBlocking: { enabled: true } });
+  const enabled = prefs.nagBlocking?.enabled !== false;
 
-  if (!nagBlocking.enabled) {
-    document.body.classList.remove("orr-block-nags");
+  document.body.classList.toggle("orr-block-nags", enabled);
+  if (!enabled) {
     return;
   }
 
-  // Apply main blocking class
-  document.body.classList.add("orr-block-nags");
-
-  // Remove elements based on preferences
-  const selectorsToBlock = [];
-
-  if (nagBlocking.blockLoginPrompts) {
-    selectorsToBlock.push(...nagSelectors.loginPrompts);
+  for (const selector of NAG_SELECTORS) {
+    for (const element of $$(selector)) {
+      element.classList.add("orr-nag");
+      element.style.display = "none";
+    }
   }
-  if (nagBlocking.blockEmailVerification) {
-    selectorsToBlock.push(...nagSelectors.emailVerification);
-  }
-  if (nagBlocking.blockPremiumBanners) {
-    selectorsToBlock.push(...nagSelectors.premiumBanners);
-  }
-  if (nagBlocking.blockAppPrompts) {
-    selectorsToBlock.push(...nagSelectors.appPrompts);
-  }
-  if (nagBlocking.blockAIContent) {
-    selectorsToBlock.push(...nagSelectors.aiContent);
-  }
-  if (nagBlocking.blockTrending) {
-    selectorsToBlock.push(...nagSelectors.trending);
-  }
-  if (nagBlocking.blockRecommended) {
-    selectorsToBlock.push(...nagSelectors.recommended);
-  }
-  if (nagBlocking.blockCommunityHighlights) {
-    selectorsToBlock.push(...nagSelectors.communityHighlights);
-  }
-  if (nagBlocking.blockMorePosts) {
-    selectorsToBlock.push(...nagSelectors.morePosts);
-  }
-
-  // Remove all matching elements
-  selectorsToBlock.forEach((selector) => {
-    const elements = $$(selector);
-    elements.forEach((el) => {
-      el.classList.add("orr-nag");
-      el.style.display = "none";
-    });
-  });
 }
 
-/**
- * Initialize nag blocking module
- * @returns {Promise<void>}
- */
 export async function initNagBlocking() {
   try {
     await applyNagBlocking();
@@ -165,7 +86,4 @@ export async function initNagBlocking() {
   }
 }
 
-/**
- * Export applyNagBlocking for use by mutation observer
- */
-export { applyNagBlocking };
+export { applyNagBlocking, NAG_SELECTORS };

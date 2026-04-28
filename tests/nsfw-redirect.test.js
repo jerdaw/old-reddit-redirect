@@ -107,7 +107,6 @@ describe("NSFW subreddit redirect - storage", () => {
     expect(window.StorageSchema.DEFAULTS.nsfwRedirect).toEqual({
       enabled: false,
     });
-    expect(window.StorageSchema.SYNC_KEYS).toContain("nsfwRedirect");
   });
 
   it("should round-trip the NSFW redirect setting through storage", async () => {

@@ -62,19 +62,21 @@ describe("Integration Tests", () => {
   describe("Storage round-trip consistency", () => {
     it("should preserve data through set→get cycle", async () => {
       const data = {
-        darkMode: { enabled: "dark", autoCollapseAutomod: true },
-        commentEnhancements: { colorCodedComments: true },
+        darkMode: { enabled: "dark" },
+        nagBlocking: { enabled: true },
+        contentFiltering: { mutedKeywords: ["spoiler"] },
       };
 
       await setStorage(data);
       const result = await getStorage({
         darkMode: {},
-        commentEnhancements: {},
+        nagBlocking: {},
+        contentFiltering: {},
       });
 
       expect(result.darkMode.enabled).toBe("dark");
-      expect(result.darkMode.autoCollapseAutomod).toBe(true);
-      expect(result.commentEnhancements.colorCodedComments).toBe(true);
+      expect(result.nagBlocking.enabled).toBe(true);
+      expect(result.contentFiltering.mutedKeywords).toEqual(["spoiler"]);
     });
 
     it("should preserve data through updateStorage deep merge", async () => {
@@ -150,13 +152,8 @@ describe("Integration Tests", () => {
         "CANCEL_TEMP_DISABLE",
         "UPDATE_SUBREDDIT_RULES",
         "UPDATE_FRONTEND_RULES",
-        "DISABLE_FOR_TAB",
-        "ENABLE_FOR_TAB",
-        "CHECK_TAB_STATE",
         "CHECK_NSFW_SUBREDDIT_REDIRECT",
         "CHECK_NSFW_REDIRECT_URL",
-        "UPDATE_ICON_BEHAVIOR",
-        "TRACKING_CLEANED",
         "SWITCH_ALL_TABS_OLD",
         "SWITCH_ALL_TABS_NEW",
       ];
@@ -168,12 +165,15 @@ describe("Integration Tests", () => {
     });
 
     it("should handle round-trip message structure", () => {
-      const request = { type: "CHECK_TAB_STATE", tabId: 42 };
-      const response = { disabled: false };
+      const request = {
+        type: "CHECK_NSFW_REDIRECT_URL",
+        url: "https://reddit.com/r/test",
+      };
+      const response = { shouldRedirect: false };
 
-      expect(request.type).toBe("CHECK_TAB_STATE");
-      expect(typeof request.tabId).toBe("number");
-      expect(typeof response.disabled).toBe("boolean");
+      expect(request.type).toBe("CHECK_NSFW_REDIRECT_URL");
+      expect(request.url).toContain("reddit.com");
+      expect(typeof response.shouldRedirect).toBe("boolean");
     });
   });
 
@@ -228,7 +228,7 @@ describe("Integration Tests", () => {
       const migration = globalThis.StorageMigration;
 
       const result = migration.validateImport({
-        _exportVersion: 1,
+        _exportVersion: 3,
         subredditOverrides: {
           whitelist: ["valid_sub", "invalid sub!"],
         },
@@ -244,10 +244,8 @@ describe("Integration Tests", () => {
       const migration = globalThis.StorageMigration;
 
       const result = migration.validateImport({
-        _exportVersion: 1,
-        frontend: { target: "old.reddit.com" },
+        _exportVersion: 3,
         subredditOverrides: { whitelist: ["programming", "javascript"] },
-        ui: { badgeStyle: "text" },
       });
 
       expect(result.valid).toBe(true);

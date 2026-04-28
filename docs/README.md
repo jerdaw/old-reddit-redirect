@@ -11,6 +11,7 @@ Significant architectural and project decisions:
 - **[ADR-003](adr/003-staged-packaging-and-firefox-validation.md)** — Stage release artifacts before zipping and scope Firefox validation to the packaged extension (2026-03-16)
 - **[ADR-004](adr/004-firefox-desktop-parity-and-product-scope.md)** — Support Firefox desktop with browser-targeted packaging and remove experimental product surface (2026-03-16)
 - **[ADR-005](adr/005-runtime-nsfw-redirect-and-firefox-permissions.md)** — Keep standard redirects DNR-based while handling NSFW subreddit redirects and Firefox host-permission recovery at runtime (2026-04-22)
+- **[ADR-006](adr/006-lean-core-reset.md)** — Reset product scope to reliable old Reddit redirection plus a small retained control surface (2026-04-28)
 
 ## Migration Documentation (`migration/`)
 
@@ -24,9 +25,9 @@ Documentation of the modular architecture migration (v19.0.0):
 
 Key outcomes:
 
-- 13.8% smaller bundle (181KB → 156KB)
-- 33-53% fewer lines executed per page
-- Native ES6 modules with lazy loading
+- Native ES6 modules with a small retained content loader.
+- Historical migration metrics are retained here as archive context; current
+  runtime scope is defined by `README.md` and `ROADMAP.md`.
 
 ## Testing Documentation (`testing/`)
 
@@ -50,6 +51,7 @@ Historical planning and implementation documents:
 - **2026-03-16-maintenance-log.md** - Release-readiness maintenance log (completed)
 - **2026-03-16-firefox-parity-maintenance-log.md** - Firefox parity and product-scope cleanup log (completed)
 - **2026-04-22-v19.1.0-maintenance-log.md** - v19.1.0 maintenance, Firefox runtime recovery, and NSFW redirect completion log
+- **2026-04-28-lean-core-feature-reduction-log.md** - Lean-core feature reduction and settings reset log
 - **PHASE-\*-SUMMARY.md** - Phase completion summaries
 - **SINK-IT-FEATURE-ANALYSIS.md** - Feature comparison analysis
 

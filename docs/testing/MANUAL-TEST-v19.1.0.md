@@ -1,17 +1,17 @@
-# Manual Testing Guide - v19.1.0 Release Smoke Test
+# Manual Testing Guide - v19.1.0 Lean-Core Smoke Test
 
-This guide is the current browser-level smoke test for the v19.1.0 release candidate.
+This guide is the current browser-level smoke test for the v19.1.0 lean-core
+release candidate.
 
 ## Goal
 
-Confirm that the staged Chrome and Firefox desktop packages load correctly and that the highest-risk user flows still behave as expected before any store publishing.
+Confirm that staged Chrome and Firefox desktop packages load correctly and that
+retained redirect-first flows work after the schema v5 settings reset.
 
 ## Prerequisites
 
 - Node.js 20+
-- One local desktop browser:
-  - Firefox desktop
-  - Chrome or Chromium
+- Firefox desktop and/or Chrome/Chromium
 - Access to `old.reddit.com`
 
 ## Build The Test Payloads
@@ -23,14 +23,16 @@ npm ci
 npm test
 npm run lint
 npm run lint:firefox
-npm run package:stage
-npm run package:stage:firefox
+make
+make firefox
 ```
 
-This produces the staged browser payloads used for local testing:
+This produces:
 
 - Chrome/Chromium: `build/package/`
 - Firefox desktop: `build/package-firefox/`
+- Chrome zip: `old-reddit-enhanced.zip`
+- Firefox zip: `old-reddit-enhanced-firefox.zip`
 
 ## Load The Extension Locally
 
@@ -39,11 +41,11 @@ This produces the staged browser payloads used for local testing:
 1. Open `about:debugging#/runtime/this-firefox`
 2. Click `Load Temporary Add-on...`
 3. Select `/home/jer/repos/old-reddit-enhanced/build/package-firefox/manifest.json`
-4. After the add-on loads, open `about:addons`
+4. Open `about:addons`
 5. Open `Old Reddit Enhanced`
-6. Open the `Permissions` tab
-7. Confirm Reddit site access is granted for the core Reddit hosts such as `reddit.com`, `www.reddit.com`, `new.reddit.com`, and `old.reddit.com`
-8. If those permissions are missing, use the popup's `Grant Reddit Access` button or re-enable them in Firefox before running redirect tests
+6. Confirm Reddit site access is granted for Reddit hosts
+7. If permissions are missing, use the popup's `Grant Reddit Access` button or
+   re-enable them in Firefox before redirect testing
 
 ### Chrome Or Chromium
 
@@ -62,165 +64,142 @@ This produces the staged browser payloads used for local testing:
 4. Confirm it stays on new Reddit
 5. Visit `https://reddit.com/gallery/abc123`
 6. Confirm it redirects to `https://old.reddit.com/comments/abc123`
-7. Visit a video URL with a slug, for example `https://reddit.com/videos/abc123/example-title/`
+7. Visit `https://reddit.com/videos/abc123/example-title/`
 8. Confirm it redirects to `https://old.reddit.com/comments/abc123/example-title/`
 
 Expected result:
 
 - Redirect rules apply on supported pages
 - Allowlisted paths stay on new Reddit
-- Gallery and video special cases resolve to the old Reddit comments path
-- In Firefox, redirect tests are only meaningful after Reddit host access is granted
+- Gallery and video special cases resolve to old Reddit comments paths
 
-### 2. Toggle And Badge
+### 2. Popup And Toggle
 
-1. Press `Alt+Shift+R`
-2. Visit `https://reddit.com`
-3. Confirm redirect is disabled
-4. Check the extension toolbar badge
-5. Confirm it shows `OFF`
-6. Press `Alt+Shift+R` again
-7. Reload `https://reddit.com`
-8. Confirm redirect is active again
-
-Expected result:
-
-- Toggle hotkey disables and re-enables redirect behavior
-- Badge state matches the current redirect state
-
-### 3. NSFW Subreddit Override
-
-1. Open the extension options page
-2. Add one known NSFW subreddit to the "Subreddit Exceptions" list
-3. Enable `Redirect NSFW subreddits to old Reddit`
-4. Visit that subreddit on `https://www.reddit.com/r/<subreddit>/`
-5. Confirm it still redirects to `https://old.reddit.com/r/<subreddit>/`
-6. Return to options and disable the NSFW redirect setting
-7. Visit the same subreddit again on `https://www.reddit.com/r/<subreddit>/`
-8. Confirm it now stays on new Reddit because it is whitelisted
-9. Re-enable the NSFW redirect setting, then turn the main redirect toggle fully off
-10. Visit the same subreddit again and confirm it still redirects to `https://old.reddit.com/r/<subreddit>/`
-11. Use the popup to disable redirect for the current tab, then reload the same subreddit in that tab
-12. Confirm the override does not fire while that tab stays disabled
-13. Temporarily disable redirect from the popup and confirm the override pauses until temporary disable expires or is canceled
-
-Expected result:
-
-- The NSFW override beats the subreddit whitelist when enabled
-- Disabling the setting returns control to the whitelist
-- The NSFW override can run by itself when the main redirect toggle is off
-- Per-tab disable still wins over the NSFW override
-- Temporary disable still pauses both redirect modes
-
-### 4. Popup Smoke Test
-
-1. Open several Reddit tabs:
-   - one `old.reddit.com` tab
-   - one `www.reddit.com` or `reddit.com` tab
-   - one allowlisted page such as `/settings`
-2. Click the extension icon to open the popup
-3. Confirm the popup opens without layout breakage
-4. Use `All Tabs → Old`
-5. Confirm eligible Reddit tabs move to old Reddit
-6. Confirm allowlisted tabs are skipped
-7. Use `All Tabs → New`
-8. Confirm old Reddit tabs move back to new Reddit
+1. Click the extension icon
+2. Confirm the compact popup opens without broken icons or layout overlap
+3. Toggle `Redirect` off
+4. Visit `https://reddit.com`
+5. Confirm redirect is disabled and the toolbar badge shows `OFF`
+6. Toggle `Redirect` on
+7. Press `Alt+Shift+R`
+8. Confirm the browser command also toggles redirect behavior
 
 Expected result:
 
 - Popup loads cleanly
-- Batch switch actions work
+- Redirect state changes apply immediately
+- `Alt+Shift+R` remains the only configurable browser command
+
+### 3. Custom Pause
+
+1. Open the popup
+2. Enter `30` in the pause minutes field
+3. Click `Pause`
+4. Confirm the popup shows a countdown
+5. Click `Cancel`
+6. Reopen the popup and confirm the pause field still shows the last entered
+   amount
+
+Expected result:
+
+- Pause accepts a numeric minute value
+- Values are remembered after cancellation or expiry
+- Temporary pause disables both normal redirects and NSFW-only redirects
+
+### 4. Display Mode
+
+1. Open the popup
+2. Click the theme row repeatedly
+3. Confirm it cycles `Auto`, `Light`, and `Dark`
+4. Open `old.reddit.com` and confirm dark-mode behavior updates
+
+Expected result:
+
+- No dropdown or custom theme UI is present
+- Only `auto`, `light`, and `dark` are available
+
+### 5. Tab Switching
+
+1. Open one `old.reddit.com` tab
+2. Open one `www.reddit.com` or `reddit.com` tab
+3. Open one allowlisted page such as `/settings`
+4. Click `Old tabs`
+5. Confirm eligible Reddit tabs move to old Reddit
+6. Click `New tabs`
+7. Confirm old Reddit tabs move back to new Reddit
+
+Expected result:
+
+- Batch actions work
 - Allowlisted paths are preserved
 
-### 5. Options Page Smoke Test
+### 6. Subreddit Exceptions And NSFW Override
 
-1. Open the extension options page
-2. Confirm the page loads without blank sections or broken controls
-3. Use the sidebar navigation to jump between sections
-4. Change one safe preference such as theme or a comment feature toggle
-5. Save the change if the UI requires it
-6. Reload the options page
-7. Confirm the setting persists
-
-Expected result:
-
-- Options page renders correctly
-- Sidebar navigation works
-- Settings persist after reload
-
-### 6. Content Filtering Smoke Test
-
-1. In options, add one temporary muted keyword such as `zzoretest`
-2. Open a subreddit or page where you can find or create a matching title for testing
-3. Confirm matching content is filtered according to the feature behavior
-4. Remove the temporary muted keyword
-5. Reload and confirm the filter is removed
+1. Open options
+2. Add a test subreddit to the exceptions list
+3. Confirm that subreddit stays on new Reddit
+4. Enable the NSFW redirect override
+5. Test a known NSFW subreddit exception
+6. Confirm the NSFW override sends it to old Reddit
+7. Disable the override and confirm the exception behavior returns
 
 Expected result:
 
-- Keyword filtering updates take effect
-- Removing the keyword restores normal behavior
+- Subreddit exceptions still work
+- NSFW override can redirect independently when enabled
+- No `18+` toolbar badge text is shown for NSFW-only mode
 
-### 7. Comment Page Features
+### 7. Basic Filtering And Nag Blocking
 
-1. Open any `old.reddit.com/comments/...` thread with a reasonable number of comments
-2. Confirm comment navigation controls appear
-3. Test `Shift+J` and `Shift+K`
-4. Confirm the minimap appears on a wide desktop viewport
-5. Use the comment search feature if enabled
-6. Add and remove a bookmark if bookmarks are enabled
-
-Expected result:
-
-- Comment-only features initialize on thread pages
-- Keyboard navigation works
-- Minimap renders and responds
-- Search and bookmarks behave normally when enabled
-
-### 8. User Tags Smoke Test
-
-1. On a comment or post author name, add a temporary user tag
-2. Confirm the tag appears with the expected text and color
-3. Edit or remove the tag
-4. Reload the page
-5. Confirm the latest tag state persists
+1. In options, add a temporary muted subreddit
+2. Confirm matching posts are hidden on aggregate feeds
+3. Remove the muted subreddit
+4. Add a temporary title keyword such as `zzoretest`
+5. Confirm matching titles are hidden
+6. Remove the temporary keyword
+7. Toggle nag blocking off and on
 
 Expected result:
 
-- Tag dialog opens and closes correctly
-- Tag text renders correctly
-- Saved tag state persists across reloads
+- Basic subreddit and title keyword muting work
+- Granular advanced filtering controls are absent
+- Nag blocking is controlled by one toggle
 
-### 9. Firefox Desktop Specific Check
+### 8. Options Page
+
+1. Open options
+2. Confirm removed feature sections are absent
+3. Confirm retained sections load without blank panels or broken controls
+4. Change one safe setting
+5. Reload options and confirm it persists
+
+Expected result:
+
+- Options reflect the lean feature set
+- Retained settings persist normally
+
+### 9. Firefox-Specific Permission Recovery
 
 Run this only in Firefox:
 
-1. Open the loaded extension in Firefox
-2. Confirm the extension starts without startup errors in `about:debugging`
-3. Click the toolbar icon and confirm the popup opens normally
-4. If Firefox has revoked Reddit host access, confirm the popup shows the Reddit access warning and `Grant Reddit Access` action
-5. Grant Reddit access if needed, then confirm `https://www.reddit.com/` redirects correctly
-6. Open the options page and confirm the same missing-permission warning appears there when Reddit access is revoked
-7. Visit a comments page and confirm comment features still initialize
+1. Revoke Reddit host access in `about:addons`
+2. Open the popup
+3. Confirm the Reddit access warning appears
+4. Click `Grant Reddit Access`
+5. Confirm redirects work after permission is restored
 
 Expected result:
 
-- No obvious Firefox-only runtime regression
-- Missing Reddit host access is surfaced clearly instead of failing silently
-- Core flows match Chrome desktop behavior
+- Missing Firefox host access is surfaced clearly
+- Permission recovery restores redirect behavior
 
 ## Exit Criteria
 
-The release candidate is locally ready for store preparation when all of the following are true:
+The release candidate is locally ready when:
 
 - Automated validation is green
 - Chrome staged package loads successfully
 - Firefox staged package loads successfully
-- Redirect, NSFW override, popup, options, and comment-page smoke tests pass
-- No browser-specific regression is discovered during manual testing
-
-## Notes
-
-- Prefer loading the staged package directories instead of older historical zip-based manual test flows.
-- The release workflow publish toggles are currently disabled on GitHub, so local testing can continue without store credentials.
-- Firefox MV3 host permissions can be revoked by the browser or user after install. When that happens, redirects and Reddit-page features will stop working until access is granted again.
+- Redirect, popup, pause, display mode, tab switching, exceptions, filtering,
+  nag blocking, options, and Firefox permission recovery smoke tests pass
+- No removed feature surface appears in popup/options

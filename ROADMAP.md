@@ -1,349 +1,96 @@
-# Old Reddit Enhanced - Feature Roadmap
-
-> **Purpose**: Track completed work and plan future enhancements for Old Reddit Enhanced
->
-> **Reference**: See `docs/archive/SINK-IT-FEATURE-ANALYSIS.md` for competitive analysis
-
----
-
-## Executive Summary
-
-**Current Version (manifest.json)**: 19.1.0
-**Status**: Local v19.1.0 release candidate with release/tagging and store-publishing decisions still open
-**Architecture**: Manifest V3, modular ES6 with lazy loading
-**Bundle Size**: 156KB (13.8% reduction from v18)
-**Test Coverage**: 948 tests across 40 suites
-
-**Latest Addition (unreleased)**: NSFW subreddit auto-redirect override, Firefox host-permission recovery UX, release automation parity, and release-readiness maintenance
-**Next Focus**: Finalize the v19.1.0 release, keep Firefox desktop support healthy, and defer tooling-only debt to separate maintenance passes
-
----
-
-## Released Phases (Through v19.0.0)
-
-Core features released through v19.0.0:
-
-| Phase   | Version      | Theme                 | Key Features                                                             | Tests |
-| ------- | ------------ | --------------------- | ------------------------------------------------------------------------ | ----- |
-| **1-2** | v6.0.0       | Dark Mode & Filtering | Dark mode (4 themes), nag blocking, subreddit/keyword/domain muting      | +70   |
-| **3**   | v7.0-7.2     | Comment Enhancements  | Color-coded depth, navigation shortcuts (Shift+J/K), inline images       | +77   |
-| **4**   | v8.0-10.0    | UX Polish             | Sort memory, user tagging, scroll position memory                        | +71   |
-| **5**   | v11.0-11.2   | Feed & Privacy        | Compact/text-only modes, tracker removal (58 params), referrer control   | +70   |
-| **6**   | v13.0, v19.0 | Performance           | Storage optimization, DOM batching, modular architecture (-13.8% bundle) | +28   |
-| **7**   | v14.0        | Accessibility         | WCAG 2.1 compliance, high contrast, font sizing, reduce motion           | +38   |
-| **9**   | v12.0-12.3   | Power Users           | User muting, regex filtering, keyboard shortcuts, layout presets         | +214  |
-| **10**  | v15.0        | Privacy               | Enhanced tracker blocking, privacy dashboard with scoring                | +39   |
-| **11**  | v16.0        | Reading History       | Post tracking, visited indicators, history management                    | +28   |
-| **12**  | v17.0        | Navigation            | Permalink highlighting, parent navigation, collapse memory               | +28   |
-| **13**  | v18.0        | NSFW Controls         | Blur/hide modes, subreddit allowlist, warning overlays                   | +39   |
-| **14**  | v19.0        | Thread Minimap        | Visual overview, viewport indicator, depth colors                        | +46   |
-
-**Total Impact**:
-
-- 156KB optimized bundle
-- Full WCAG 2.1 AA/AAA compliance
-- Native ES6 modules with lazy loading
-
-<details>
-<summary>Detailed Feature Descriptions (click to expand)</summary>
-
-### Phase 1-2: Dark Mode & Content Filtering (v6.0.0)
-
-**Dark Mode**:
-
-- 4 themes: Auto, Light, Dark, OLED
-- Nag blocking (login prompts, app banners, etc.)
-- Auto-collapse 13 bot accounts (AutoModerator, etc.)
-
-**Content Filtering**:
-
-- Subreddit muting (up to 100, with wildcards)
-- Keyword muting (up to 200, case-insensitive)
-- Domain muting (up to 100, wildcard support)
-- Import/export for all filter lists
-
-### Phase 3: Comment Enhancements (v7.0-7.2)
-
-- Color-coded depth indicators (rainbow + colorblind palettes)
-- Floating navigation buttons with keyboard shortcuts (Shift+J/K)
-- Inline image expansion (click to expand images in comments)
-- Customizable stripe width and button position
-
-### Phase 4: User Experience Polish (v8.0-10.0)
-
-- Remember sort order per subreddit (auto-apply preferences)
-- User tagging (500 tags, 12 colors, import/export)
-- Scroll position memory (24-hour retention, LRU eviction)
-
-### Phase 5: Feed Enhancements & Privacy (v11.0-11.2)
-
-**Feed Enhancements**:
-
-- Compact mode (reduce spacing)
-- Text-only mode (hide all images)
-- Uncropped thumbnails (full aspect ratio)
-- Hide clutter (join buttons, action links)
-- Custom CSS injection
-
-**Privacy & Tracking**:
-
-- Strip 58 tracking parameters (utm, fbclid, gclid, etc.)
-- Referrer control (4 policies: default, no-referrer, origin, same-origin)
-- AI overview blocking
-- Enhanced promoted content blocking
-
-### Phase 6: Performance & Optimization (v13.0, v19.0)
-
-**Storage Optimization (v13.0)**:
-
-- Quota monitoring (local + sync)
-- Health reports (healthy/warning/critical)
-- Automatic cleanup of expired data
-- Storage compaction
-
-**DOM Optimization (v13.0)**:
-
-- Batched updates (requestAnimationFrame)
-- Idle callbacks for non-critical work
-- Adaptive throttling
-- Smart mutation filtering
-
-**Modular Architecture (v19.0)**:
-
-- 24 ES6 modules (core, comments, feed, optional)
-- Page-level lazy loading (/comments/ only)
-- Feature-level conditional loading
-- 13.8% bundle reduction (181KB → 156KB)
-- 33-53% fewer lines executed per page
-- 100-150ms faster initial load
-
-### Phase 7: Accessibility (v14.0)
-
-- Full keyboard navigation
-- ARIA labels on all interactive elements
-- Visible focus indicators (3px outline, 2px offset)
-- Screen reader support (aria-live regions)
-- High contrast mode (21:1 ratio, WCAG AAA)
-- Font size controls (4 levels: 87.5%-125%)
-- Reduce motion support (respects prefers-reduced-motion)
-
-### Phase 9: Advanced User Features (v12.0-12.3)
-
-**User Muting (v12.0)**:
-
-- Hide posts/comments from specific users
-- Context menu integration (right-click username)
-- 500 user limit with LRU eviction
-- Import/export lists
-
-**Advanced Filtering (v12.1)**:
-
-- Regex support for keywords
-- Post content filtering (not just titles)
-- Flair-based filtering (100 flairs)
-- Score-based filtering (-999 to 999999)
-
-**Keyboard Shortcuts (v12.2)**:
-
-- 11 customizable shortcuts
-- Chord support (e.g., G G for jump to top)
-- Conflict detection with visual warnings
-- Import/export configurations
-
-**Layout Presets (v12.3)**:
-
-- Save custom feed layouts
-- Quick-switch between presets
-- Per-subreddit preferences
-- Custom CSS templates
-
-### Phase 10: Privacy & Security (v15.0)
-
-- Expanded tracker blocking to 58 parameters
-- Categories: Social media, Analytics, Affiliate, Reddit-specific
-- Privacy score (0-100) with visual ring
-- Breakdown by 6 tracker categories
-- Privacy recommendations
-- Export reports as JSON
-
-### Phase 11: Reading History (v16.0)
-
-- Automatic tracking of viewed posts
-- Stores: ID, title, subreddit, URL, comment count, timestamp
-- Local-only storage (privacy-preserving)
-- 500 entry limit with LRU eviction
-- Retention period: 7-90 days
-- Visual checkmark (✓) on visited posts
-- Dimmed title styling
-- History management UI with search
-- Import/export as JSON
-
-### Phase 12: Navigation Enhancements (v17.0)
-
-- Permalink comment highlighting (auto-scroll + 2s fade)
-- Parent comment navigation ("↑ parent" button on hover)
-- Comment collapse memory (session storage)
-- Support for hash and path-based links
-- Dark mode compatible styling
-
-### Phase 13: NSFW Content Controls (v18.0)
-
-- Three visibility modes: Show, Blur, Hide
-- Configurable blur intensity (5-20px)
-- Reveal on hover option
-- Warning overlay with click-to-reveal (10s timeout)
-- Per-subreddit allowlist (100 subreddits)
-- "18+ NSFW" badge on blurred content
-- Disabled by default (respects user choice)
-
-### Phase 14: Comment Thread Minimap (v19.0)
-
-- Bird's-eye view of entire thread
-- Fixed-position sidebar (left or right)
-- Adjustable width (60-200px, default 120px)
-- Adjustable opacity (10-100%, default 90%)
-- Viewport indicator (semi-transparent overlay)
-- Real-time scroll updates
-- Click to jump to any position
-- Color-coded depth markers (10 levels)
-- Collapsed comment indicators (striped pattern)
-- Auto-hide mode for reduced clutter
-
-### Phase 15: Advanced Navigation (implemented in current codebase)
-
-These features are already implemented, wired into comment-page loading, and covered by tests. The remaining work is release positioning and documentation polish, not core implementation.
-
-**Breadcrumbs**:
-
-- Sticky parent chain at top of viewport when scrolling deep threads
-- Click ancestors to smooth-scroll to position
-- Works with existing color-coded depth visualization
-
-**Comment Search**:
-
-- In-page search widget (Ctrl+Shift+F)
-- Real-time highlighting of matches
-- Next/Previous navigation with counters
-- Performance-optimized DOM traversal
-
-**Bookmarks**:
-
-- Save individual comments for later reference
-- Floating "Next Bookmark" navigation button
-- Persisted to local storage (50 item LRU cache)
-- Visual indicators for saved items
-
-### (Draft) Phase 17: Sustainability (v20.0)
-
-- Optional age verification gate for NSFW content
-- "Support Development" section in Options
-- Ko-fi and GitHub Sponsors integration
-- Non-intrusive reminders
-
-### Phase 16: Content Discovery (removed before release)
-
-Discovery recommendations and smart collections were prototyped in-tree, but they have been removed from the supported product surface to keep the release focused on core old.reddit.com enhancements.
-
-</details>
-
-<details>
-<summary>Phase 8: Community & Collaboration (removed before release)</summary>
-
-Shared filter list subscriptions, marketplace browsing, and DOM monitoring were treated as experiments and removed from the supported product surface. User-facing issue reporting remains part of the product.
-
-</details>
-
----
-
-## Current Focus: v19.1.0 Release Completion
-
-### Remaining Release Work
-
-- Finalize the v19.1.0 release/tagging timing and store copy.
-- Decide when Chrome and Firefox store publishing should be re-enabled and set real credentials only when release timing is confirmed.
-- Keep Chrome and Firefox desktop artifacts validated from browser-specific staged packages and the current manual smoke checklist.
-- Add Firefox `browser_specific_settings.gecko.data_collection_permissions` metadata if/when AMO requires it.
-- Revisit the remaining dev-only `npm audit` findings in a future tooling-only pass that can evaluate a major `web-ext` upgrade deliberately.
-
-### Stabilization (Completed 2026-02-15)
-
-Archived implementation plan: `docs/archive/2026-02-15-v23-stabilization-plan.md`
-
-- Restored project-standard `src/pages/**` script architecture and fixed Options/Popup wiring regressions.
-- Localized Options/Popup UI and key runtime messages to manifest-backed English locale keys.
-
-### Near-Term Follow-Up
-
-- Maintain Firefox desktop feature parity as release automation evolves.
-- Keep the product surface focused on core supported features rather than experimental add-ons.
-- Keep packaging, staged-artifact validation, and Firefox permission recovery covered by automated tests and manual smoke checks.
-- Avoid quota-heavy CI additions while GitHub Actions usage remains constrained on the free tier.
-
----
-
-## Deferred Features
-
-Features postponed from their original phases (planned for future releases):
-
-| Feature                             | Original Phase | Description                         | Priority |
-| ----------------------------------- | -------------- | ----------------------------------- | -------- |
-| **Performance Profiling Dashboard** | Phase 6        | Track metrics, identify bottlenecks | Medium   |
-| **Multi-Language Support (i18n)**   | Phase 7        | Translate UI, RTL languages         | High     |
-| **Anti-Fingerprinting**             | Phase 10       | Canvas protection, UA randomization | Medium   |
-| **Encrypted Storage**               | Phase 10       | Encrypt sensitive local data        | Low      |
-
-**Status**: Deferred due to resource constraints. Implementation depends on community demand and developer availability.
-
----
-
-## Future Phases (Under Consideration)
-
-Potential next phases organized by priority and theme:
-
----
+# Old Reddit Enhanced Roadmap
+
+> Active priorities only. Completed plans live in `docs/archive/`.
+
+## Current Product Shape
+
+**Version**: 19.1.0 unreleased
+**Status**: Lean-core release candidate
+**Architecture**: Manifest V3, static declarative redirect rules, small content module loader
+**Storage schema**: v5 lean reset
+**Test coverage**: 203 Vitest tests across 16 suites
+
+Old Reddit Enhanced is now focused on reliable old Reddit redirection with a
+small set of supporting controls:
+
+- Redirect supported Reddit hosts to `old.reddit.com`.
+- Toggle redirects globally with the popup or `Alt+Shift+R`.
+- Pause redirects for a remembered custom number of minutes.
+- Keep selected subreddit exceptions on new Reddit.
+- Optionally force NSFW subreddit exceptions back to old Reddit.
+- Switch open Reddit tabs between old and new Reddit.
+- Keep simple `auto`, `light`, and `dark` display modes.
+- Block common Reddit nags with one toggle.
+- Mute subreddits and title keywords.
+- Optionally blur or hide NSFW posts.
+- Show small today/total redirect counters.
+
+## Recently Completed
+
+The lean-core feature reduction is complete and archived:
+
+- `docs/adr/006-lean-core-reset.md`
+- `docs/archive/2026-04-28-lean-core-feature-reduction-log.md`
+
+Removed from active product scope:
+
+- Comment experience enhancements.
+- Reading and browsing memory.
+- User identity tools.
+- Custom content-page keyboard shortcuts.
+- Alternative frontends.
+- Tracking-parameter removal and referrer policy controls.
+- Subreddit suggestions.
+- Offscreen clipboard flow.
+- Settings sync.
+- Per-tab redirect state.
+- Icon-click behavior customization, badge style preferences, and notifications.
+- Advanced statistics, charts, exports, and per-subreddit reporting.
+- Advanced theming and layout presets.
+- Advanced filtering, user muting, and filter import/export.
+- Granular nag-blocking categories.
+- In-extension support/reporting flows.
+
+## Active Follow-Up
+
+- Finalize v19.1.0 release timing, tagging, and store copy.
+- Keep Chrome and Firefox desktop staged packages validated before release.
+- Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
+  metadata if AMO requires it.
+- Revisit remaining dev-only `npm audit` findings in a tooling-only pass.
+- Keep GitHub Actions usage lean while the project remains on limited free-tier
+  CI quota.
+- Monitor user feedback after the lean-core reset before adding any new product
+  surface.
+
+## Deferred
+
+These are not active commitments. Reconsider only if there is clear user demand
+and the feature fits the lean redirect-first scope.
+
+- Additional localization.
+- Further accessibility polish for retained UI.
+- Privacy hardening that does not require ongoing dashboards or tracking UI.
+- Packaging/release automation improvements that reduce manual work without
+  increasing CI cost.
 
 ## Decision Criteria
 
-When selecting the next phase, we consider:
+New work should satisfy most of these criteria:
 
-1. **User Demand**: GitHub issues, requests, competitive analysis
-2. **Maintenance Impact**: Does it reduce or increase ongoing work?
-3. **Technical Debt**: Clean up existing code or add complexity?
-4. **Differentiation**: Stand out from competing extensions?
-5. **Resources**: Developer time and testing capacity available?
-6. **Risk vs. Reward**: High-impact, low-risk features prioritized
-
----
-
-## Contributing
-
-Feature requests and suggestions are welcome! Please open a [GitHub issue](https://github.com/jerdaw/old-reddit-enhanced/issues) with:
-
-- **Use Case**: Why you need this feature
-- **Priority**: How important is it to you?
-- **Alternatives**: What workarounds do you currently use?
-
-We prioritize features with strong community support and clear use cases.
-
-### Development Process
-
-1. Feature discussion in GitHub issues
-2. Phase planning and technical design
-3. Implementation with test coverage
-4. User testing and feedback
-5. Release with documentation
-
-See `CONTRIBUTING.md` for development guidelines.
-
----
+1. It improves reliable old Reddit redirection.
+2. It has low maintenance cost.
+3. It does not turn the extension back into a general old Reddit enhancement
+   suite.
+4. It can be covered by focused local tests and manual browser smoke checks.
+5. It does not require quota-heavy CI or browser automation in routine passes.
 
 ## References
 
-- **Competitive Analysis**: `docs/archive/SINK-IT-FEATURE-ANALYSIS.md`
-- **Contributing Guide**: `CONTRIBUTING.md`
-- **Architecture**: `modules/README.md`
-- **Migration Docs**: `docs/migration/MIGRATION-COMPLETE.md`, `docs/migration/PHASE-1-COMPLETE.md` through `docs/migration/PHASE-7-COMPLETE.md`
+- `README.md` - supported feature set.
+- `AGENTS.md` - contributor and automation rules.
+- `testing-guidelines.md` - local verification scope.
+- `roadmap-process.md` - roadmap and archive process.
+- `docs/archive/SINK-IT-FEATURE-ANALYSIS.md` - historical competitive analysis.
 
----
-
-_Last updated: 2026-03-16_
+_Last updated: 2026-04-28_

@@ -11,13 +11,7 @@
 try {
   const cached = localStorage.getItem("ore-theme-cache");
   if (cached && cached !== "light") {
-    document.documentElement.classList.add(
-      cached === "oled"
-        ? "orr-oled-mode"
-        : cached === "high-contrast"
-          ? "orr-high-contrast-mode"
-          : "orr-dark-mode"
-    );
+    document.documentElement.classList.add("orr-dark-mode");
   }
 } catch {
   // localStorage may be unavailable in some contexts

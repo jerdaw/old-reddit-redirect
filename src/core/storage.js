@@ -1,19 +1,10 @@
 "use strict";
 
 /**
- * Storage abstraction layer for Old Reddit Enhanced
- * Provides a centralized API for managing extension settings and data
- *
- * This module integrates:
- * - storage-schema.js: Default configuration and constants
- * - storage-operations.js: Core storage operations and quota monitoring
- * - storage-migration.js: Schema migration and import/export
+ * Lean-core storage API.
  */
 
 (function () {
-  // Import from modules (loaded via manifest.json or test setup)
-  // In test environments, window may be globalThis
-  // Note: Tests with JSDOM may create multiple window objects, so we check globalThis first
   const globalObject =
     typeof globalThis !== "undefined" && globalThis.StorageSchema
       ? globalThis
@@ -21,748 +12,273 @@
         ? window
         : globalThis;
 
-  // Check if modules are loaded
-  if (!globalObject.StorageSchema) {
-    throw new Error(
-      "StorageSchema not loaded. Ensure storage-schema.js is loaded before storage.js"
-    );
-  }
-  if (!globalObject.StorageOperations) {
-    throw new Error(
-      "StorageOperations not loaded. Ensure storage-operations.js is loaded before storage.js"
-    );
-  }
-  if (!globalObject.StorageMigration) {
-    throw new Error(
-      "StorageMigration not loaded. Ensure storage-migration.js is loaded before storage.js"
-    );
+  if (
+    !globalObject.StorageSchema ||
+    !globalObject.StorageOperations ||
+    !globalObject.StorageMigration
+  ) {
+    throw new Error("Storage dependencies are not loaded");
   }
 
   const { DEFAULTS } = globalObject.StorageSchema;
   const StorageOps = globalObject.StorageOperations;
   const StorageMig = globalObject.StorageMigration;
 
-  // Note: DEFAULTS, SYNC_KEYS, and SCHEMA_VERSION moved to storage-schema.js
-
-  // Legacy DEFAULTS object (now imported from storage-schema.js):
-  /*
-  const DEFAULTS = {
-    _schemaVersion: SCHEMA_VERSION,
-    enabled: true,
-    debug: {
-      enabled: false, // Enable debug logging (console.log statements)
-    },
-    stats: {
-      totalRedirects: 0,
-      todayRedirects: 0,
-      todayDate: getTodayDate(),
-      lastRedirect: null,
-      perSubreddit: {},
-      weeklyHistory: [],
-    },
-    temporaryDisable: {
-      active: false,
-      expiresAt: null,
-      duration: null,
-    },
-    subredditOverrides: {
-      whitelist: [],
-      mutedSubreddits: [],
-    },
-    contentFiltering: {
-      mutedKeywords: [],
-      mutedDomains: [],
-      caseSensitive: false,
-      // v12.1.0: Advanced keyword filtering
-      useRegex: false,
-      filterContent: false, // Filter post body, not just title
-      filterByFlair: false,
-      mutedFlairs: [], // Array of flair text strings
-      filterByScore: false,
-      minScore: 0, // Hide posts below this score
-    },
-    frontend: {
-      target: "old.reddit.com",
-      customDomain: null,
-    },
-    ui: {
-      showNotifications: false,
-      showRedirectNotice: false,
-      badgeStyle: "text", // "text" | "count" | "color"
-      animateToggle: true,
-      iconClickBehavior: "popup", // "popup" | "toggle"
-    },
-    darkMode: {
-      enabled: "auto", // "auto" | "light" | "dark" | "oled" | "high-contrast"
-      autoCollapseAutomod: true,
-    },
-    accessibility: {
-      fontSize: "medium", // "small" | "medium" | "large" | "x-large"
-      reduceMotion: "auto", // "auto" | "always" | "never"
-      highContrast: false, // Separate toggle for high contrast elements
-    },
-    nagBlocking: {
-      enabled: true,
-      blockLoginPrompts: true,
-      blockEmailVerification: true,
-      blockPremiumBanners: true,
-      blockAppPrompts: true,
-      // v11.2.0: Advanced content blocking
-      blockAIContent: true,
-      blockTrending: true,
-      blockRecommended: true,
-      blockCommunityHighlights: true,
-      blockMorePosts: true,
-    },
-    commentEnhancements: {
-      colorCodedComments: true,
-      colorPalette: "standard", // "standard" | "colorblind"
-      stripeWidth: COLOR_STRIPE_WIDTH,
-      navigationButtons: true,
-      navButtonPosition: "bottom-right", // "bottom-right" | "bottom-left"
-      inlineImages: true,
-      maxImageWidth: MAX_INLINE_IMAGE_WIDTH, // pixels, 0 = full width
-      // v11.2.0: Jump to top keyboard shortcut
-      jumpToTopShortcut: true,
-    },
-    sortPreferences: {
-      enabled: true,
-      maxEntries: MAX_SORT_PREFERENCES,
-      preferences: {}, // { subreddit: { sort, time, timestamp } }
-    },
-    userTags: {
-      enabled: true,
-      maxTags: MAX_USER_TAGS,
-      tags: {}, // { username: { text, color, timestamp } }
-    },
-    mutedUsers: {
-      enabled: true,
-      maxUsers: MAX_MUTED_USERS,
-      users: {}, // { username: { reason, timestamp } }
-    },
-    scrollPositions: {
-      enabled: true,
-      maxEntries: MAX_SCROLL_POSITIONS,
-      retentionHours: SCROLL_RETENTION_HOURS,
-      positions: {}, // { url: { scrollY, timestamp } }
-    },
-    keyboardShortcuts: {
-      enabled: true,
-      chordTimeout: KEYBOARD_CHORD_TIMEOUT_MS, // Milliseconds to wait for chord sequence
-      shortcuts: {
-        // Existing shortcuts
-        "toggle-redirect": {
-          keys: "Alt+Shift+R",
-          description: "Toggle redirect on/off",
-          type: "command",
-          context: "any",
-          enabled: true,
-        },
-        "nav-next-comment": {
-          keys: "Shift+J",
-          description: "Next parent comment",
-          type: "content",
-          context: "comments",
-          enabled: true,
-        },
-        "nav-prev-comment": {
-          keys: "Shift+K",
-          description: "Previous parent comment",
-          type: "content",
-          context: "comments",
-          enabled: true,
-        },
-        "jump-to-top": {
-          keys: "Shift+Home",
-          description: "Jump to top of page",
-          type: "content",
-          context: "any",
-          enabled: true,
-        },
-        // New shortcuts (v12.2.0)
-        "toggle-dark-mode": {
-          keys: "d",
-          description: "Toggle dark mode",
-          type: "content",
-          context: "any",
-          enabled: true,
-        },
-        "toggle-compact-mode": {
-          keys: "c",
-          description: "Toggle compact feed mode",
-          type: "content",
-          context: "feed",
-          enabled: true,
-        },
-        "toggle-text-only": {
-          keys: "t",
-          description: "Toggle text-only mode",
-          type: "content",
-          context: "feed",
-          enabled: true,
-        },
-        "cycle-color-palette": {
-          keys: "p",
-          description: "Cycle comment color palette",
-          type: "content",
-          context: "comments",
-          enabled: true,
-        },
-        "toggle-inline-images": {
-          keys: "i",
-          description: "Toggle inline image expansion",
-          type: "content",
-          context: "comments",
-          enabled: true,
-        },
-        "show-help-overlay": {
-          keys: "Shift+/",
-          description: "Show keyboard shortcuts help",
-          type: "content",
-          context: "any",
-          enabled: true,
-        },
-        "go-top-vim": {
-          keys: "g g",
-          description: "Jump to top (Vim-style)",
-          type: "content",
-          context: "any",
-          enabled: false, // Disabled by default, opt-in for Vim users
-        },
-        "cycle-layout-preset": {
-          keys: "l",
-          description: "Cycle through layout presets",
-          type: "content",
-          context: "any",
-          enabled: true,
-        },
-      },
-      conflicts: [], // Array of { shortcut1, shortcut2, keys, severity }
-    },
-    feedEnhancements: {
-      compactMode: false,
-      hideJoinButtons: false,
-      hideActionLinks: false,
-      uncropImages: false,
-      textOnlyMode: false,
-      customCSS: "",
-      customCSSEnabled: false,
-    },
-    layoutPresets: {
-      enabled: true,
-      maxPresets: MAX_LAYOUT_PRESETS,
-      activePreset: null, // Name of currently active global preset
-      presets: {}, // { presetName: { darkMode, compactMode, textOnlyMode, uncropImages, hideJoinButtons, hideActionLinks, colorCodedComments, colorPalette, customCSS, timestamp } }
-      subredditLayouts: {}, // { subredditName: presetName }
-      maxSubredditMappings: MAX_SUBREDDIT_MAPPINGS,
-    },
-    privacy: {
-      removeTracking: true,
-      trackingParams: [
-        // UTM parameters (7)
-        "utm_source",
-        "utm_medium",
-        "utm_campaign",
-        "utm_term",
-        "utm_content",
-        "utm_name",
-        "utm_cid",
-        // Social media trackers (12)
-        "fbclid", // Facebook
-        "igshid", // Instagram
-        "twclid", // Twitter/X
-        "ttclid", // TikTok
-        "li_fat_id", // LinkedIn
-        "li_sharer", // LinkedIn
-        "pin_share", // Pinterest
-        "epik", // Pinterest
-        "scid", // Snapchat
-        "sclid", // Snapchat
-        "vero_id", // Vero
-        "wbraid", // Google/YouTube
-        // Analytics trackers (10)
-        "gclid", // Google Ads
-        "gclsrc", // Google Ads
-        "dclid", // DoubleClick
-        "_ga", // Google Analytics
-        "_gl", // Google Linker
-        "msclkid", // Microsoft/Bing
-        "yclid", // Yandex
-        "_ym_uid", // Yandex Metrica
-        "_ym_visorc", // Yandex Metrica
-        "zanpid", // Zanox/Awin
-        // Affiliate/referral trackers (10)
-        "ref",
-        "ref_source",
-        "ref_url",
-        "referrer",
-        "aff_id",
-        "affiliate_id",
-        "partner_id",
-        "click_id",
-        "clickid",
-        "rb_clickid",
-        // Reddit-specific trackers (6)
-        "rdt_cid",
-        "share_id",
-        "shared",
-        "correlation_id",
-        "ref_campaign",
-        "ref_source",
-        // Deep linking/attribution (6)
-        "$deep_link",
-        "$3p",
-        "_branch_match_id",
-        "_branch_referrer",
-        "adjust_tracker",
-        "adjust_campaign",
-        // Email marketing (4)
-        "mc_cid", // Mailchimp
-        "mc_eid", // Mailchimp
-        "oly_anon_id", // Omeda
-        "oly_enc_id", // Omeda
-        // Miscellaneous (3)
-        "mkt_tok", // Marketo
-        "trk", // Generic tracker
-        "campaignid",
-      ],
-      showTrackingBadge: true,
-      cleanReferrer: false,
-      referrerPolicy: "same-origin",
-      trackingStats: {
-        totalCleaned: 0,
-        lastCleaned: null,
-        byType: {
-          utm: 0,
-          social: 0,
-          analytics: 0,
-          affiliate: 0,
-          reddit: 0,
-          other: 0,
-        },
-      },
-    },
-    readingHistory: {
-      enabled: true,
-      showVisitedIndicator: true,
-      maxEntries: MAX_READING_HISTORY,
-      retentionDays: READING_HISTORY_RETENTION_DAYS,
-      entries: [], // Array of { id, title, subreddit, url, timestamp, commentCount }
-    },
-    nsfwControls: {
-      enabled: false, // NSFW filtering disabled by default (respects user choice)
-      visibility: "show", // "show" | "blur" | "hide"
-      blurIntensity: 10, // Blur radius in pixels (5-20)
-      revealOnHover: true, // Show content when hovering over blurred area
-      showWarning: true, // Show NSFW warning overlay on blurred content
-      allowedSubreddits: [], // Subreddits where NSFW is always shown (up to 100)
-    },
-    commentMinimap: {
-      enabled: true, // Show minimap on comment pages
-      position: "right", // "left" | "right"
-      width: MINIMAP_DEFAULT_WIDTH, // Width in pixels (80-200)
-      opacity: 0.9, // Opacity (0.5-1.0)
-      showViewportIndicator: true, // Highlight current viewport position
-      useDepthColors: true, // Use color-coded comment depth colors
-      collapsedIndicator: true, // Show indicator for collapsed comments
-      autoHide: false, // Hide minimap when not hovering
-    },
-    sync: {
-      enabled: false,
-      lastSync: null,
-    },
-  };
-  */
-
-  /**
-   * Get today's date in YYYY-MM-DD format
-   */
-  function getTodayDate() {
+  function today() {
     return new Date().toISOString().split("T")[0];
   }
 
-  /**
-   * Storage API
-   */
+  function normalizeSubreddit(subreddit) {
+    return String(subreddit || "")
+      .trim()
+      .toLowerCase()
+      .replace(/^r\//, "");
+  }
+
+  function normalizeKeyword(keyword) {
+    return String(keyword || "").trim();
+  }
+
   const Storage = {
-    // =========================================================================
-    // Core operations (delegated to StorageOperations)
-    // =========================================================================
-
-    /**
-     * Get a value from storage
-     * @param {string} key - The key to retrieve
-     * @param {*} defaultValue - Default value if key doesn't exist
-     * @returns {Promise<*>} The stored value or default
-     */
     get: (...args) => StorageOps.get(...args),
-
-    /**
-     * Set a value in storage
-     * @param {string} key - The key to set
-     * @param {*} value - The value to store
-     * @returns {Promise<void>}
-     */
     set: (...args) => StorageOps.set(...args),
-
-    /**
-     * Remove a value from storage
-     * @param {string | string[]} key - The key or keys to remove
-     * @returns {Promise<void>}
-     */
     remove: (...args) => StorageOps.remove(...args),
-
-    /**
-     * Get all data from storage
-     * @returns {Promise<Object>} All stored data
-     */
     getAll: (...args) => StorageOps.getAll(...args),
-
-    /**
-     * Clear all data from storage
-     * @returns {Promise<void>}
-     */
     clear: (...args) => StorageOps.clear(...args),
-
-    /**
-     * Initialize storage with defaults
-     * @returns {Promise<void>}
-     */
     initialize: (...args) => StorageOps.initialize(...args),
 
-    // Typed accessors for better code completion
-
-    /**
-     * Get enabled state
-     * @returns {Promise<boolean>}
-     */
     async getEnabled() {
       return this.get("enabled", DEFAULTS.enabled);
     },
 
-    /**
-     * Set enabled state
-     * @param {boolean} enabled
-     * @returns {Promise<void>}
-     */
     async setEnabled(enabled) {
-      return this.set("enabled", enabled);
+      return this.set("enabled", enabled === true);
     },
 
-    /**
-     * Get statistics with defensive checks
-     * @returns {Promise<Object>}
-     */
     async getStats() {
-      const stats = await this.get("stats", DEFAULTS.stats);
-      const today = getTodayDate();
-
-      // Defensive: Ensure stats object has all required fields
-      const safeStats = {
+      const raw = await this.get("stats", DEFAULTS.stats);
+      const currentDate = today();
+      const stats = {
         totalRedirects:
-          typeof stats.totalRedirects === "number" ? stats.totalRedirects : 0,
+          typeof raw?.totalRedirects === "number" ? raw.totalRedirects : 0,
         todayRedirects:
-          typeof stats.todayRedirects === "number" ? stats.todayRedirects : 0,
-        todayDate: stats.todayDate || today,
-        lastRedirect: stats.lastRedirect || null,
-        perSubreddit:
-          stats.perSubreddit && typeof stats.perSubreddit === "object"
-            ? stats.perSubreddit
-            : {},
-        weeklyHistory: Array.isArray(stats.weeklyHistory)
-          ? stats.weeklyHistory
-          : [],
+          typeof raw?.todayRedirects === "number" ? raw.todayRedirects : 0,
+        todayDate: raw?.todayDate || currentDate,
+        lastRedirect: raw?.lastRedirect || null,
       };
 
-      // Reset daily count if it's a new day
-      if (safeStats.todayDate !== today) {
-        safeStats.todayRedirects = 0;
-        safeStats.todayDate = today;
-        await this.set("stats", safeStats);
+      if (stats.todayDate !== currentDate) {
+        stats.todayDate = currentDate;
+        stats.todayRedirects = 0;
+        await this.set("stats", stats);
       }
 
-      return safeStats;
+      return stats;
     },
 
-    /**
-     * Increment redirect count
-     * @param {string|null} subreddit - The subreddit name (without r/ prefix)
-     * @returns {Promise<void>}
-     */
-    async incrementRedirectCount(subreddit) {
+    async incrementRedirectCount() {
       const stats = await this.getStats();
-
-      stats.totalRedirects++;
-      stats.todayRedirects++;
+      stats.totalRedirects += 1;
+      stats.todayRedirects += 1;
+      stats.todayDate = today();
       stats.lastRedirect = new Date().toISOString();
-
-      // Track per-subreddit stats
-      if (subreddit) {
-        stats.perSubreddit[subreddit] =
-          (stats.perSubreddit[subreddit] || 0) + 1;
-
-        // Limit to top 50 subreddits
-        const entries = Object.entries(stats.perSubreddit);
-        if (entries.length > 50) {
-          // Sort by count descending and keep top 50
-          const sorted = entries.sort((a, b) => b[1] - a[1]).slice(0, 50);
-          stats.perSubreddit = Object.fromEntries(sorted);
-        }
-      }
-
-      // Update weekly history
-      const today = getTodayDate();
-      const todayEntry = stats.weeklyHistory.find((e) => e.date === today);
-      if (todayEntry) {
-        todayEntry.count++;
-      } else {
-        stats.weeklyHistory.push({ date: today, count: 1 });
-      }
-
-      // Keep only last 7 days
-      if (stats.weeklyHistory.length > 7) {
-        stats.weeklyHistory = stats.weeklyHistory.slice(-7);
-      }
-
       await this.set("stats", stats);
     },
 
-    /**
-     * Clear statistics
-     * @returns {Promise<void>}
-     */
     async clearStats() {
-      return this.set("stats", DEFAULTS.stats);
+      await this.set("stats", { ...DEFAULTS.stats, todayDate: today() });
     },
 
-    /**
-     * Get temporary disable configuration
-     * @returns {Promise<Object>}
-     */
     async getTemporaryDisable() {
-      return this.get("temporaryDisable", DEFAULTS.temporaryDisable);
+      return {
+        ...DEFAULTS.temporaryDisable,
+        ...(await this.get("temporaryDisable", DEFAULTS.temporaryDisable)),
+      };
     },
 
-    /**
-     * Set temporary disable configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
     async setTemporaryDisable(config) {
-      return this.set("temporaryDisable", config);
+      await this.set("temporaryDisable", {
+        ...DEFAULTS.temporaryDisable,
+        ...config,
+      });
     },
 
-    /**
-     * Get subreddit overrides
-     * @returns {Promise<Object>}
-     */
     async getSubredditOverrides() {
-      return this.get("subredditOverrides", DEFAULTS.subredditOverrides);
+      return {
+        ...DEFAULTS.subredditOverrides,
+        ...(await this.get("subredditOverrides", DEFAULTS.subredditOverrides)),
+      };
     },
 
-    /**
-     * Set subreddit overrides
-     * @param {Object} overrides
-     * @returns {Promise<void>}
-     */
     async setSubredditOverrides(overrides) {
-      return this.set("subredditOverrides", overrides);
+      const clean = {
+        whitelist: Array.isArray(overrides?.whitelist)
+          ? overrides.whitelist.map(normalizeSubreddit).filter(Boolean)
+          : [],
+        mutedSubreddits: Array.isArray(overrides?.mutedSubreddits)
+          ? overrides.mutedSubreddits.map(normalizeSubreddit).filter(Boolean)
+          : [],
+      };
+      clean.whitelist = [...new Set(clean.whitelist)].sort();
+      clean.mutedSubreddits = [...new Set(clean.mutedSubreddits)]
+        .slice(0, 100)
+        .sort();
+      await this.set("subredditOverrides", clean);
     },
 
-    /**
-     * Get NSFW redirect configuration
-     * @returns {Promise<Object>}
-     */
-    async getNsfwRedirect() {
-      const config = await this.get("nsfwRedirect", DEFAULTS.nsfwRedirect);
-      return { ...DEFAULTS.nsfwRedirect, ...config };
-    },
-
-    /**
-     * Set NSFW redirect configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setNsfwRedirect(config) {
-      return this.set("nsfwRedirect", config);
-    },
-
-    /**
-     * Check if NSFW subreddit redirect is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isNsfwRedirectEnabled() {
-      const config = await this.getNsfwRedirect();
-      return config.enabled === true;
-    },
-
-    /**
-     * Add subreddit to mute list
-     * @param {string} subreddit - Subreddit name without r/ prefix
-     * @returns {Promise<void>}
-     */
     async addMutedSubreddit(subreddit) {
       const overrides = await this.getSubredditOverrides();
-      const normalized = subreddit.toLowerCase().replace(/^r\//, "");
-
-      if (!overrides.mutedSubreddits.includes(normalized)) {
+      const normalized = normalizeSubreddit(subreddit);
+      if (normalized && !overrides.mutedSubreddits.includes(normalized)) {
         overrides.mutedSubreddits.push(normalized);
-        overrides.mutedSubreddits.sort();
         await this.setSubredditOverrides(overrides);
       }
     },
 
-    /**
-     * Remove subreddit from mute list
-     * @param {string} subreddit - Subreddit name
-     * @returns {Promise<void>}
-     */
     async removeMutedSubreddit(subreddit) {
+      const normalized = normalizeSubreddit(subreddit);
       const overrides = await this.getSubredditOverrides();
-      const normalized = subreddit.toLowerCase().replace(/^r\//, "");
-
       overrides.mutedSubreddits = overrides.mutedSubreddits.filter(
-        (s) => s !== normalized
+        (item) => item !== normalized
       );
       await this.setSubredditOverrides(overrides);
     },
 
-    /**
-     * Get content filtering preferences
-     * @returns {Promise<Object>}
-     */
+    async getNsfwRedirect() {
+      return {
+        ...DEFAULTS.nsfwRedirect,
+        ...(await this.get("nsfwRedirect", DEFAULTS.nsfwRedirect)),
+      };
+    },
+
+    async setNsfwRedirect(config) {
+      await this.set("nsfwRedirect", { enabled: config?.enabled === true });
+    },
+
+    async isNsfwRedirectEnabled() {
+      return (await this.getNsfwRedirect()).enabled === true;
+    },
+
     async getContentFiltering() {
-      return this.get("contentFiltering", DEFAULTS.contentFiltering);
+      return {
+        ...DEFAULTS.contentFiltering,
+        ...(await this.get("contentFiltering", DEFAULTS.contentFiltering)),
+      };
     },
 
-    /**
-     * Set content filtering preferences
-     * @param {Object} filtering
-     * @returns {Promise<void>}
-     */
-    async setContentFiltering(filtering) {
-      return this.set("contentFiltering", filtering);
+    async setContentFiltering(config) {
+      const clean = {
+        mutedKeywords: Array.isArray(config?.mutedKeywords)
+          ? config.mutedKeywords
+              .map(normalizeKeyword)
+              .filter(Boolean)
+              .slice(0, 200)
+          : [],
+        caseSensitive: config?.caseSensitive === true,
+      };
+      clean.mutedKeywords = [...new Set(clean.mutedKeywords)];
+      await this.set("contentFiltering", clean);
     },
 
-    /**
-     * Add keyword to mute list
-     * @param {string} keyword - Keyword or phrase to mute
-     * @returns {Promise<void>}
-     */
     async addMutedKeyword(keyword) {
+      const normalized = normalizeKeyword(keyword);
+      if (!normalized) return;
       const filtering = await this.getContentFiltering();
-      const normalized = keyword.trim();
-
-      if (normalized && !filtering.mutedKeywords.includes(normalized)) {
+      if (!filtering.mutedKeywords.includes(normalized)) {
         filtering.mutedKeywords.push(normalized);
-        filtering.mutedKeywords.sort();
         await this.setContentFiltering(filtering);
       }
     },
 
-    /**
-     * Remove keyword from mute list
-     * @param {string} keyword - Keyword to remove
-     * @returns {Promise<void>}
-     */
     async removeMutedKeyword(keyword) {
       const filtering = await this.getContentFiltering();
       filtering.mutedKeywords = filtering.mutedKeywords.filter(
-        (k) => k !== keyword
+        (item) => item !== keyword
       );
       await this.setContentFiltering(filtering);
     },
 
-    /**
-     * Add domain to mute list
-     * @param {string} domain - Domain to mute (e.g., "example.com")
-     * @returns {Promise<void>}
-     */
-    async addMutedDomain(domain) {
-      const filtering = await this.getContentFiltering();
-      const normalized = domain
-        .toLowerCase()
-        .replace(/^(https?:\/\/)?(www\.)?/, "");
+    async getDarkMode() {
+      const config = {
+        ...DEFAULTS.darkMode,
+        ...(await this.get("darkMode", DEFAULTS.darkMode)),
+      };
+      if (!["auto", "light", "dark"].includes(config.enabled)) {
+        config.enabled = "auto";
+      }
+      return config;
+    },
 
-      if (normalized && !filtering.mutedDomains.includes(normalized)) {
-        filtering.mutedDomains.push(normalized);
-        filtering.mutedDomains.sort();
-        await this.setContentFiltering(filtering);
+    async setDarkMode(config) {
+      const enabled = ["auto", "light", "dark"].includes(config?.enabled)
+        ? config.enabled
+        : "auto";
+      await this.set("darkMode", { enabled });
+    },
+
+    async getNagBlocking() {
+      return {
+        ...DEFAULTS.nagBlocking,
+        ...(await this.get("nagBlocking", DEFAULTS.nagBlocking)),
+      };
+    },
+
+    async setNagBlocking(config) {
+      await this.set("nagBlocking", { enabled: config?.enabled !== false });
+    },
+
+    async getNsfwControls() {
+      return {
+        ...DEFAULTS.nsfwControls,
+        ...(await this.get("nsfwControls", DEFAULTS.nsfwControls)),
+      };
+    },
+
+    async setNsfwControls(config) {
+      await this.set("nsfwControls", {
+        ...DEFAULTS.nsfwControls,
+        ...config,
+      });
+    },
+
+    async getNsfwAllowedSubreddits() {
+      return (await this.getNsfwControls()).allowedSubreddits || [];
+    },
+
+    async addNsfwAllowedSubreddit(subreddit) {
+      const config = await this.getNsfwControls();
+      const normalized = normalizeSubreddit(subreddit);
+      if (normalized && !config.allowedSubreddits.includes(normalized)) {
+        config.allowedSubreddits.push(normalized);
+        config.allowedSubreddits = config.allowedSubreddits
+          .slice(0, 100)
+          .sort();
+        await this.setNsfwControls(config);
       }
     },
 
-    /**
-     * Remove domain from mute list
-     * @param {string} domain - Domain to remove
-     * @returns {Promise<void>}
-     */
-    async removeMutedDomain(domain) {
-      const filtering = await this.getContentFiltering();
-      filtering.mutedDomains = filtering.mutedDomains.filter(
-        (d) => d !== domain
+    async removeNsfwAllowedSubreddit(subreddit) {
+      const config = await this.getNsfwControls();
+      const normalized = normalizeSubreddit(subreddit);
+      config.allowedSubreddits = (config.allowedSubreddits || []).filter(
+        (item) => item !== normalized
       );
-      await this.setContentFiltering(filtering);
+      await this.setNsfwControls(config);
     },
 
-    /**
-     * Get frontend configuration
-     * @returns {Promise<Object>}
-     */
-    async getFrontend() {
-      return this.get("frontend", DEFAULTS.frontend);
+    async clearNsfwAllowedSubreddits() {
+      const config = await this.getNsfwControls();
+      config.allowedSubreddits = [];
+      await this.setNsfwControls(config);
     },
 
-    /**
-     * Set frontend configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setFrontend(config) {
-      return this.set("frontend", config);
-    },
+    getStorageUsage: (...args) => StorageOps.getStorageUsage(...args),
+    getStorageHealthReport: (...args) =>
+      StorageOps.getStorageHealthReport(...args),
+    cleanupExpiredData: (...args) => StorageOps.cleanupExpiredData(...args),
+    compactStorage: (...args) => StorageOps.compactStorage(...args),
+    runMaintenance: (...args) => StorageOps.runMaintenance(...args),
 
-    /**
-     * Get UI preferences
-     * @returns {Promise<Object>}
-     */
-    async getUIPreferences() {
-      return this.get("ui", DEFAULTS.ui);
-    },
-
-    /**
-     * Set UI preferences
-     * @param {Object} prefs
-     * @returns {Promise<void>}
-     */
-    async setUIPreferences(prefs) {
-      return this.set("ui", prefs);
-    },
-
-    /**
-     * Get sync configuration
-     * @returns {Promise<Object>}
-     */
-    async getSyncConfig() {
-      return this.get("sync", DEFAULTS.sync);
-    },
-
-    /**
-     * Set sync configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setSyncConfig(config) {
-      return this.set("sync", config);
-    },
-
-    // =========================================================================
-    // Migration & Import/Export (delegated to StorageMigration)
-    // =========================================================================
-
-    /**
-     * Migrate from legacy storage (v3.0.0)
-     * @returns {Promise<void>}
-     */
     async migrateFromLegacy() {
       return StorageMig.migrateFromLegacy(
         this.getAll.bind(this),
@@ -772,1737 +288,24 @@
       );
     },
 
-    /**
-     * Export settings to JSON
-     * @returns {Promise<Object>}
-     */
     async exportSettings() {
       return StorageMig.exportSettings(this.getAll.bind(this));
     },
 
-    /**
-     * Import settings from JSON
-     * @param {Object} data - Exported settings
-     * @returns {Promise<void>}
-     */
     async importSettings(data) {
-      return StorageMig.importSettings(
-        data,
-        this.setFrontend.bind(this),
-        this.setSubredditOverrides.bind(this),
-        this.setNsfwRedirect.bind(this),
-        this.setUIPreferences.bind(this)
-      );
-    },
-
-    /**
-     * Validate import data
-     * @param {Object} data - Data to validate
-     * @returns {Object} Validation result with valid flag and errors array
-     */
-    validateImport: (...args) => StorageMig.validateImport(...args),
-
-    /**
-     * Get dark mode preferences
-     * @returns {Promise<Object>}
-     */
-    async getDarkMode() {
-      return this.get("darkMode", DEFAULTS.darkMode);
-    },
-
-    /**
-     * Set dark mode preferences
-     * @param {Object} prefs
-     * @returns {Promise<void>}
-     */
-    async setDarkMode(prefs) {
-      return this.set("darkMode", prefs);
-    },
-
-    /**
-     * Get nag blocking preferences
-     * @returns {Promise<Object>}
-     */
-    async getNagBlocking() {
-      return this.get("nagBlocking", DEFAULTS.nagBlocking);
-    },
-
-    /**
-     * Set nag blocking preferences
-     * @param {Object} prefs
-     * @returns {Promise<void>}
-     */
-    async setNagBlocking(prefs) {
-      return this.set("nagBlocking", prefs);
-    },
-
-    /**
-     * Get comment enhancements preferences
-     * @returns {Promise<Object>}
-     */
-    async getCommentEnhancements() {
-      return this.get("commentEnhancements", DEFAULTS.commentEnhancements);
-    },
-
-    /**
-     * Set comment enhancements preferences
-     * @param {Object} prefs
-     * @returns {Promise<void>}
-     */
-    async setCommentEnhancements(prefs) {
-      return this.set("commentEnhancements", prefs);
-    },
-
-    /**
-     * Get sort preferences configuration
-     * @returns {Promise<Object>}
-     */
-    async getSortPreferences() {
-      return this.get("sortPreferences", DEFAULTS.sortPreferences);
-    },
-
-    /**
-     * Set sort preferences configuration
-     * @param {Object} prefs
-     * @returns {Promise<void>}
-     */
-    async setSortPreferences(prefs) {
-      return this.set("sortPreferences", prefs);
-    },
-
-    /**
-     * Get sort preference for a specific subreddit
-     * @param {string} subreddit - Subreddit name
-     * @returns {Promise<Object|null>}
-     */
-    async getSortPreference(subreddit) {
-      const config = await this.getSortPreferences();
-      const key = subreddit.toLowerCase();
-      return config.preferences[key] || null;
-    },
-
-    /**
-     * Set sort preference for a specific subreddit
-     * @param {string} subreddit - Subreddit name
-     * @param {Object} sortData - { sort, time }
-     * @returns {Promise<void>}
-     */
-    async setSortPreference(subreddit, sortData) {
-      const config = await this.getSortPreferences();
-      const key = subreddit.toLowerCase();
-
-      // Add timestamp
-      config.preferences[key] = {
-        ...sortData,
-        timestamp: Date.now(),
-      };
-
-      // Enforce limit with LRU eviction
-      const entries = Object.entries(config.preferences);
-      if (entries.length > config.maxEntries) {
-        // Find oldest entry
-        let oldest = null;
-        let oldestTime = Infinity;
-        for (const [sub, data] of entries) {
-          if (data.timestamp < oldestTime) {
-            oldest = sub;
-            oldestTime = data.timestamp;
-          }
-        }
-        if (oldest) {
-          delete config.preferences[oldest];
-        }
-      }
-
-      await this.setSortPreferences(config);
-    },
-
-    /**
-     * Delete sort preference for a specific subreddit
-     * @param {string} subreddit - Subreddit name
-     * @returns {Promise<void>}
-     */
-    async deleteSortPreference(subreddit) {
-      const config = await this.getSortPreferences();
-      const key = subreddit.toLowerCase();
-      delete config.preferences[key];
-      await this.setSortPreferences(config);
-    },
-
-    /**
-     * Clear all sort preferences
-     * @returns {Promise<void>}
-     */
-    async clearSortPreferences() {
-      const config = await this.getSortPreferences();
-      config.preferences = {};
-      await this.setSortPreferences(config);
-    },
-
-    /**
-     * Check if sort preferences feature is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isSortPreferencesEnabled() {
-      const config = await this.getSortPreferences();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get user tags configuration
-     * @returns {Promise<Object>}
-     */
-    async getUserTags() {
-      return this.get("userTags", DEFAULTS.userTags);
-    },
-
-    /**
-     * Set user tags configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setUserTags(config) {
-      return this.set("userTags", config);
-    },
-
-    /**
-     * Get tag for a specific user
-     * @param {string} username - Username (case-insensitive)
-     * @returns {Promise<Object|null>}
-     */
-    async getUserTag(username) {
-      const config = await this.getUserTags();
-      const key = username.toLowerCase();
-      return config.tags[key] || null;
-    },
-
-    /**
-     * Set tag for a specific user
-     * @param {string} username - Username
-     * @param {Object} tagData - { text, color }
-     * @returns {Promise<void>}
-     */
-    async setUserTag(username, tagData) {
-      const config = await this.getUserTags();
-      const key = username.toLowerCase();
-
-      // Validate tag text length
-      if (tagData.text && tagData.text.length > 50) {
-        tagData.text = tagData.text.substring(0, 50);
-      }
-
-      // Add timestamp
-      config.tags[key] = {
-        text: tagData.text,
-        color: tagData.color,
-        timestamp: Date.now(),
-      };
-
-      // Enforce limit with LRU eviction
-      const entries = Object.entries(config.tags);
-      if (entries.length > config.maxTags) {
-        // Find oldest entry
-        let oldest = null;
-        let oldestTime = Infinity;
-        for (const [user, data] of entries) {
-          if (data.timestamp < oldestTime) {
-            oldest = user;
-            oldestTime = data.timestamp;
-          }
-        }
-        if (oldest) {
-          delete config.tags[oldest];
-        }
-      }
-
-      await this.setUserTags(config);
-    },
-
-    /**
-     * Delete tag for a specific user
-     * @param {string} username - Username
-     * @returns {Promise<void>}
-     */
-    async deleteUserTag(username) {
-      const config = await this.getUserTags();
-      const key = username.toLowerCase();
-      delete config.tags[key];
-      await this.setUserTags(config);
-    },
-
-    /**
-     * Clear all user tags
-     * @returns {Promise<void>}
-     */
-    async clearUserTags() {
-      const config = await this.getUserTags();
-      config.tags = {};
-      await this.setUserTags(config);
-    },
-
-    /**
-     * Check if user tagging feature is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isUserTagsEnabled() {
-      const config = await this.getUserTags();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get muted users configuration
-     * @returns {Promise<Object>}
-     */
-    async getMutedUsers() {
-      return this.get("mutedUsers", DEFAULTS.mutedUsers);
-    },
-
-    /**
-     * Set muted users configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setMutedUsers(config) {
-      return this.set("mutedUsers", config);
-    },
-
-    /**
-     * Get mute data for a specific user
-     * @param {string} username - Username (case-insensitive)
-     * @returns {Promise<Object|null>}
-     */
-    async getMutedUser(username) {
-      const config = await this.getMutedUsers();
-      const key = username.toLowerCase();
-      return config.users[key] || null;
-    },
-
-    /**
-     * Set mute for a specific user
-     * @param {string} username - Username
-     * @param {Object} muteData - { reason }
-     * @returns {Promise<void>}
-     */
-    async setMutedUser(username, muteData) {
-      const config = await this.getMutedUsers();
-      const key = username.toLowerCase();
-
-      // Validate reason length
-      if (muteData.reason && muteData.reason.length > 100) {
-        muteData.reason = muteData.reason.substring(0, 100);
-      }
-
-      // Add timestamp
-      config.users[key] = {
-        reason: muteData.reason || "No reason",
-        timestamp: Date.now(),
-      };
-
-      // Enforce limit with LRU eviction
-      const entries = Object.entries(config.users);
-      if (entries.length > config.maxUsers) {
-        // Find oldest entry
-        let oldest = null;
-        let oldestTime = Infinity;
-        for (const [user, data] of entries) {
-          if (data.timestamp < oldestTime) {
-            oldest = user;
-            oldestTime = data.timestamp;
-          }
-        }
-        if (oldest) {
-          delete config.users[oldest];
-        }
-      }
-
-      await this.setMutedUsers(config);
-    },
-
-    /**
-     * Delete mute for a specific user
-     * @param {string} username - Username
-     * @returns {Promise<void>}
-     */
-    async deleteMutedUser(username) {
-      const config = await this.getMutedUsers();
-      const key = username.toLowerCase();
-      delete config.users[key];
-      await this.setMutedUsers(config);
-    },
-
-    /**
-     * Clear all muted users
-     * @returns {Promise<void>}
-     */
-    async clearMutedUsers() {
-      const config = await this.getMutedUsers();
-      config.users = {};
-      await this.setMutedUsers(config);
-    },
-
-    /**
-     * Check if user muting feature is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isMutedUsersEnabled() {
-      const config = await this.getMutedUsers();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get scroll positions configuration
-     * @returns {Promise<Object>}
-     */
-    async getScrollPositions() {
-      return this.get("scrollPositions", DEFAULTS.scrollPositions);
-    },
-
-    /**
-     * Set scroll positions configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setScrollPositions(config) {
-      return this.set("scrollPositions", config);
-    },
-
-    /**
-     * Get scroll position for a specific URL
-     * @param {string} url - Normalized URL
-     * @returns {Promise<Object|null>}
-     */
-    async getScrollPosition(url) {
-      const config = await this.getScrollPositions();
-      return config.positions[url] || null;
-    },
-
-    /**
-     * Set scroll position for a specific URL
-     * @param {string} url - Normalized URL
-     * @param {Object} data - { scrollY, timestamp }
-     * @returns {Promise<void>}
-     */
-    async setScrollPosition(url, data) {
-      const config = await this.getScrollPositions();
-
-      config.positions[url] = {
-        scrollY: data.scrollY,
-        timestamp: Date.now(),
-      };
-
-      // Enforce limit with LRU eviction
-      const entries = Object.entries(config.positions);
-      if (entries.length > config.maxEntries) {
-        let oldest = null;
-        let oldestTime = Infinity;
-        for (const [urlKey, posData] of entries) {
-          if (posData.timestamp < oldestTime) {
-            oldest = urlKey;
-            oldestTime = posData.timestamp;
-          }
-        }
-        if (oldest) {
-          delete config.positions[oldest];
-        }
-      }
-
-      await this.setScrollPositions(config);
-    },
-
-    /**
-     * Delete scroll position for a specific URL
-     * @param {string} url - Normalized URL
-     * @returns {Promise<void>}
-     */
-    async deleteScrollPosition(url) {
-      const config = await this.getScrollPositions();
-      delete config.positions[url];
-      await this.setScrollPositions(config);
-    },
-
-    /**
-     * Clear all scroll positions
-     * @returns {Promise<void>}
-     */
-    async clearScrollPositions() {
-      const config = await this.getScrollPositions();
-      config.positions = {};
-      await this.setScrollPositions(config);
-    },
-
-    /**
-     * Cleanup old scroll positions (older than retention period)
-     * @returns {Promise<void>}
-     */
-    async cleanupOldScrollPositions() {
-      const config = await this.getScrollPositions();
-      const now = Date.now();
-      const maxAge = config.retentionHours * 60 * 60 * 1000; // Convert to ms
-
-      let cleaned = 0;
-      for (const [url, data] of Object.entries(config.positions)) {
-        if (now - data.timestamp > maxAge) {
-          delete config.positions[url];
-          cleaned++;
-        }
-      }
-
-      if (cleaned > 0) {
-        await this.setScrollPositions(config);
-      }
-
-      return cleaned;
-    },
-
-    /**
-     * Check if scroll positions feature is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isScrollPositionsEnabled() {
-      const config = await this.getScrollPositions();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get keyboard shortcuts configuration
-     * @returns {Promise<Object>}
-     */
-    async getKeyboardShortcuts() {
-      return this.get("keyboardShortcuts", DEFAULTS.keyboardShortcuts);
-    },
-
-    /**
-     * Set keyboard shortcuts configuration
-     * @param {Object} config
-     * @returns {Promise<void>}
-     */
-    async setKeyboardShortcuts(config) {
-      return this.set("keyboardShortcuts", config);
-    },
-
-    /**
-     * Get a specific keyboard shortcut
-     * @param {string} id - Shortcut ID
-     * @returns {Promise<Object|null>}
-     */
-    async getKeyboardShortcut(id) {
-      const config = await this.getKeyboardShortcuts();
-      return config.shortcuts[id] || null;
-    },
-
-    /**
-     * Set a specific keyboard shortcut
-     * @param {string} id - Shortcut ID
-     * @param {Object} shortcut - Shortcut configuration
-     * @returns {Promise<void>}
-     */
-    async setKeyboardShortcut(id, shortcut) {
-      const config = await this.getKeyboardShortcuts();
-      config.shortcuts[id] = {
-        ...shortcut,
-        // Ensure required fields
-        enabled: shortcut.enabled !== false,
-        type: shortcut.type || "content",
-        context: shortcut.context || "any",
-      };
-      await this.setKeyboardShortcuts(config);
-    },
-
-    /**
-     * Reset a keyboard shortcut to default
-     * @param {string} id - Shortcut ID
-     * @returns {Promise<void>}
-     */
-    async resetKeyboardShortcut(id) {
-      const defaultShortcut = DEFAULTS.keyboardShortcuts.shortcuts[id];
-      if (!defaultShortcut) {
-        throw new Error(`Unknown shortcut ID: ${id}`);
-      }
-      await this.setKeyboardShortcut(id, defaultShortcut);
-    },
-
-    /**
-     * Reset all keyboard shortcuts to defaults
-     * @returns {Promise<void>}
-     */
-    async resetAllKeyboardShortcuts() {
-      const config = await this.getKeyboardShortcuts();
-      config.shortcuts = { ...DEFAULTS.keyboardShortcuts.shortcuts };
-      config.conflicts = [];
-      await this.setKeyboardShortcuts(config);
-    },
-
-    /**
-     * Detect conflicts in keyboard shortcuts
-     * @returns {Promise<Array>} Array of conflicts
-     */
-    async detectKeyboardShortcutConflicts() {
-      const config = await this.getKeyboardShortcuts();
-      const shortcuts = config.shortcuts;
-      const conflicts = [];
-      const entries = Object.entries(shortcuts);
-
-      for (let i = 0; i < entries.length; i++) {
-        for (let j = i + 1; j < entries.length; j++) {
-          const [id1, shortcut1] = entries[i];
-          const [id2, shortcut2] = entries[j];
-
-          // Only check enabled shortcuts
-          if (!shortcut1.enabled || !shortcut2.enabled) continue;
-
-          // Compare keys (case-insensitive)
-          const keys1 = shortcut1.keys.toLowerCase();
-          const keys2 = shortcut2.keys.toLowerCase();
-
-          if (keys1 === keys2) {
-            // Check if contexts overlap
-            const contextsOverlap =
-              shortcut1.context === "any" ||
-              shortcut2.context === "any" ||
-              shortcut1.context === shortcut2.context;
-
-            if (contextsOverlap) {
-              conflicts.push({
-                shortcut1: id1,
-                shortcut2: id2,
-                keys: shortcut1.keys,
-                severity: "error",
-              });
-            } else {
-              conflicts.push({
-                shortcut1: id1,
-                shortcut2: id2,
-                keys: shortcut1.keys,
-                severity: "warning",
-              });
-            }
-          }
-        }
-      }
-
-      // Update conflicts in storage
-      config.conflicts = conflicts;
-      await this.setKeyboardShortcuts(config);
-
-      return conflicts;
-    },
-
-    /**
-     * Check if keyboard shortcuts feature is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isKeyboardShortcutsEnabled() {
-      const config = await this.getKeyboardShortcuts();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get feed enhancements configuration
-     * @returns {Promise<Object>} Feed enhancements config
-     */
-    async getFeedEnhancements() {
-      const config = await this.get(
-        "feedEnhancements",
-        DEFAULTS.feedEnhancements
-      );
-      return { ...DEFAULTS.feedEnhancements, ...config };
-    },
-
-    /**
-     * Set feed enhancements configuration
-     * @param {Object} config - Feed enhancements config
-     * @returns {Promise<void>}
-     */
-    async setFeedEnhancements(config) {
-      await this.set("feedEnhancements", config);
-    },
-
-    /**
-     * Set custom CSS
-     * @param {string} css - Custom CSS string
-     * @returns {Promise<void>}
-     */
-    async setCustomCSS(css) {
-      const config = await this.getFeedEnhancements();
-      config.customCSS = css;
-      await this.setFeedEnhancements(config);
-    },
-
-    /**
-     * Get custom CSS
-     * @returns {Promise<string>} Custom CSS string
-     */
-    async getCustomCSS() {
-      const config = await this.getFeedEnhancements();
-      return config.customCSS || "";
-    },
-
-    /**
-     * Check if feed enhancements feature is enabled
-     * @param {string} feature - Feature name (e.g., 'compactMode', 'textOnlyMode')
-     * @returns {Promise<boolean>}
-     */
-    async isFeedEnhancementEnabled(feature) {
-      const config = await this.getFeedEnhancements();
-      return config[feature] === true;
-    },
-
-    /**
-     * Get layout presets configuration
-     * @returns {Promise<Object>} Layout presets config
-     */
-    async getLayoutPresets() {
-      const config = await this.get("layoutPresets", DEFAULTS.layoutPresets);
-      return { ...DEFAULTS.layoutPresets, ...config };
-    },
-
-    /**
-     * Set layout presets configuration
-     * @param {Object} config - Layout presets config
-     * @returns {Promise<void>}
-     */
-    async setLayoutPresets(config) {
-      await this.set("layoutPresets", config);
-    },
-
-    /**
-     * Get a specific layout preset by name
-     * @param {string} name - Preset name
-     * @returns {Promise<Object|null>} Preset data or null if not found
-     */
-    async getLayoutPreset(name) {
-      const config = await this.getLayoutPresets();
-      return config.presets[name] || null;
-    },
-
-    /**
-     * Set a specific layout preset
-     * @param {string} name - Preset name
-     * @param {Object} presetData - Preset configuration
-     * @returns {Promise<void>}
-     */
-    async setLayoutPreset(name, presetData) {
-      const config = await this.getLayoutPresets();
-
-      // Validate name
-      if (!name || typeof name !== "string" || name.length > 50) {
-        throw new Error("Invalid preset name");
-      }
-
-      // Add timestamp
-      config.presets[name] = {
-        ...presetData,
-        timestamp: Date.now(),
-      };
-
-      // Enforce max presets limit with LRU eviction
-      const entries = Object.entries(config.presets);
-      if (entries.length > config.maxPresets) {
-        // Find oldest entry
-        let oldest = null;
-        let oldestTime = Infinity;
-        for (const [presetName, data] of entries) {
-          if (data.timestamp < oldestTime) {
-            oldest = presetName;
-            oldestTime = data.timestamp;
-          }
-        }
-        if (oldest && oldest !== name) {
-          delete config.presets[oldest];
-        }
-      }
-
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Delete a specific layout preset
-     * @param {string} name - Preset name
-     * @returns {Promise<void>}
-     */
-    async deleteLayoutPreset(name) {
-      const config = await this.getLayoutPresets();
-      delete config.presets[name];
-
-      // Also remove from subredditLayouts if used
-      for (const [subreddit, presetName] of Object.entries(
-        config.subredditLayouts
-      )) {
-        if (presetName === name) {
-          delete config.subredditLayouts[subreddit];
-        }
-      }
-
-      // Clear active preset if it was deleted
-      if (config.activePreset === name) {
-        config.activePreset = null;
-      }
-
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Get all layout preset names
-     * @returns {Promise<string[]>} Array of preset names
-     */
-    async getLayoutPresetNames() {
-      const config = await this.getLayoutPresets();
-      return Object.keys(config.presets);
-    },
-
-    /**
-     * Get subreddit layout mapping
-     * @param {string} subreddit - Subreddit name (case-insensitive)
-     * @returns {Promise<string|null>} Preset name or null
-     */
-    async getSubredditLayout(subreddit) {
-      const config = await this.getLayoutPresets();
-      const key = subreddit.toLowerCase();
-      return config.subredditLayouts[key] || null;
-    },
-
-    /**
-     * Set subreddit layout mapping
-     * @param {string} subreddit - Subreddit name
-     * @param {string} presetName - Preset name to apply
-     * @returns {Promise<void>}
-     */
-    async setSubredditLayout(subreddit, presetName) {
-      const config = await this.getLayoutPresets();
-      const key = subreddit.toLowerCase();
-
-      // Verify preset exists
-      if (!config.presets[presetName]) {
-        throw new Error(`Preset "${presetName}" does not exist`);
-      }
-
-      config.subredditLayouts[key] = presetName;
-
-      // Enforce max subreddit mappings limit with LRU
-      const entries = Object.entries(config.subredditLayouts);
-      if (entries.length > config.maxSubredditMappings) {
-        // Remove oldest (we don't track timestamps for subreddit mappings, so just remove first)
-        const firstKey = entries[0][0];
-        if (firstKey !== key) {
-          delete config.subredditLayouts[firstKey];
-        }
-      }
-
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Delete subreddit layout mapping
-     * @param {string} subreddit - Subreddit name
-     * @returns {Promise<void>}
-     */
-    async deleteSubredditLayout(subreddit) {
-      const config = await this.getLayoutPresets();
-      const key = subreddit.toLowerCase();
-      delete config.subredditLayouts[key];
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Clear all subreddit layout mappings
-     * @returns {Promise<void>}
-     */
-    async clearSubredditLayouts() {
-      const config = await this.getLayoutPresets();
-      config.subredditLayouts = {};
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Set active global preset
-     * @param {string|null} presetName - Preset name or null to clear
-     * @returns {Promise<void>}
-     */
-    async setActivePreset(presetName) {
-      const config = await this.getLayoutPresets();
-
-      if (presetName !== null && !config.presets[presetName]) {
-        throw new Error(`Preset "${presetName}" does not exist`);
-      }
-
-      config.activePreset = presetName;
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Get active global preset name
-     * @returns {Promise<string|null>} Active preset name or null
-     */
-    async getActivePreset() {
-      const config = await this.getLayoutPresets();
-      return config.activePreset;
-    },
-
-    /**
-     * Clear all layout presets
-     * @returns {Promise<void>}
-     */
-    async clearLayoutPresets() {
-      const config = await this.getLayoutPresets();
-      config.presets = {};
-      config.subredditLayouts = {};
-      config.activePreset = null;
-      await this.setLayoutPresets(config);
-    },
-
-    /**
-     * Check if layout presets feature is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isLayoutPresetsEnabled() {
-      const config = await this.getLayoutPresets();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get accessibility settings
-     * @returns {Promise<Object>} Accessibility config
-     */
-    async getAccessibility() {
-      const config = await this.get("accessibility", DEFAULTS.accessibility);
-      return { ...DEFAULTS.accessibility, ...config };
-    },
-
-    /**
-     * Set accessibility settings
-     * @param {Object} config - Accessibility config
-     * @returns {Promise<void>}
-     */
-    async setAccessibility(config) {
-      await this.set("accessibility", config);
-    },
-
-    /**
-     * Get privacy configuration
-     * @returns {Promise<Object>} Privacy config
-     */
-    async getPrivacy() {
-      const config = await this.get("privacy", DEFAULTS.privacy);
-      return { ...DEFAULTS.privacy, ...config };
-    },
-
-    /**
-     * Set privacy configuration
-     * @param {Object} config - Privacy config
-     * @returns {Promise<void>}
-     */
-    async setPrivacy(config) {
-      await this.set("privacy", config);
-    },
-
-    /**
-     * Get tracking statistics
-     * @returns {Promise<Object>} Tracking stats
-     */
-    async getTrackingStats() {
-      const privacy = await this.getPrivacy();
-      return (
-        privacy.trackingStats || {
-          totalCleaned: 0,
-          lastCleaned: null,
-          byType: {
-            utm: 0,
-            social: 0,
-            analytics: 0,
-            affiliate: 0,
-            reddit: 0,
-            other: 0,
-          },
-        }
-      );
-    },
-
-    /**
-     * Categorize a tracking parameter
-     * @param {string} param - Parameter name
-     * @returns {string} Category name
-     */
-    categorizeTrackingParam(param) {
-      const lowerParam = param.toLowerCase();
-      // UTM parameters
-      if (lowerParam.startsWith("utm_")) return "utm";
-      // Social media trackers
-      if (
-        [
-          "fbclid",
-          "igshid",
-          "twclid",
-          "ttclid",
-          "li_fat_id",
-          "li_sharer",
-          "pin_share",
-          "epik",
-          "scid",
-          "sclid",
-          "vero_id",
-          "wbraid",
-        ].includes(lowerParam)
-      )
-        return "social";
-      // Analytics trackers
-      if (
-        [
-          "gclid",
-          "gclsrc",
-          "dclid",
-          "_ga",
-          "_gl",
-          "msclkid",
-          "yclid",
-          "_ym_uid",
-          "_ym_visorc",
-          "zanpid",
-        ].includes(lowerParam)
-      )
-        return "analytics";
-      // Reddit-specific trackers
-      if (
-        [
-          "rdt_cid",
-          "share_id",
-          "shared",
-          "correlation_id",
-          "ref_campaign",
-        ].includes(lowerParam)
-      )
-        return "reddit";
-      // Affiliate/referral trackers
-      if (
-        [
-          "ref",
-          "ref_source",
-          "ref_url",
-          "referrer",
-          "aff_id",
-          "affiliate_id",
-          "partner_id",
-          "click_id",
-          "clickid",
-          "rb_clickid",
-        ].includes(lowerParam)
-      )
-        return "affiliate";
-      // Default to other
-      return "other";
-    },
-
-    /**
-     * Update tracking statistics
-     * @param {Object} data - { paramsRemoved: string[] }
-     * @returns {Promise<void>}
-     */
-    async updateTrackingStats(data) {
-      const privacy = await this.getPrivacy();
-      const stats = privacy.trackingStats || {
-        totalCleaned: 0,
-        lastCleaned: null,
-        byType: {
-          utm: 0,
-          social: 0,
-          analytics: 0,
-          affiliate: 0,
-          reddit: 0,
-          other: 0,
-        },
-      };
-
-      stats.totalCleaned = (stats.totalCleaned || 0) + 1;
-      stats.lastCleaned = new Date().toISOString();
-
-      // Ensure all categories exist
-      stats.byType = {
-        utm: stats.byType.utm || 0,
-        social: stats.byType.social || 0,
-        analytics: stats.byType.analytics || 0,
-        affiliate: stats.byType.affiliate || 0,
-        reddit: stats.byType.reddit || 0,
-        other: stats.byType.other || 0,
-      };
-
-      // Categorize removed params
-      data.paramsRemoved.forEach((param) => {
-        const category = this.categorizeTrackingParam(param);
-        stats.byType[category] = (stats.byType[category] || 0) + 1;
+      return StorageMig.importSettings(data, {
+        setSubredditOverrides: this.setSubredditOverrides.bind(this),
+        setNsfwRedirect: this.setNsfwRedirect.bind(this),
+        setDarkMode: this.setDarkMode.bind(this),
+        setNagBlocking: this.setNagBlocking.bind(this),
+        setContentFiltering: this.setContentFiltering.bind(this),
+        setNsfwControls: this.setNsfwControls.bind(this),
       });
-
-      privacy.trackingStats = stats;
-      await this.setPrivacy(privacy);
     },
 
-    /**
-     * Clear tracking statistics
-     * @returns {Promise<void>}
-     */
-    async clearTrackingStats() {
-      const privacy = await this.getPrivacy();
-      privacy.trackingStats = {
-        totalCleaned: 0,
-        lastCleaned: null,
-        byType: {
-          utm: 0,
-          social: 0,
-          analytics: 0,
-          affiliate: 0,
-          reddit: 0,
-          other: 0,
-        },
-      };
-      await this.setPrivacy(privacy);
-    },
-
-    /**
-     * Calculate privacy score (0-100)
-     * @returns {Promise<number>} Privacy score
-     */
-    async getPrivacyScore() {
-      const privacy = await this.getPrivacy();
-      let score = 0;
-
-      // Tracking removal enabled (+40 points)
-      if (privacy.removeTracking !== false) {
-        score += 40;
-      }
-
-      // Referrer policy (+30 points based on strictness)
-      const referrerScores = {
-        "no-referrer": 30,
-        origin: 20,
-        "same-origin": 15,
-        "strict-origin": 15,
-        default: 0,
-      };
-      score += referrerScores[privacy.referrerPolicy] || 0;
-
-      // Number of tracking params configured (+20 points, scaled)
-      const paramCount = (privacy.trackingParams || []).length;
-      const paramScore = Math.min(20, Math.floor(paramCount / 3));
-      score += paramScore;
-
-      // Tracking badge shows user is aware (+10 points)
-      if (privacy.showTrackingBadge) {
-        score += 10;
-      }
-
-      return Math.min(100, score);
-    },
-
-    /**
-     * Get privacy report for export
-     * @returns {Promise<Object>} Privacy report
-     */
-    async getPrivacyReport() {
-      const privacy = await this.getPrivacy();
-      const score = await this.getPrivacyScore();
-      const stats = await this.getTrackingStats();
-
-      return {
-        version: "1.0",
-        generatedAt: new Date().toISOString(),
-        privacyScore: score,
-        settings: {
-          trackingRemovalEnabled: privacy.removeTracking !== false,
-          referrerPolicy: privacy.referrerPolicy || "default",
-          trackingBadgeEnabled: privacy.showTrackingBadge !== false,
-          trackingParamsCount: (privacy.trackingParams || []).length,
-        },
-        statistics: {
-          totalUrlsCleaned: stats.totalCleaned || 0,
-          lastCleaned: stats.lastCleaned,
-          byCategory: stats.byType || {},
-        },
-        recommendations: await this.getPrivacyRecommendations(),
-      };
-    },
-
-    /**
-     * Get privacy recommendations based on current settings
-     * @returns {Promise<string[]>} Array of recommendations
-     */
-    async getPrivacyRecommendations() {
-      const privacy = await this.getPrivacy();
-      const recommendations = [];
-
-      if (privacy.removeTracking === false) {
-        recommendations.push(
-          "Enable tracking parameter removal for better privacy"
-        );
-      }
-
-      if (privacy.referrerPolicy === "default" || !privacy.referrerPolicy) {
-        recommendations.push(
-          "Set a stricter referrer policy to prevent tracking"
-        );
-      }
-
-      if ((privacy.trackingParams || []).length < 30) {
-        recommendations.push("Add more tracking parameters to block");
-      }
-
-      if (privacy.referrerPolicy !== "no-referrer") {
-        recommendations.push(
-          "Consider using 'No Referrer' for maximum privacy"
-        );
-      }
-
-      return recommendations;
-    },
-
-    /**
-     * Check if tracking removal is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isTrackingRemovalEnabled() {
-      const privacy = await this.getPrivacy();
-      return privacy.removeTracking !== false;
-    },
-
-    // =========================================================================
-    // Reading History
-    // =========================================================================
-
-    /**
-     * Get reading history configuration
-     * @returns {Promise<Object>} Reading history config
-     */
-    async getReadingHistory() {
-      const config = await this.get("readingHistory", DEFAULTS.readingHistory);
-      return { ...DEFAULTS.readingHistory, ...config };
-    },
-
-    /**
-     * Set reading history configuration
-     * @param {Object} config - Reading history config
-     * @returns {Promise<void>}
-     */
-    async setReadingHistory(config) {
-      await this.set("readingHistory", config);
-    },
-
-    /**
-     * Check if reading history is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isReadingHistoryEnabled() {
-      const config = await this.getReadingHistory();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Add entry to reading history
-     * @param {Object} entry - { id, title, subreddit, url, commentCount }
-     * @returns {Promise<void>}
-     */
-    async addReadingHistoryEntry(entry) {
-      const config = await this.getReadingHistory();
-      if (!config.enabled) return;
-
-      const entries = config.entries || [];
-      const now = new Date().toISOString();
-
-      // Check for existing entry (by post ID)
-      const existingIndex = entries.findIndex((e) => e.id === entry.id);
-
-      if (existingIndex !== -1) {
-        // Update existing entry timestamp
-        entries[existingIndex].timestamp = now;
-        entries[existingIndex].title =
-          entry.title || entries[existingIndex].title;
-        // Move to front (most recent)
-        const [existing] = entries.splice(existingIndex, 1);
-        entries.unshift(existing);
-      } else {
-        // Add new entry at front
-        entries.unshift({
-          id: entry.id,
-          title: entry.title || "Untitled",
-          subreddit: entry.subreddit || "",
-          url: entry.url || "",
-          commentCount: entry.commentCount || 0,
-          timestamp: now,
-        });
-
-        // Apply LRU eviction if over limit
-        const maxEntries = config.maxEntries || 500;
-        while (entries.length > maxEntries) {
-          entries.pop();
-        }
-      }
-
-      config.entries = entries;
-      await this.setReadingHistory(config);
-    },
-
-    /**
-     * Get reading history entries
-     * @param {number} limit - Max entries to return (default all)
-     * @returns {Promise<Array>} Array of history entries
-     */
-    async getReadingHistoryEntries(limit) {
-      const config = await this.getReadingHistory();
-      const entries = config.entries || [];
-
-      // Filter out expired entries based on retention
-      const retentionDays = config.retentionDays || 30;
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - retentionDays);
-      const cutoffISO = cutoffDate.toISOString();
-
-      const validEntries = entries.filter((e) => e.timestamp >= cutoffISO);
-
-      if (limit && limit > 0) {
-        return validEntries.slice(0, limit);
-      }
-      return validEntries;
-    },
-
-    /**
-     * Check if a post has been read
-     * @param {string} postId - Post ID to check
-     * @returns {Promise<boolean>}
-     */
-    async hasReadPost(postId) {
-      const config = await this.getReadingHistory();
-      const entries = config.entries || [];
-      return entries.some((e) => e.id === postId);
-    },
-
-    /**
-     * Get read post IDs for quick lookup
-     * @returns {Promise<Set<string>>}
-     */
-    async getReadPostIds() {
-      const entries = await this.getReadingHistoryEntries();
-      return new Set(entries.map((e) => e.id));
-    },
-
-    /**
-     * Remove entry from reading history
-     * @param {string} postId - Post ID to remove
-     * @returns {Promise<void>}
-     */
-    async removeReadingHistoryEntry(postId) {
-      const config = await this.getReadingHistory();
-      config.entries = (config.entries || []).filter((e) => e.id !== postId);
-      await this.setReadingHistory(config);
-    },
-
-    /**
-     * Clear all reading history
-     * @returns {Promise<void>}
-     */
-    async clearReadingHistory() {
-      const config = await this.getReadingHistory();
-      config.entries = [];
-      await this.setReadingHistory(config);
-    },
-
-    /**
-     * Clean up expired reading history entries
-     * @returns {Promise<number>} Number of entries removed
-     */
-    async cleanupReadingHistory() {
-      const config = await this.getReadingHistory();
-      const entries = config.entries || [];
-      const originalCount = entries.length;
-
-      const retentionDays = config.retentionDays || 30;
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - retentionDays);
-      const cutoffISO = cutoffDate.toISOString();
-
-      config.entries = entries.filter((e) => e.timestamp >= cutoffISO);
-      await this.setReadingHistory(config);
-
-      return originalCount - config.entries.length;
-    },
-
-    /**
-     * Export reading history as JSON
-     * @returns {Promise<Object>}
-     */
-    async exportReadingHistory() {
-      const config = await this.getReadingHistory();
-      return {
-        version: "1.0",
-        exportedAt: new Date().toISOString(),
-        entryCount: (config.entries || []).length,
-        entries: config.entries || [],
-      };
-    },
-
-    /**
-     * Import reading history from JSON
-     * @param {Object} data - Imported data
-     * @param {boolean} merge - Whether to merge with existing (default: true)
-     * @returns {Promise<number>} Number of entries imported
-     */
-    async importReadingHistory(data, merge = true) {
-      if (!data || !Array.isArray(data.entries)) {
-        throw new Error("Invalid reading history format");
-      }
-
-      const config = await this.getReadingHistory();
-      const entries = merge ? config.entries || [] : [];
-
-      // Create a map of existing entries by ID
-      const existingMap = new Map(entries.map((e) => [e.id, e]));
-
-      // Add/update imported entries
-      let importCount = 0;
-      for (const entry of data.entries) {
-        if (entry.id && entry.timestamp) {
-          if (!existingMap.has(entry.id)) {
-            entries.push({
-              id: entry.id,
-              title: entry.title || "Untitled",
-              subreddit: entry.subreddit || "",
-              url: entry.url || "",
-              commentCount: entry.commentCount || 0,
-              timestamp: entry.timestamp,
-            });
-            importCount++;
-          }
-        }
-      }
-
-      // Sort by timestamp (newest first)
-      entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
-      // Apply limit
-      const maxEntries = config.maxEntries || 500;
-      config.entries = entries.slice(0, maxEntries);
-
-      await this.setReadingHistory(config);
-      return importCount;
-    },
-
-    // =========================================================================
-    // NSFW Controls
-    // =========================================================================
-
-    /**
-     * Get NSFW controls configuration
-     * @returns {Promise<Object>} NSFW controls config
-     */
-    async getNsfwControls() {
-      const config = await this.get("nsfwControls", DEFAULTS.nsfwControls);
-      return { ...DEFAULTS.nsfwControls, ...config };
-    },
-
-    /**
-     * Set NSFW controls configuration
-     * @param {Object} config - NSFW controls config
-     * @returns {Promise<void>}
-     */
-    async setNsfwControls(config) {
-      await this.set("nsfwControls", config);
-    },
-
-    /**
-     * Check if NSFW controls are enabled
-     * @returns {Promise<boolean>}
-     */
-    async isNsfwControlsEnabled() {
-      const config = await this.getNsfwControls();
-      return config.enabled === true;
-    },
-
-    /**
-     * Get NSFW visibility mode
-     * @returns {Promise<string>} "show" | "blur" | "hide"
-     */
-    async getNsfwVisibility() {
-      const config = await this.getNsfwControls();
-      return config.visibility || "show";
-    },
-
-    /**
-     * Set NSFW visibility mode
-     * @param {string} mode - "show" | "blur" | "hide"
-     * @returns {Promise<void>}
-     */
-    async setNsfwVisibility(mode) {
-      if (!["show", "blur", "hide"].includes(mode)) {
-        throw new Error(`Invalid NSFW visibility mode: ${mode}`);
-      }
-      const config = await this.getNsfwControls();
-      config.visibility = mode;
-      await this.setNsfwControls(config);
-    },
-
-    /**
-     * Check if subreddit is in NSFW allowlist
-     * @param {string} subreddit - Subreddit name (case-insensitive)
-     * @returns {Promise<boolean>}
-     */
-    async isNsfwAllowedSubreddit(subreddit) {
-      const config = await this.getNsfwControls();
-      const normalized = subreddit.toLowerCase().replace(/^r\//, "");
-      return (config.allowedSubreddits || []).includes(normalized);
-    },
-
-    /**
-     * Add subreddit to NSFW allowlist
-     * @param {string} subreddit - Subreddit name
-     * @returns {Promise<void>}
-     */
-    async addNsfwAllowedSubreddit(subreddit) {
-      const config = await this.getNsfwControls();
-      const normalized = subreddit.toLowerCase().replace(/^r\//, "");
-
-      if (!config.allowedSubreddits) {
-        config.allowedSubreddits = [];
-      }
-
-      if (!config.allowedSubreddits.includes(normalized)) {
-        config.allowedSubreddits.push(normalized);
-        config.allowedSubreddits.sort();
-
-        // Enforce limit of 100 subreddits
-        if (config.allowedSubreddits.length > 100) {
-          config.allowedSubreddits = config.allowedSubreddits.slice(0, 100);
-        }
-
-        await this.setNsfwControls(config);
-      }
-    },
-
-    /**
-     * Remove subreddit from NSFW allowlist
-     * @param {string} subreddit - Subreddit name
-     * @returns {Promise<void>}
-     */
-    async removeNsfwAllowedSubreddit(subreddit) {
-      const config = await this.getNsfwControls();
-      const normalized = subreddit.toLowerCase().replace(/^r\//, "");
-
-      config.allowedSubreddits = (config.allowedSubreddits || []).filter(
-        (s) => s !== normalized
-      );
-
-      await this.setNsfwControls(config);
-    },
-
-    /**
-     * Get all NSFW allowed subreddits
-     * @returns {Promise<string[]>}
-     */
-    async getNsfwAllowedSubreddits() {
-      const config = await this.getNsfwControls();
-      return config.allowedSubreddits || [];
-    },
-
-    /**
-     * Clear all NSFW allowed subreddits
-     * @returns {Promise<void>}
-     */
-    async clearNsfwAllowedSubreddits() {
-      const config = await this.getNsfwControls();
-      config.allowedSubreddits = [];
-      await this.setNsfwControls(config);
-    },
-
-    // =========================================================================
-    // Comment Minimap
-    // =========================================================================
-
-    /**
-     * Get comment minimap configuration
-     * @returns {Promise<Object>} Comment minimap config
-     */
-    async getCommentMinimap() {
-      const config = await this.get("commentMinimap", DEFAULTS.commentMinimap);
-      return { ...DEFAULTS.commentMinimap, ...config };
-    },
-
-    /**
-     * Set comment minimap configuration
-     * @param {Object} config - Comment minimap config
-     * @returns {Promise<void>}
-     */
-    async setCommentMinimap(config) {
-      await this.set("commentMinimap", config);
-    },
-
-    /**
-     * Check if comment minimap is enabled
-     * @returns {Promise<boolean>}
-     */
-    async isCommentMinimapEnabled() {
-      const config = await this.getCommentMinimap();
-      return config.enabled !== false;
-    },
-
-    /**
-     * Get comment minimap position
-     * @returns {Promise<string>} "left" | "right"
-     */
-    async getCommentMinimapPosition() {
-      const config = await this.getCommentMinimap();
-      return config.position || "right";
-    },
-
-    /**
-     * Set comment minimap position
-     * @param {string} position - "left" | "right"
-     * @returns {Promise<void>}
-     */
-    async setCommentMinimapPosition(position) {
-      if (!["left", "right"].includes(position)) {
-        throw new Error(`Invalid minimap position: ${position}`);
-      }
-      const config = await this.getCommentMinimap();
-      config.position = position;
-      await this.setCommentMinimap(config);
-    },
-
-    // =========================================================================
-    // Sync operations (delegated to StorageOperations)
-    // =========================================================================
-
-    /**
-     * Enable sync
-     * @returns {Promise<void>}
-     */
-    enableSync: (...args) => StorageOps.enableSync(...args),
-
-    /**
-     * Disable sync
-     * @returns {Promise<void>}
-     */
-    disableSync: (...args) => StorageOps.disableSync(...args),
-
-    // =========================================================================
-    // STORAGE PERFORMANCE & OPTIMIZATION (delegated to StorageOperations)
-    // =========================================================================
-
-    /**
-     * Get storage usage statistics
-     * @returns {Promise<Object>} Usage stats { local, sync, total, breakdown }
-     */
-    getStorageUsage: (...args) => StorageOps.getStorageUsage(...args),
-
-    /**
-     * Check if storage is near quota limit
-     * @param {number} threshold - Percentage threshold (default 80)
-     * @returns {Promise<Object>} { isNearLimit, local, sync, recommendations }
-     */
-    isNearQuotaLimit: (...args) => StorageOps.isNearQuotaLimit(...args),
-
-    /**
-     * Get storage health report
-     * @returns {Promise<Object>} Health report with status and details
-     */
-    getStorageHealthReport: (...args) =>
-      StorageOps.getStorageHealthReport(...args),
-
-    /**
-     * Cleanup expired and stale data
-     * @returns {Promise<Object>} Cleanup results
-     */
-    async cleanupExpiredData() {
-      return StorageOps.cleanupExpiredData(
-        this.getStats.bind(this),
-        this.getSortPreferences.bind(this),
-        this.setSortPreferences.bind(this),
-        this.cleanupOldScrollPositions.bind(this)
-      );
-    },
-
-    /**
-     * Compact storage by removing empty/null values
-     * @returns {Promise<Object>} Compaction results
-     */
-    compactStorage: (...args) => StorageOps.compactStorage(...args),
-
-    /**
-     * Run automatic maintenance (called periodically)
-     * @returns {Promise<Object>} Maintenance results
-     */
-    async runMaintenance() {
-      return StorageOps.runMaintenance(
-        this.getStats.bind(this),
-        this.getSortPreferences.bind(this),
-        this.setSortPreferences.bind(this),
-        this.cleanupOldScrollPositions.bind(this)
-      );
-    },
-
-    /**
-     * Get compliance settings
-     * @returns {Promise<Object>}
-     */
-    async getCompliance() {
-      return this.get("compliance", DEFAULTS.compliance);
-    },
-
-    /**
-     * Set compliance settings
-     * @param {Object} compliance
-     * @returns {Promise<void>}
-     */
-    async setCompliance(compliance) {
-      return this.set("compliance", compliance);
-    },
-
-    /**
-     * Get breadcrumbs settings
-     * @returns {Promise<Object>}
-     */
-    async getBreadcrumbs() {
-      return this.get("breadcrumbs", DEFAULTS.breadcrumbs);
-    },
-
-    /**
-     * Set breadcrumbs settings
-     * @param {Object} breadcrumbs
-     * @returns {Promise<void>}
-     */
-    async setBreadcrumbs(breadcrumbs) {
-      return this.set("breadcrumbs", breadcrumbs);
-    },
-
-    /**
-     * Get comment search settings
-     * @returns {Promise<Object>}
-     */
-    async getCommentSearch() {
-      return this.get("commentSearch", DEFAULTS.commentSearch);
-    },
-
-    /**
-     * Set comment search settings
-     * @param {Object} commentSearch
-     * @returns {Promise<void>}
-     */
-    async setCommentSearch(commentSearch) {
-      return this.set("commentSearch", commentSearch);
-    },
-
-    /**
-     * Get bookmarks settings
-     * @returns {Promise<Object>}
-     */
-    async getBookmarks() {
-      return this.get("bookmarks", DEFAULTS.bookmarks);
-    },
-
-    /**
-     * Set bookmarks settings
-     * @param {Object} bookmarks
-     * @returns {Promise<void>}
-     */
-    async setBookmarks(bookmarks) {
-      return this.set("bookmarks", bookmarks);
-    },
+    validateImport: (...args) => StorageMig.validateImport(...args),
   };
 
-  // Export for use in other scripts
   if (typeof module !== "undefined" && module.exports) {
     module.exports = Storage;
   } else {

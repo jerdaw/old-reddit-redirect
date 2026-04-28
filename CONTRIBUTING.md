@@ -1,6 +1,6 @@
 # Contributing to Old Reddit Enhanced
 
-Thank you for your interest in contributing to this actively maintained fork of Old Reddit Enhanced!
+Thank you for your interest in contributing to Old Reddit Enhanced.
 
 ## Getting Started
 
@@ -30,11 +30,11 @@ Thank you for your interest in contributing to this actively maintained fork of 
 
 ### Architecture Overview
 
-This extension uses a **modular ES6 architecture** (v19.0.0+) with lazy loading:
+This extension uses a small **native ES module** content-script architecture:
 
-- **Entry point**: `content-script.js` (25 lines) imports `modules/loader.js`
-- **Lazy loading**: Comment features only load on `/comments/` pages
-- **Conditional loading**: Optional features only load when enabled
+- **Entry point**: `src/content/content-script.js` imports `modules/loader.js`
+- **Retained modules**: dark mode, nag blocking, basic filtering, and optional
+  NSFW visibility controls
 - **No bundler**: Native ES6 modules for simple builds and easy debugging
 
 See `AGENTS.md` for complete architectural details and contributor rules.
@@ -42,7 +42,7 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 ### Testing Your Changes
 
 1. Make your changes to the source files
-2. Run automated tests: `npm test` (948 tests across 40 suites)
+2. Run automated tests: `npm test` (203 tests across 16 suites)
 3. Run linting and formatting:
    ```bash
    npm run lint
@@ -57,14 +57,16 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 5. The `web-ext` development server will auto-reload the extension
 6. Test manually by:
    - Navigating to various Reddit URLs
-   - Clicking the extension icon to toggle on/off
+   - Opening the extension popup
+   - Toggling redirect on/off
    - Testing keyboard shortcut (Alt+Shift+R)
    - Right-clicking Reddit links to test context menu
    - Opening extension options page
    - Checking both enabled and disabled states
    - Verifying badge shows "OFF" when disabled
    - Verifying allowlisted paths (e.g., `/settings`, `/mod`)
-   - Testing feature-specific functionality (dark mode, comment navigation, etc.)
+   - Testing retained features such as custom pause duration, display mode,
+     subreddit muting, title keyword muting, and nag blocking
 
 ### Code Style
 
@@ -83,9 +85,8 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 **Source Code (`src/`):**
 
 - `src/core/background.js` - Service worker (toggle, stats, context menus)
-- `src/core/storage.js` - Centralized storage abstraction with sync
+- `src/core/storage.js` - Lean local storage abstraction
 - `src/core/logger.js` - Logging utility with configurable levels
-- `src/core/frontends.js` - Alternative frontend configurations
 - `src/content/content-script.js` - Entry point (25 lines, imports modular loader)
 - `src/content/styles.css` - Content script CSS (themes, nag blocking)
 - `src/pages/popup/` - Extension popup UI
@@ -96,14 +97,12 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 
 - `modules/loader.js` - Module orchestrator for lazy/conditional loading
 - `modules/shared/` - Shared utilities (page-detection, dom-helpers, storage-helpers)
-- `modules/core/` - Always-loaded features (dark-mode, accessibility, nag-blocking, content-filtering)
-- `modules/comments/` - Lazy-loaded for /comments/ pages (color-coding, navigation, inline-images, minimap)
-- `modules/feed/` - Lazy-loaded for feed pages (feed-modes, sort-preferences)
-- `modules/optional/` - Conditionally loaded when enabled (user-tags, nsfw-controls, layout-presets, reading-history)
+- `modules/core/` - Retained always-loaded features (dark mode, nag blocking, content filtering)
+- `modules/optional/` - Retained optional features (NSFW visibility controls)
 
 **Testing & Documentation:**
 
-- `tests/` - Comprehensive test suite (948 tests across 40 suites)
+- `tests/` - Focused test suite (203 tests across 16 suites)
 - `AGENTS.md` - Complete architecture and contributor guide
 - `docs/migration/MIGRATION-COMPLETE.md` - Modular architecture migration summary
 - `ROADMAP.md` - Feature roadmap and release planning
@@ -144,20 +143,22 @@ See `AGENTS.md` for complete architecture documentation.
 
 ## Adding New Modular Features
 
-When adding new features to the extension, follow the modular architecture pattern:
+The product scope is intentionally narrow. Add new modules only when they
+directly support reliable old Reddit redirection or the retained lean controls.
+Do not reintroduce removed feature families without an explicit product
+decision.
+
+When adding a retained-scope module, follow the module architecture pattern:
 
 1. **Choose the appropriate category:**
-   - `modules/core/` - Always-loaded features (accessibility, dark mode, etc.)
-   - `modules/comments/` - Comment page features (lazy-loaded)
-   - `modules/feed/` - Feed page features (lazy-loaded)
-   - `modules/optional/` - Optional features (conditionally loaded)
+   - `modules/core/` - Always-loaded retained features
+   - `modules/optional/` - Optional retained features
 
 2. **Create your feature module:**
 
    ```javascript
    // modules/optional/my-feature.js
    import { getStorage } from "../shared/storage-helpers.js";
-   import { isCommentsPage } from "../shared/page-detection.js";
 
    export async function initMyFeature() {
      const prefs = await getStorage({ myFeature: { enabled: false } });
@@ -174,11 +175,11 @@ When adding new features to the extension, follow the modular architecture patte
 4. **Add comprehensive tests:**
    - Create `tests/my-feature.test.js`
    - Cover initialization, edge cases, and error handling
-   - Run `npm test` to ensure all 925+ tests still pass
+   - Run `npm test` to ensure the retained suite still passes
 
 5. **Update documentation:**
    - Add feature description to `AGENTS.md` when architecture guidance changes
-   - Update `ROADMAP.md` with version and phase info
+   - Update `ROADMAP.md` only for active follow-up work
 
 **Key patterns:**
 

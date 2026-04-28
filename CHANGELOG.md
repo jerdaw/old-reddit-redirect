@@ -9,188 +9,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Staged extension packaging**: Build and Firefox validation now operate on a staged extension payload that includes root `_locales/`, excludes repo-only files, and verifies required package contents before release artifacts are used
-- **Dependabot auto-merge**: Weekly grouped dev-dependency updates (patch/minor) are now squash-merged automatically once CI passes; major updates require manual review
-- **Options page sidebar navigation**: Sticky sidebar with anchor links to all settings sections, IntersectionObserver-based active highlighting, and debounced search filtering
-- **Firefox compatibility CI**: Added `web-ext lint` step to CI workflow for Firefox manifest validation
-- **Service worker state recovery**: `disabledTabs` Set is now rebuilt from persisted session rules on service worker restart, preventing state loss on MV3 termination
-- **Background.js test suite**: 10 tests covering session rule recovery, message dispatch, tab disable/enable cycle, and toggle behavior
-- **Storage helpers test suite**: 5 tests for concurrent write serialization and deep merge correctness
-- **Integration test suite**: 10 tests for cross-module interactions, storage round-trips, and error resilience
-- **Package scripts test suite**: 3 tests covering staged package contents, Firefox manifest shaping, and zip verification checks
-- **Firefox desktop packaging**: Added browser-targeted staged packaging so Chrome and Firefox desktop builds can use different manifest/runtime wiring while sharing the same feature code
-- **NSFW subreddit redirect override**: Added an off-by-default setting that can force NSFW subreddit pages back to `old.reddit.com`, even when those communities are in the "Keep on New Reddit" list
-
-### Fixed
-
-- **XSS in marketplace**: 5 unsanitized `innerHTML` interpolations in `createCard()` now use `escapeHtml()` to prevent stored XSS from community list metadata
-- **SSRF via custom domain**: Custom frontend domain validation now blocks localhost, private IPs (127.x, 10.x, 172.16-31.x, 192.168.x), and IP-only domains
-- **Import validation gaps**: `validateImport()` now enforces size limits (5MB overall, 500 whitelist entries, 200 keywords) and validates regex patterns before import
-- **Storage race conditions**: Added promise-based mutex (`withStorageLock()`) to serialize read-modify-write operations in `updateStorage()`
-- **Shallow merge data loss**: `updateStorage()` now uses recursive `deepMerge()` that preserves nested properties (arrays replaced, not merged)
-- **Missing redirect for new.reddit.com**: Added `new` subdomain to all regex redirect rules (rules 1, 2, 11, 12, 20) and added `new.reddit.com` host permission
-- **Missing `tabs` permission**: Added to manifest (required by 13+ `chrome.tabs.*` calls in background.js)
-- **Flash of wrong theme (FOIT)**: Synchronous `localStorage` cache read in `content-script.js` applies theme class immediately; `dark-mode.js` writes the cache for next load
-- **Layout thrashing in minimap**: Split build loop into batched read pass (all `getBoundingClientRect()`) then write pass; throttled scroll handler to 16ms with cleanup
-- **1-second polling in sort-preferences**: Removed redundant `setInterval` polling; added `hashchange` listener as lightweight fallback alongside MutationObserver
-- **Unbatched content filtering reads**: `initFiltering()` now reads all storage in a single call, passing results to sub-functions
-- **Event listener leak in navigation**: Registered nav container cleanup in `window.orrCleanup`
-- **Event listener leak in user-tags**: Escape handler reference stored in module variable and reliably removed in `closeTagDialog()` on all close paths
-- **Silent error swallowing**: All 3 `Promise.allSettled` call sites (optional, comments, feed modules) now log rejected promise reasons
-- **Modal focus trapping**: Reusable `trapFocus()` utility traps Tab/Shift+Tab in preset and keyboard edit modals; added `role="dialog"`, `aria-modal="true"`, `aria-labelledby` attributes
-- **Video URL redirect**: URLs with a title slug after the post ID (e.g. `/videos/ID/title-slug/`) now correctly redirect to `old.reddit.com/comments/ID/title-slug/` instead of falling through to a 404. Rule 12's regex was extended to capture the optional slug segment.
-- **Deprecated settings cleanup**: Schema migration now removes legacy `community`, `discovery`, and i18n override keys during upgrade instead of carrying dead settings forward
-- **Firefox lint warning burn-down**: Replaced the remaining flagged dynamic `innerHTML` renderers in popup/options/navigation/minimap/user-tags UIs with DOM-based builders, leaving only the expected future AMO metadata notice
-- **Firefox host-access recovery**: Popup/options now surface missing Reddit host permissions and can request them directly, so Firefox no longer appears "enabled" while redirects silently fail
-
----
-
-- **Switch All Tabs**: Two new popup buttons to switch all open Reddit tabs to old or new Reddit in one click
-  - "All Tabs → Old" switches all www/new/np reddit.com tabs to old.reddit.com
-  - "All Tabs → New" switches all old.reddit.com tabs to www.reddit.com
-  - Skips allowlisted paths (/settings, /mod, /media, etc.)
-  - Transforms gallery URLs (/gallery/ID → /comments/ID)
-  - Visual feedback showing count of switched tabs
+- **Lean-core product reset**: Refocused the extension on reliable old Reddit redirection plus a small retained control surface.
+- **Custom pause duration**: Popup pause now accepts a remembered number of minutes, defaulting to 30.
+- **Compact popup UI**: Popup now uses one streamlined control panel for redirect, NSFW override, pause, display mode, tab switching, options, shortcut, and small stats.
+- **Firefox host-access recovery**: Popup/options surface missing Reddit host permissions and can request them directly.
+- **Staged Firefox packaging**: Chrome and Firefox builds are validated from browser-specific staged packages.
+- **NSFW subreddit redirect override**: Off-by-default setting can force NSFW subreddit pages back to old Reddit even when the main redirect toggle is off.
 
 ### Changed
 
-- **Firefox support posture**: Firefox desktop compatibility linting is now a required CI check and Firefox artifacts are built from a Firefox-targeted staged package
-- **NSFW-only mode**: The NSFW subreddit override can now redirect on its own even when the main redirect toggle is off, while temporary disable and per-tab disable still win
-- **English-only extension pages**: Removed the language override/runtime catalog scaffold and kept manifest-backed English locale strings as the supported UI path for now
-- **Documentation status cleanup**: README and ROADMAP now reflect Firefox desktop support and the removal of discovery/community experiments
-- **Node baseline**: Contributor tooling and validation now target Node 20+ to match the current Vitest/jsdom stack and CI runtime
-- **Release workflow parity**: GitHub releases now attach both Chrome and Firefox packages, and Firefox publishing uses `old-reddit-enhanced-firefox.zip`
-- **Workflow maintenance**: Official GitHub Actions references were updated to current major versions for checkout/setup-node and release publishing
-- **Dev dependency refresh**: Updated non-breaking versions of eslint, globals, jsdom, prettier, vitest, and web-ext; dev-only audit findings now fall from 11 to 6 without taking a major `web-ext` upgrade
+- **Storage schema v5**: Upgrades reset extension settings to lean defaults and preserve only non-setting onboarding state.
+- **Statistics**: Reduced stats to today, total, date, and last redirect, with only small today/total display in the popup.
+- **Display mode**: Retained only `auto`, `light`, and `dark`; popup cycles these modes with one compact control.
+- **Content filtering**: Retained basic subreddit muting and title keyword muting.
+- **Nag blocking**: Replaced granular categories with one toggle and one maintained selector set.
+- **Context menus**: Retained only old Reddit opening, subreddit exception, and subreddit mute actions.
+- **Support surface**: Retained external support links instead of in-extension report flows.
+- **Test suite**: Reduced coverage to supported behavior, now 203 Vitest tests across 16 suites.
+
+### Fixed
+
+- **Video URL redirect**: URLs with a title slug after the post ID now redirect to the correct old Reddit comments path.
+- **Popup icon paths**: Popup and onboarding icon references now resolve inside staged browser packages.
+- **NSFW-only toolbar badge**: The toolbar no longer displays an `18+` badge when only the NSFW override is active.
 
 ### Removed
 
-- **Discovery experiments**: Removed related-post recommendations, smart collections, and their runtime/storage/test scaffolding from the supported product
-- **Community experiments**: Removed shared-list subscriptions, marketplace UI/assets, DOM monitoring, and related storage/test scaffolding
+- Comment experience modules and tests.
+- Reading and browsing memory, including sort memory, scroll memory, reading history, and visited indicators.
+- User identity tools, including user tags and user muting.
+- Custom content-page keyboard shortcuts, shortcut configuration, chord support, and shortcut help UI.
+- Alternative frontends and frontend selection.
+- Tracking parameter removal and referrer policy controls.
+- Subreddit suggestions.
+- Offscreen clipboard flow and copy-as-old-Reddit context action.
+- Settings sync.
+- Per-tab redirect state and custom icon-click behavior.
+- Badge style preferences, notifications, and animation settings.
+- Weekly stats history, per-subreddit stats, charts, exports, dashboards, and top-subreddit reporting.
+- Advanced theming, accessibility preference UI, feed display modes, custom CSS, and layout presets.
+- Regex/body/flair/score/domain filtering, list import/export, shared lists, and user muting.
+- Granular nag blocking categories.
+- Ko-fi/support-development blocks, issue reporter, broken-selector report flow, and compliance support UI.
 
-#### Rebrand: Old Reddit Redirect → Old Reddit Enhanced (2026-02-24)
-
-- **Project renamed** to Old Reddit Enhanced (ORE) to reflect its growth from a simple redirect
-  extension into a full Reddit enhancement suite (158+ files, ~70,000 lines, 24 feature modules)
-- Extension display name updated in manifest, all UI strings, notifications, and i18n files
-- Log prefix changed from `[ORR]` to `[ORE]` across all source files
-- Export filenames updated: `old-reddit-enhanced-settings-*.json`, `ore-muted-*.json`
-- List format identifier updated from `orr-list` to `ore-list`; old format remains accepted for
-  backward compatibility with previously exported filter lists
-- GitHub repository: `jerdaw/old-reddit-redirect` → `jerdaw/old-reddit-enhanced`
-- LICENSE updated with dual copyright: Tom Watson (2014), Jeremy Dawson (2026)
-- Internal CSS `orr-` class prefix and `ORRI18n` global unchanged (internal namespacing)
-- Firefox GUID and Chrome extension ID unchanged (store continuity)
-- See `docs/adr/001-rebrand-to-old-reddit-enhanced.md` for decision rationale
-
-#### Code Quality Improvements (2026-02-05)
-
-- **Module Documentation**: Added comprehensive modules/README.md (574 lines)
-  - Architecture overview with module categories and lazy loading patterns
-  - Complete "how to add a new module" tutorial with code examples
-  - Performance benefits explanation (13.8% smaller bundle, 33-53% fewer lines executed)
-  - Best practices, browser compatibility, and troubleshooting guide
-  - Module orchestrator patterns and Promise.allSettled() usage
-
-- **UI Constants Centralization**: Created modules/shared/constants.js
-  - Extracted 20+ hardcoded UI values (layout, colors, timing)
-  - REDDIT_HEADER_HEIGHT (60px), SCROLL_OFFSET (100px), MINIMAP_CONTENT_HEIGHT (400px)
-  - DEPTH_COLORS array (10-level comment color palette)
-  - TRANSITION_DURATION, HIGHLIGHT_COLOR, keyboard chord timeout
-  - Updated minimap.js, navigation.js, color-coding.js to use constants
-
-- **Options Page Refactoring**: Extracted UI strings to options-constants.js
-  - Moved 110+ UI strings from options.js to separate module
-  - Reduced options.js from 6,550 to 6,439 lines (-111 lines, -1.7%)
-  - Follows storage.js IIFE + global namespace pattern
-  - Improved maintainability and future i18n readiness
-
-- **JSDoc Coverage**: Added comprehensive documentation to core files
-  - popup.js: 24 JSDoc blocks (100% coverage)
-  - background.js: 36 JSDoc blocks (100% coverage)
-  - Improved IDE autocomplete and developer experience
-
-- **Documentation Updates**: Cleaned up migration documentation
-  - Updated PHASE-1-COMPLETE.md to reflect Phase 7 completion
-  - Fixed outdated "Ready to Start" and "TBD" references
-  - Added actual post-migration performance metrics
-
-#### Code Quality Improvements (2026-02-04)
-
-- **Dependency Updates**: Updated all dev dependencies to latest versions
-  - vitest: 2.1.9 → 4.0.18 (fixed security vulnerability CVE GHSA-67mh-4wv8-2f99)
-  - jsdom: 27.4.0 → 28.0.0
-  - globals: 15.15.0 → 17.3.0
-  - eslint-config-prettier: 9.1.2 → 10.1.8
-
-- **Constants Extraction**: Centralized 13 hardcoded values in storage.js
-  - MAX_USER_TAGS (500), MAX_MUTED_USERS (500), MAX_SORT_PREFERENCES (100)
-  - MAX_SCROLL_POSITIONS (100), MAX_SUBREDDIT_MAPPINGS (100), MAX_LAYOUT_PRESETS (20)
-  - MAX_READING_HISTORY (500), SCROLL_RETENTION_HOURS (24), READING_HISTORY_RETENTION_DAYS (30)
-  - KEYBOARD_CHORD_TIMEOUT_MS (1000), MAX_INLINE_IMAGE_WIDTH (600)
-  - COLOR_STRIPE_WIDTH (3), MINIMAP_DEFAULT_WIDTH (120)
-  - Single source of truth for configuration values
-
-- **Debug Mode**: Added conditional logging system
-  - Created `modules/shared/debug-helpers.js` with `debugLog()` function
-  - Replaced 23 `console.log` statements with conditional `debugLog()`
-  - Debug mode disabled by default (cleaner production console)
-  - Users can enable debug logging in settings for troubleshooting
-
-- **JSDoc Documentation**: Added comprehensive JSDoc to 50+ exported functions
-  - Feed modules (6 functions), Optional modules (21 functions)
-  - Core modules (12 functions), Comments modules (11 functions)
-  - Module loader (1 function)
-  - Improved IDE autocomplete and developer documentation
-
-- **Function Refactoring**: Split large functions in options.js
-  - Refactored 5 functions (100-557 lines) into focused helpers
-  - attachListeners(): 557 → 15 lines (10 helper functions)
-  - handleTestUrl(): 144 → 16 lines (7 helper functions)
-  - refreshUserTagsList(): 82 → 16 lines (5 helper functions)
-  - refreshStorageStats(): 77 → 12 lines (5 helper functions)
-  - initLayoutPresetsListeners(): 77 → 6 lines (5 helper functions)
-  - 73% reduction in largest function size
-  - Applied Coordinator Pattern throughout
-
-- **Build System Fixes**: Updated for new directory structure
-  - Fixed Makefile to work with src/ and modules/ directories
-  - Removed outdated CI validation steps
-  - Fixed ESLint configuration for keyboard-utils.js
-  - Updated package.json validate script
-
-#### Phase 6.1: Code Splitting & Modular Architecture
-
-- **Modular ES6 Architecture**: Migrated from monolithic 3,699-line content script to modular architecture
-  - 24 ES6 modules organized into 5 categories (core, comments, feed, optional, shared)
-  - Native browser module support (no bundler required)
-  - Dynamic imports for lazy and conditional loading
-  - content-script.js reduced from 3,699 to 25 lines (99.3% reduction)
-
-- **Lazy Loading**: Features load only when needed
-  - Page-level: Comment modules load only on /comments/ pages
-  - Page-level: Feed modules load only on feed/subreddit pages
-  - Feature-level: Optional features load only when enabled by user
-  - 33-53% fewer lines of code executed per page
-
-- **Performance Improvements**:
-  - Bundle size: 181KB → 156KB (13.8% reduction)
-  - Parse time: 100-150ms faster initial page load
-  - Memory usage: ~40KB lower footprint
-  - Browser module caching between page loads
-
-- **Module Categories**:
-  - Core (always loaded): dark-mode, accessibility, nag-blocking, content-filtering
-  - Comments (lazy): color-coding, navigation, inline-images, minimap
-  - Feed (lazy): feed-modes, sort-preferences
-  - Optional (conditional): user-tags, nsfw-controls, layout-presets, reading-history
-  - Shared (imported by all): page-detection, dom-helpers, storage-helpers
-
-- **Developer Experience**:
-  - Simpler build process (no bundler configuration)
-  - Easier debugging (no transpilation/minification in development)
-  - Better maintainability (features isolated in dedicated modules)
-  - Clear module boundaries and responsibilities
+---
 
 ## [19.0.0] - 2026-02-01
 

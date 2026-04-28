@@ -7,16 +7,12 @@ function readFile(relativePath) {
 }
 
 describe("popup path wiring", () => {
-  it("should keep the manifest popup path and background popup override aligned", () => {
+  it("keeps the manifest popup path pointed at the retained popup", () => {
     const manifest = JSON.parse(readFile("manifest.json"));
-    const backgroundJs = readFile("src/core/background.js");
+    const popupHtml = readFile("src/pages/popup/popup.html");
 
     expect(manifest.action.default_popup).toBe("src/pages/popup/popup.html");
-    expect(backgroundJs).toContain(
-      'const POPUP_PATH = "src/pages/popup/popup.html";'
-    );
-    expect(backgroundJs).toContain(
-      "chrome.action.setPopup({ popup: POPUP_PATH }"
-    );
+    expect(popupHtml).toContain("Pause for");
+    expect(popupHtml).toContain("pause-minutes");
   });
 });

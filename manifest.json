@@ -66,10 +66,7 @@
     "storage",
     "tabs",
     "webNavigation",
-    "alarms",
-    "notifications",
-    "clipboardWrite",
-    "offscreen"
+    "alarms"
   ],
   "host_permissions": [
     "*://reddit.com/*",
@@ -97,12 +94,5 @@
       }
     ]
   },
-  "optional_host_permissions": [
-    "*://teddit.net/*",
-    "*://*.teddit.net/*",
-    "*://libreddit.spike.codes/*",
-    "*://*.libreddit.spike.codes/*",
-    "*://redlib.catsarch.com/*",
-    "*://*.redlib.catsarch.com/*"
-  ]
+  "optional_host_permissions": []
 }
