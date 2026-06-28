@@ -231,6 +231,15 @@ describe("Storage API", () => {
             darkMode: { enabled: "dark" },
             nagBlocking: { enabled: true },
             contentFiltering: { mutedKeywords: ["spoiler"] },
+            nsfwControls: {
+              enabled: true,
+              visibility: "blur",
+              allowedSubreddits: ["art"],
+            },
+            commentEnhancements: { colorCodedComments: true },
+            readingHistory: { enabled: true },
+            userTags: { enabled: true },
+            keyboardShortcuts: { enabled: true },
           })
         );
 
@@ -238,7 +247,16 @@ describe("Storage API", () => {
         expect(exportData.stats).toBeUndefined();
         expect(exportData.frontend).toBeUndefined();
         expect(exportData.privacy).toBeUndefined();
+        expect(exportData.commentEnhancements).toBeUndefined();
+        expect(exportData.readingHistory).toBeUndefined();
+        expect(exportData.userTags).toBeUndefined();
+        expect(exportData.keyboardShortcuts).toBeUndefined();
         expect(exportData.nsfwRedirect).toEqual({ enabled: true });
+        expect(exportData.nsfwControls).toEqual({
+          enabled: true,
+          visibility: "blur",
+          allowedSubreddits: ["art"],
+        });
       } finally {
         globalThis.chrome = originalChrome;
       }
@@ -277,6 +295,129 @@ describe("Storage API", () => {
         enabled: true,
         visibility: "blur",
       });
+    });
+
+    it("round-trips retained exported settings through lean setters", async () => {
+      const originalChrome = globalThis.chrome;
+      globalThis.chrome = {
+        runtime: {
+          getManifest: () => ({ version: "19.1.0" }),
+        },
+      };
+      const retainedSettings = {
+        subredditOverrides: {
+          whitelist: ["programming"],
+          mutedSubreddits: ["pics"],
+        },
+        nsfwRedirect: { enabled: true },
+        darkMode: { enabled: "dark" },
+        nagBlocking: { enabled: false },
+        contentFiltering: {
+          mutedKeywords: ["spoiler"],
+          caseSensitive: true,
+        },
+        nsfwControls: {
+          enabled: true,
+          visibility: "hide",
+          blurIntensity: 12,
+          revealOnHover: false,
+          showWarning: false,
+          allowedSubreddits: ["art"],
+        },
+      };
+      const imported = {};
+      const setters = {
+        setSubredditOverrides: vi.fn(async (value) => {
+          imported.subredditOverrides = value;
+        }),
+        setNsfwRedirect: vi.fn(async (value) => {
+          imported.nsfwRedirect = value;
+        }),
+        setDarkMode: vi.fn(async (value) => {
+          imported.darkMode = value;
+        }),
+        setNagBlocking: vi.fn(async (value) => {
+          imported.nagBlocking = value;
+        }),
+        setContentFiltering: vi.fn(async (value) => {
+          imported.contentFiltering = value;
+        }),
+        setNsfwControls: vi.fn(async (value) => {
+          imported.nsfwControls = value;
+        }),
+      };
+
+      try {
+        const exportData = await globalThis.StorageMigration.exportSettings(
+          async () => ({
+            ...retainedSettings,
+            stats: { totalRedirects: 99 },
+            frontend: { provider: "new" },
+            privacy: { rewriteReferrers: true },
+          })
+        );
+
+        await globalThis.StorageMigration.importSettings(exportData, setters);
+
+        expect(imported).toEqual(retainedSettings);
+        expect(setters.setSubredditOverrides).toHaveBeenCalledTimes(1);
+        expect(setters.setNsfwRedirect).toHaveBeenCalledTimes(1);
+        expect(setters.setDarkMode).toHaveBeenCalledTimes(1);
+        expect(setters.setNagBlocking).toHaveBeenCalledTimes(1);
+        expect(setters.setContentFiltering).toHaveBeenCalledTimes(1);
+        expect(setters.setNsfwControls).toHaveBeenCalledTimes(1);
+        expect(exportData.stats).toBeUndefined();
+        expect(exportData.frontend).toBeUndefined();
+        expect(exportData.privacy).toBeUndefined();
+      } finally {
+        globalThis.chrome = originalChrome;
+      }
+    });
+
+    it("does not call setters when import validation fails", async () => {
+      const existingStorage = {
+        darkMode: { enabled: "dark" },
+        nagBlocking: { enabled: true },
+      };
+      const setters = {
+        setSubredditOverrides: vi.fn(async (value) => {
+          existingStorage.subredditOverrides = value;
+        }),
+        setNsfwRedirect: vi.fn(async (value) => {
+          existingStorage.nsfwRedirect = value;
+        }),
+        setDarkMode: vi.fn(async (value) => {
+          existingStorage.darkMode = value;
+        }),
+        setNagBlocking: vi.fn(async (value) => {
+          existingStorage.nagBlocking = value;
+        }),
+        setContentFiltering: vi.fn(async (value) => {
+          existingStorage.contentFiltering = value;
+        }),
+        setNsfwControls: vi.fn(async (value) => {
+          existingStorage.nsfwControls = value;
+        }),
+      };
+
+      await expect(
+        globalThis.StorageMigration.importSettings(
+          {
+            _exportVersion: 3,
+            darkMode: { enabled: "oled" },
+            nsfwControls: { allowedSubreddits: Array(101).fill("art") },
+          },
+          setters
+        )
+      ).rejects.toThrow("Invalid import");
+
+      expect(existingStorage).toEqual({
+        darkMode: { enabled: "dark" },
+        nagBlocking: { enabled: true },
+      });
+      for (const setter of Object.values(setters)) {
+        expect(setter).not.toHaveBeenCalled();
+      }
     });
   });
 });
