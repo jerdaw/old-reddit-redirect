@@ -29,8 +29,8 @@ Started: 2026-06-28
 | ORE-014 | Done        | Popup DOM interaction tests added for retained controls; validation passes.                       |
 | ORE-015 | Done        | Options DOM interaction tests added for retained controls; validation passes.                     |
 | ORE-003 | Done        | Loader refresh handlers and options notifications added for retained modules; validation passes.  |
-| ORE-008 | In Progress | Content filtering module and implementation tests are being rechecked before edits.               |
-| ORE-009 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-008 | Done        | Real content-filtering tests added for subreddit, keyword, case, empty, and refresh behavior.     |
+| ORE-009 | In Progress | Dark mode module and cleanup behavior are being rechecked before edits.                           |
 | ORE-010 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-011 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-013 | Not Started | Pending Extension Queue order.                                                                    |
@@ -323,6 +323,40 @@ Follow-ups: None for this item.
 
 ### ORE-008 - Add Content Filtering Implementation Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/content-filtering.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/content-filtering.test.js tests/modules.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: content-filtering/module targeted tests, 25 tests.
+- PASS: full Vitest suite, 196 tests across 19 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+- Environment note: one initial parallel WSL validation attempt failed before
+  running tests with `Wsl/Service/E_UNEXPECTED`; `wsl --shutdown` restored the
+  environment, and the same commands passed afterward.
+
+Risks: Content filtering tests should cover retained subreddit/title muting and
+the refresh reset behavior without expanding filtering scope.
+
+Rollback notes: Revert content filtering tests, any narrowly scoped content
+filtering fix, and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-009 - Add Dark Mode Refresh And Cleanup Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -331,11 +365,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Content filtering tests should cover retained subreddit/title muting and
-the refresh reset behavior without expanding filtering scope.
+Risks: Dark mode tests should document existing `auto`, `light`, and `dark`
+behavior and listener cleanup without changing user-visible theme semantics.
 
-Rollback notes: Revert content filtering tests, any narrowly scoped content
-filtering fix, and status updates for this item.
+Rollback notes: Revert dark mode tests, any narrowly scoped dark-mode fix, and
+status updates for this item.
 
 Follow-ups: pending
 
