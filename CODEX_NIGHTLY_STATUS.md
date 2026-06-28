@@ -35,8 +35,8 @@ Started: 2026-06-28
 | ORE-011 | Done        | Duplicated NSFW helper tests replaced with real `applyNsfwControls()` DOM tests.                  |
 | ORE-013 | Done        | Import validation now rejects malformed retained settings and NSFW allowlists.                    |
 | ORE-022 | Done        | Lean settings export/import round-trip and invalid-import no-mutation tests added.                |
-| ORE-016 | In Progress | Redirect rule and manifest parity tests are being rechecked before edits.                         |
-| ORE-017 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-016 | Done        | Static rule tests now pin priority ranges, app-host allows, and host-permission parity.           |
+| ORE-017 | In Progress | NSFW redirect detector SPA hook behavior is being rechecked before edits.                         |
 | ORE-007 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-021 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-012 | Not Started | Pending Extension Queue order.                                                                    |
@@ -523,6 +523,37 @@ Follow-ups: None for this item.
 
 ### ORE-016 - Add Redirect Rule And Manifest Parity Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/rules.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/rules.test.js tests/patterns.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: rules/patterns targeted tests, 43 tests.
+- PASS: full Vitest suite, 186 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Rule/manifest tests should document the current redirect and allowlist
+contract without changing public URL behavior.
+
+Rollback notes: Revert redirect/manifest parity tests, any narrowly scoped rule
+fix, and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-017 - Add NSFW Redirect Detector SPA Regression Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -531,11 +562,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Rule/manifest tests should document the current redirect and allowlist
-contract without changing public URL behavior.
+Risks: Detector tests should pin duplicate suppression and SPA navigation hooks
+without broadening redirect behavior.
 
-Rollback notes: Revert redirect/manifest parity tests, any narrowly scoped rule
-fix, and status updates for this item.
+Rollback notes: Revert detector tests, any focused detector fix, and status
+updates for this item.
 
 Follow-ups: pending
 

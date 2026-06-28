@@ -3,6 +3,7 @@ import { loadRules, loadManifest } from "./setup.js";
 
 describe("rules.json validation", () => {
   const rules = loadRules();
+  const ruleById = new Map(rules.map((rule) => [rule.id, rule]));
 
   it("should be a valid JSON array", () => {
     expect(Array.isArray(rules)).toBe(true);
@@ -52,6 +53,79 @@ describe("rules.json validation", () => {
       expect(rule.priority).toBeLessThanOrEqual(3);
     }
   });
+
+  it("keeps rule IDs in documented priority ranges", () => {
+    for (const id of [1, 2, 3, 4, 5]) {
+      expect(ruleById.get(id)).toMatchObject({
+        priority: 3,
+        action: { type: "allow" },
+      });
+    }
+
+    expect(ruleById.get(10)).toMatchObject({
+      priority: 2,
+      action: { type: "modifyHeaders" },
+    });
+
+    for (const id of [11, 12]) {
+      expect(ruleById.get(id)).toMatchObject({
+        priority: 2,
+        action: { type: "redirect" },
+      });
+    }
+
+    for (const id of [20, 21, 22]) {
+      expect(ruleById.get(id)).toMatchObject({
+        priority: 1,
+        action: { type: "redirect" },
+      });
+    }
+  });
+
+  it("keeps allowlist priorities higher than redirect priorities", () => {
+    const allowPriorities = [1, 2, 3, 4, 5].map(
+      (id) => ruleById.get(id).priority
+    );
+    const redirectPriorities = [20, 21, 22].map(
+      (id) => ruleById.get(id).priority
+    );
+
+    expect(Math.min(...allowPriorities)).toBeGreaterThan(
+      Math.max(...redirectPriorities)
+    );
+  });
+
+  it("keeps special gallery and video redirects at priority 2", () => {
+    expect(ruleById.get(11).condition.regexFilter).toContain("/gallery/");
+    expect(ruleById.get(11).action.redirect.regexSubstitution).toBe(
+      "https://old.reddit.com/comments/\\2"
+    );
+    expect(ruleById.get(11).priority).toBe(2);
+
+    expect(ruleById.get(12).condition.regexFilter).toContain("/videos?/");
+    expect(ruleById.get(12).action.redirect.regexSubstitution).toBe(
+      "https://old.reddit.com/comments/\\2"
+    );
+    expect(ruleById.get(12).priority).toBe(2);
+  });
+
+  it("keeps chat, mod, and sh hosts as allow rules", () => {
+    expect(ruleById.get(3)).toMatchObject({
+      priority: 3,
+      action: { type: "allow" },
+      condition: { urlFilter: "||chat.reddit.com/*" },
+    });
+    expect(ruleById.get(4)).toMatchObject({
+      priority: 3,
+      action: { type: "allow" },
+      condition: { urlFilter: "||mod.reddit.com/*" },
+    });
+    expect(ruleById.get(5)).toMatchObject({
+      priority: 3,
+      action: { type: "allow" },
+      condition: { urlFilter: "||sh.reddit.com/*" },
+    });
+  });
 });
 
 describe("manifest.json validation", () => {
@@ -79,6 +153,28 @@ describe("manifest.json validation", () => {
     expect(manifest.declarative_net_request.rule_resources).toBeDefined();
     expect(manifest.declarative_net_request.rule_resources[0].id).toBe(
       "ruleset_1"
+    );
+  });
+
+  it("keeps host permissions for Reddit hosts referenced by rules", () => {
+    expect(manifest.host_permissions).toEqual(
+      expect.arrayContaining([
+        "*://reddit.com/*",
+        "*://www.reddit.com/*",
+        "*://new.reddit.com/*",
+        "*://np.reddit.com/*",
+        "*://nr.reddit.com/*",
+        "*://ns.reddit.com/*",
+        "*://amp.reddit.com/*",
+        "*://i.reddit.com/*",
+        "*://m.reddit.com/*",
+        "*://chat.reddit.com/*",
+        "*://mod.reddit.com/*",
+        "*://sh.reddit.com/*",
+        "*://i.redd.it/*",
+        "*://preview.redd.it/*",
+        "*://*.reddit.com.onion/*",
+      ])
     );
   });
 });
