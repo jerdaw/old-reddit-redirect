@@ -106,14 +106,14 @@
   }
 
   async function updatePermissionNotice(enabled, nsfwEnabled) {
-    if (!window.RedditPermissions?.shouldShowPermissionNotice) {
+    if (!window.RedditPermissions?.hasRequiredAccess) {
       elements.redditPermissionNotice.hidden = true;
       return;
     }
 
     const showNotice =
       (enabled || nsfwEnabled) &&
-      (await window.RedditPermissions.shouldShowPermissionNotice());
+      !(await window.RedditPermissions.hasRequiredAccess());
     elements.redditPermissionNotice.hidden = !showNotice;
   }
 
@@ -212,7 +212,7 @@
     });
 
     elements.requestRedditPermission.addEventListener("click", async () => {
-      await window.RedditPermissions.requestRedditPermissions();
+      await window.RedditPermissions.requestRequiredAccess();
       await loadState();
     });
   }

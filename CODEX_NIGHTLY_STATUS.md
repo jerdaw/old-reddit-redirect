@@ -19,30 +19,30 @@ Started: 2026-06-28
 
 ## Queue Status
 
-| ID      | Status      | Evidence                                                                                    |
-| ------- | ----------- | ------------------------------------------------------------------------------------------- |
-| ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`. |
-| ORE-002 | In Progress | Permission helper, popup, options, and tests are being rechecked before edits.              |
-| ORE-004 | Not Started | Pending Core Queue order.                                                                   |
-| ORE-005 | Not Started | Pending Core Queue order.                                                                   |
-| ORE-006 | Not Started | Pending Core Queue order.                                                                   |
-| ORE-014 | Not Started | Pending Core Queue order.                                                                   |
-| ORE-015 | Not Started | Pending Core Queue order.                                                                   |
-| ORE-003 | Not Started | Pending Core Queue order.                                                                   |
-| ORE-008 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-009 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-010 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-011 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-013 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-022 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-016 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-017 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-007 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-021 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-012 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-018 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-019 | Not Started | Pending Extension Queue order.                                                              |
-| ORE-020 | Not Started | Pending Extension Queue order.                                                              |
+| ID      | Status      | Evidence                                                                                      |
+| ------- | ----------- | --------------------------------------------------------------------------------------------- |
+| ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`.   |
+| ORE-002 | Done        | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass. |
+| ORE-004 | In Progress | Module tests and related config files are being rechecked before edits.                       |
+| ORE-005 | Not Started | Pending Core Queue order.                                                                     |
+| ORE-006 | Not Started | Pending Core Queue order.                                                                     |
+| ORE-014 | Not Started | Pending Core Queue order.                                                                     |
+| ORE-015 | Not Started | Pending Core Queue order.                                                                     |
+| ORE-003 | Not Started | Pending Core Queue order.                                                                     |
+| ORE-008 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-009 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-010 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-011 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-013 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-022 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-016 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-017 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-007 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-021 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-012 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-018 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-019 | Not Started | Pending Extension Queue order.                                                                |
+| ORE-020 | Not Started | Pending Extension Queue order.                                                                |
 
 ## Item Notes
 
@@ -89,6 +89,41 @@ Follow-ups: None for this item.
 
 ### ORE-002 - Fix Firefox Permission Helper Wiring
 
+Status: Done
+
+Files changed:
+
+- `src/pages/popup/popup.js`
+- `src/pages/options/options.js`
+- `tests/reddit-permissions.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/reddit-permissions.test.js`
+- `npx vitest run tests/popup-path.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: Reddit permissions helper tests, 6 tests.
+- PASS: popup path wiring test, 1 test.
+- PASS: full Vitest suite, 205 tests across 16 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Popup/options behavior should remain limited to the existing Firefox
+site-access recovery flow.
+
+Rollback notes: Revert permission helper, popup/options, tests, and status
+updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-004 - Replace Placeholder Module Tests With Real Assertions
+
 Status: In Progress
 
 Files changed: pending
@@ -97,11 +132,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Popup/options behavior should remain limited to the existing Firefox
-site-access recovery flow.
+Risks: Test edits should assert current retained module/build behavior without
+changing runtime behavior.
 
-Rollback notes: Revert permission helper, popup/options, tests, and status
-updates for this item.
+Rollback notes: Revert `tests/modules.test.js` and status updates for this
+item.
 
 Follow-ups: pending
 

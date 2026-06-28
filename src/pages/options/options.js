@@ -69,13 +69,13 @@
   }
 
   async function updatePermissionNotice() {
-    if (!window.RedditPermissions?.shouldShowPermissionNotice) {
+    if (!window.RedditPermissions?.hasRequiredAccess) {
       elements.redditPermissionNotice.hidden = true;
       return;
     }
 
     elements.redditPermissionNotice.hidden =
-      !(await window.RedditPermissions.shouldShowPermissionNotice());
+      await window.RedditPermissions.hasRequiredAccess();
   }
 
   async function loadState() {
@@ -180,7 +180,7 @@
     });
 
     elements.requestRedditPermission.addEventListener("click", async () => {
-      await window.RedditPermissions.requestRedditPermissions();
+      await window.RedditPermissions.requestRequiredAccess();
       await updatePermissionNotice();
     });
 

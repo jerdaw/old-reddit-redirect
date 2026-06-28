@@ -54,6 +54,14 @@ describe("Reddit permissions helper", () => {
     });
   });
 
+  it("returns false when required Reddit access is missing", async () => {
+    globalThis.chrome.permissions.contains.mockResolvedValue(false);
+
+    await expect(
+      globalThis.RedditPermissions.hasRequiredAccess()
+    ).resolves.toBe(false);
+  });
+
   it("requests Reddit access against the full origin list", async () => {
     const granted = await globalThis.RedditPermissions.requestRequiredAccess();
 
@@ -74,5 +82,22 @@ describe("Reddit permissions helper", () => {
     await expect(
       globalThis.RedditPermissions.requestRequiredAccess()
     ).resolves.toBe(false);
+  });
+
+  it("keeps popup and options wired to supported helper methods", () => {
+    const popupScript = fs.readFileSync(
+      path.join(__dirname, "..", "src/pages/popup/popup.js"),
+      "utf8"
+    );
+    const optionsScript = fs.readFileSync(
+      path.join(__dirname, "..", "src/pages/options/options.js"),
+      "utf8"
+    );
+    const uiScripts = `${popupScript}\n${optionsScript}`;
+
+    expect(uiScripts).toContain("hasRequiredAccess");
+    expect(uiScripts).toContain("requestRequiredAccess");
+    expect(uiScripts).not.toContain("shouldShowPermissionNotice");
+    expect(uiScripts).not.toContain("requestRedditPermissions");
   });
 });
