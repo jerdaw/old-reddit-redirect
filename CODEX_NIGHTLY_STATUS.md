@@ -26,8 +26,8 @@ Started: 2026-06-28
 | ORE-004 | Done        | Placeholder module tests replaced with file-backed assertions; validation passes.                 |
 | ORE-005 | Done        | Stale statistics visualization tests replaced with lean counter storage tests; validation passes. |
 | ORE-006 | Done        | Tab-switching tests now exercise the real background message handler; validation passes.          |
-| ORE-014 | In Progress | Popup DOM, script, and existing popup tests are being rechecked before edits.                     |
-| ORE-015 | Not Started | Pending Core Queue order.                                                                         |
+| ORE-014 | Done        | Popup DOM interaction tests added for retained controls; validation passes.                       |
+| ORE-015 | In Progress | Options DOM, script, and existing tests are being rechecked before edits.                         |
 | ORE-003 | Not Started | Pending Core Queue order.                                                                         |
 | ORE-008 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-009 | Not Started | Pending Extension Queue order.                                                                    |
@@ -220,6 +220,39 @@ Follow-ups: None for this item.
 
 ### ORE-014 - Add Popup DOM Interaction Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/popup.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/popup.test.js`
+- `npx vitest run tests/popup-path.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: popup interaction tests, 6 tests.
+- PASS: popup path wiring test, 1 test.
+- PASS: full Vitest suite, 184 tests across 17 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Popup tests execute an IIFE in JSDOM; keep harness setup scoped and avoid
+runtime refactors unless a retained behavior bug is proven.
+
+Rollback notes: Revert popup tests, any focused popup fix, and status updates
+for this item.
+
+Follow-ups: None for this item.
+
+### ORE-015 - Add Options DOM Interaction Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -228,11 +261,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Popup tests execute an IIFE in JSDOM; keep harness setup scoped and avoid
-runtime refactors unless a retained behavior bug is proven.
+Risks: Options tests execute an IIFE in JSDOM; keep harness setup scoped and
+avoid runtime refactors unless a retained behavior bug is proven.
 
-Rollback notes: Revert popup tests, any focused popup fix, and status updates
-for this item.
+Rollback notes: Revert options tests, any focused options fix, and status
+updates for this item.
 
 Follow-ups: pending
 
