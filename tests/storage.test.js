@@ -61,6 +61,14 @@ describe("Storage API", () => {
           mutedKeywords: ["spoiler"],
           caseSensitive: false,
         },
+        nsfwControls: {
+          enabled: true,
+          visibility: "blur",
+          blurIntensity: 10,
+          revealOnHover: true,
+          showWarning: true,
+          allowedSubreddits: ["art"],
+        },
       });
 
       expect(result).toEqual({ valid: true, errors: [] });
@@ -125,6 +133,84 @@ describe("Storage API", () => {
         )
       ).toBe(true);
     });
+
+    it("rejects retained settings that are not objects", () => {
+      const result = globalThis.StorageMigration.validateImport({
+        _exportVersion: 3,
+        subredditOverrides: [],
+        nsfwRedirect: "enabled",
+        darkMode: "dark",
+        nagBlocking: null,
+        contentFiltering: "spoiler",
+        nsfwControls: "blur",
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(
+        expect.arrayContaining([
+          "Subreddit overrides must be an object",
+          "NSFW redirect must be an object",
+          "Dark mode must be an object",
+          "Nag blocking must be an object",
+          "Content filtering must be an object",
+          "NSFW controls must be an object",
+        ])
+      );
+    });
+
+    it("rejects invalid retained setting values", () => {
+      const result = globalThis.StorageMigration.validateImport({
+        _exportVersion: 3,
+        darkMode: { enabled: "oled" },
+        nagBlocking: { enabled: "yes" },
+        contentFiltering: {
+          mutedKeywords: ["spoiler"],
+          caseSensitive: "false",
+        },
+        nsfwControls: {
+          enabled: "yes",
+          visibility: "dim",
+          revealOnHover: "sometimes",
+          showWarning: 1,
+          allowedSubreddits: ["valid", "bad-name"],
+        },
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(
+        expect.arrayContaining([
+          "Dark mode enabled must be auto, light, or dark",
+          "Nag blocking enabled flag must be boolean",
+          "Content filtering case-sensitive flag must be boolean",
+          "NSFW controls enabled flag must be boolean",
+          "NSFW controls reveal-on-hover flag must be boolean",
+          "NSFW controls warning flag must be boolean",
+          "NSFW controls visibility must be show, blur, or hide",
+        ])
+      );
+      expect(
+        result.errors.some((error) =>
+          error.includes("Invalid NSFW controls allowed subreddit names")
+        )
+      ).toBe(true);
+    });
+
+    it("rejects oversized NSFW controls allowlists", () => {
+      const result = globalThis.StorageMigration.validateImport({
+        _exportVersion: 3,
+        nsfwControls: {
+          allowedSubreddits: Array.from(
+            { length: 101 },
+            (_, index) => `sub${index}`
+          ),
+        },
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toContain(
+        "NSFW controls allowed subreddits exceed 100 entry limit"
+      );
+    });
   });
 
   describe("exportSettings", () => {
@@ -167,6 +253,7 @@ describe("Storage API", () => {
         setDarkMode: vi.fn(async () => {}),
         setNagBlocking: vi.fn(async () => {}),
         setContentFiltering: vi.fn(async () => {}),
+        setNsfwControls: vi.fn(async () => {}),
       };
 
       await globalThis.StorageMigration.importSettings(
@@ -177,6 +264,7 @@ describe("Storage API", () => {
           darkMode: { enabled: "dark" },
           nagBlocking: { enabled: true },
           contentFiltering: { mutedKeywords: ["spoiler"] },
+          nsfwControls: { enabled: true, visibility: "blur" },
         },
         setters
       );
@@ -184,6 +272,10 @@ describe("Storage API", () => {
       expect(setters.setNsfwRedirect).toHaveBeenCalledWith({ enabled: true });
       expect(setters.setContentFiltering).toHaveBeenCalledWith({
         mutedKeywords: ["spoiler"],
+      });
+      expect(setters.setNsfwControls).toHaveBeenCalledWith({
+        enabled: true,
+        visibility: "blur",
       });
     });
   });

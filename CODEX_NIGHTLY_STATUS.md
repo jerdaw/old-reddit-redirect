@@ -33,8 +33,8 @@ Started: 2026-06-28
 | ORE-009 | Done        | Real dark-mode tests added for modes, auto matchMedia behavior, and cleanup.                      |
 | ORE-010 | Done        | Real nag-blocking tests added for enabled, disabled, selectors, and safe query handling.          |
 | ORE-011 | Done        | Duplicated NSFW helper tests replaced with real `applyNsfwControls()` DOM tests.                  |
-| ORE-013 | In Progress | Retained import validation paths are being rechecked before edits.                                |
-| ORE-022 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-013 | Done        | Import validation now rejects malformed retained settings and NSFW allowlists.                    |
+| ORE-022 | In Progress | Lean import/export round-trip behavior is being rechecked before edits.                           |
 | ORE-016 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-017 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-007 | Not Started | Pending Extension Queue order.                                                                    |
@@ -457,6 +457,41 @@ Follow-ups: None for this item.
 
 ### ORE-013 - Tighten Import Validation For Retained Settings
 
+Status: Done
+
+Files changed:
+
+- `src/core/storage-migration.js`
+- `tests/storage.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/storage.test.js tests/storage-migration.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: storage/storage-migration targeted tests, 16 tests.
+- PASS: full Vitest suite, 179 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting `src/core/storage-migration.js`.
+- Environment note: one initial full `npm test` attempt failed before returning
+  test output with `Wsl/Service/E_UNEXPECTED`; `wsl --shutdown` restored the
+  environment, and the same command passed afterward.
+
+Risks: Import validation should reject malformed retained settings before
+calling setter APIs, while keeping existing valid exports importable.
+
+Rollback notes: Revert storage migration validation edits, storage tests, and
+status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-022 - Add Import/Export Round-Trip Tests For Lean Settings
+
 Status: In Progress
 
 Files changed: pending
@@ -465,11 +500,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Import validation should reject malformed retained settings before
-calling setter APIs, while keeping existing valid exports importable.
+Risks: Round-trip tests should verify lean retained settings only, without
+reintroducing counters or removed feature families into import/export behavior.
 
-Rollback notes: Revert storage migration validation edits, storage tests, and
-status updates for this item.
+Rollback notes: Revert storage migration tests, any narrowly scoped migration
+fix, and status updates for this item.
 
 Follow-ups: pending
 

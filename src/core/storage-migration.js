@@ -117,6 +117,23 @@
       if (!data || typeof data !== "object") {
         return { valid: false, errors: ["Data must be an object"] };
       }
+      const hasSetting = (key) =>
+        Object.prototype.hasOwnProperty.call(data, key);
+      const isConfigObject = (value) =>
+        value !== null && typeof value === "object" && !Array.isArray(value);
+      const validateConfigObject = (key, label) => {
+        if (hasSetting(key) && !isConfigObject(data[key])) {
+          errors.push(`${label} must be an object`);
+          return false;
+        }
+        return hasSetting(key);
+      };
+      const validateBoolean = (value, label) => {
+        if (typeof value !== "undefined" && typeof value !== "boolean") {
+          errors.push(`${label} must be boolean`);
+        }
+      };
+
       try {
         if (JSON.stringify(data).length > 5 * 1024 * 1024) {
           errors.push("Import data exceeds 5MB size limit");
@@ -127,17 +144,24 @@
       if (![2, 3].includes(data._exportVersion)) {
         errors.push("Unsupported export version");
       }
+      const hasSubredditOverrides = validateConfigObject(
+        "subredditOverrides",
+        "Subreddit overrides"
+      );
+      const subredditOverrides = hasSubredditOverrides
+        ? data.subredditOverrides
+        : undefined;
       if (
-        data.subredditOverrides?.whitelist &&
-        !Array.isArray(data.subredditOverrides.whitelist)
+        subredditOverrides?.whitelist &&
+        !Array.isArray(subredditOverrides.whitelist)
       ) {
         errors.push("Whitelist must be an array");
       }
-      if (Array.isArray(data.subredditOverrides?.whitelist)) {
-        if (data.subredditOverrides.whitelist.length > 500) {
+      if (Array.isArray(subredditOverrides?.whitelist)) {
+        if (subredditOverrides.whitelist.length > 500) {
           errors.push("Whitelist exceeds 500 entry limit");
         }
-        const invalid = data.subredditOverrides.whitelist.filter(
+        const invalid = subredditOverrides.whitelist.filter(
           (subreddit) => !/^[A-Za-z0-9_]{1,21}$/.test(subreddit)
         );
         if (invalid.length > 0) {
@@ -145,39 +169,112 @@
         }
       }
       if (
-        data.subredditOverrides?.mutedSubreddits &&
-        !Array.isArray(data.subredditOverrides.mutedSubreddits)
+        subredditOverrides?.mutedSubreddits &&
+        !Array.isArray(subredditOverrides.mutedSubreddits)
       ) {
         errors.push("Muted subreddits must be an array");
       }
-      if (Array.isArray(data.subredditOverrides?.mutedSubreddits)) {
-        if (data.subredditOverrides.mutedSubreddits.length > 100) {
+      if (Array.isArray(subredditOverrides?.mutedSubreddits)) {
+        if (subredditOverrides.mutedSubreddits.length > 100) {
           errors.push("Muted subreddits exceed 100 entry limit");
         }
-        const invalid = data.subredditOverrides.mutedSubreddits.filter(
+        const invalid = subredditOverrides.mutedSubreddits.filter(
           (subreddit) => !/^[A-Za-z0-9_]{1,21}$/.test(subreddit)
         );
         if (invalid.length > 0) {
           errors.push(`Invalid muted subreddit names: ${invalid.join(", ")}`);
         }
       }
+      const hasContentFiltering = validateConfigObject(
+        "contentFiltering",
+        "Content filtering"
+      );
+      const contentFiltering = hasContentFiltering
+        ? data.contentFiltering
+        : undefined;
       if (
-        data.contentFiltering?.mutedKeywords &&
-        !Array.isArray(data.contentFiltering.mutedKeywords)
+        contentFiltering?.mutedKeywords &&
+        !Array.isArray(contentFiltering.mutedKeywords)
       ) {
         errors.push("Muted keywords must be an array");
       }
-      if (Array.isArray(data.contentFiltering?.mutedKeywords)) {
-        if (data.contentFiltering.mutedKeywords.length > 200) {
+      if (Array.isArray(contentFiltering?.mutedKeywords)) {
+        if (contentFiltering.mutedKeywords.length > 200) {
           errors.push("Muted keywords exceed 200 entry limit");
         }
       }
+      validateBoolean(
+        contentFiltering?.caseSensitive,
+        "Content filtering case-sensitive flag"
+      );
+
+      const hasNsfwRedirect = validateConfigObject(
+        "nsfwRedirect",
+        "NSFW redirect"
+      );
+      const nsfwRedirect = hasNsfwRedirect ? data.nsfwRedirect : undefined;
       if (
-        data.nsfwRedirect &&
-        typeof data.nsfwRedirect.enabled !== "undefined" &&
-        typeof data.nsfwRedirect.enabled !== "boolean"
+        nsfwRedirect &&
+        typeof nsfwRedirect.enabled !== "undefined" &&
+        typeof nsfwRedirect.enabled !== "boolean"
       ) {
         errors.push("NSFW redirect enabled flag must be boolean");
+      }
+      const hasDarkMode = validateConfigObject("darkMode", "Dark mode");
+      const darkMode = hasDarkMode ? data.darkMode : undefined;
+      if (
+        typeof darkMode?.enabled !== "undefined" &&
+        !["auto", "light", "dark"].includes(darkMode.enabled)
+      ) {
+        errors.push("Dark mode enabled must be auto, light, or dark");
+      }
+
+      const hasNagBlocking = validateConfigObject(
+        "nagBlocking",
+        "Nag blocking"
+      );
+      const nagBlocking = hasNagBlocking ? data.nagBlocking : undefined;
+      validateBoolean(nagBlocking?.enabled, "Nag blocking enabled flag");
+
+      const hasNsfwControls = validateConfigObject(
+        "nsfwControls",
+        "NSFW controls"
+      );
+      const nsfwControls = hasNsfwControls ? data.nsfwControls : undefined;
+      validateBoolean(nsfwControls?.enabled, "NSFW controls enabled flag");
+      validateBoolean(
+        nsfwControls?.revealOnHover,
+        "NSFW controls reveal-on-hover flag"
+      );
+      validateBoolean(nsfwControls?.showWarning, "NSFW controls warning flag");
+      if (
+        typeof nsfwControls?.visibility !== "undefined" &&
+        !["show", "blur", "hide"].includes(nsfwControls.visibility)
+      ) {
+        errors.push("NSFW controls visibility must be show, blur, or hide");
+      }
+      if (
+        nsfwControls?.allowedSubreddits &&
+        !Array.isArray(nsfwControls.allowedSubreddits)
+      ) {
+        errors.push("NSFW controls allowed subreddits must be an array");
+      }
+      if (Array.isArray(nsfwControls?.allowedSubreddits)) {
+        if (nsfwControls.allowedSubreddits.length > 100) {
+          errors.push(
+            "NSFW controls allowed subreddits exceed 100 entry limit"
+          );
+        }
+        const invalid = nsfwControls.allowedSubreddits.filter(
+          (subreddit) => !/^[A-Za-z0-9_]{1,21}$/.test(subreddit)
+        );
+        if (invalid.length > 0) {
+          errors.push(
+            `Invalid NSFW controls allowed subreddit names: ${invalid.join(
+              ", "
+            )}`
+          );
+        }
       }
       return { valid: errors.length === 0, errors };
     },
