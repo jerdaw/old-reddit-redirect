@@ -67,8 +67,28 @@ describe.sequential("package scripts", () => {
         "src/core/background.js",
       ],
     });
+    expect(manifest.background.service_worker).toBeUndefined();
+    expect(
+      manifest.background.scripts.every((scriptPath) =>
+        fs.existsSync(path.join(firefoxStageDir, scriptPath))
+      )
+    ).toBe(true);
     expect(manifest.permissions).not.toContain("offscreen");
+    expect(manifest.browser_specific_settings.gecko).toEqual({
+      id: "{9063c2e9-e07c-4c2c-9646-cfe7ca8d0498}",
+      strict_min_version: "130.0",
+    });
+    expect(
+      manifest.browser_specific_settings.gecko.data_collection_permissions
+    ).toBeUndefined();
     expect(manifest.browser_specific_settings.gecko_android).toBeUndefined();
+    expect(manifest.host_permissions).toEqual(
+      expect.arrayContaining([
+        "*://reddit.com/*",
+        "*://i.redd.it/*",
+        "*://preview.redd.it/*",
+      ])
+    );
     expect(manifest.content_scripts.every((entry) => !("type" in entry))).toBe(
       true
     );

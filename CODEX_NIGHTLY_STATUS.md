@@ -40,8 +40,8 @@ Started: 2026-06-28
 | ORE-007 | Done        | Background runtime tests now cover generated subreddit rule removal/addition behavior.            |
 | ORE-021 | Done        | Background runtime tests now cover retained context menu actions and invalid links.               |
 | ORE-012 | Done        | NSFW controls storage now normalizes modes, blur range, booleans, and allowlists.                 |
-| ORE-018 | In Progress | Firefox staged manifest/package tests are being rechecked before edits.                           |
-| ORE-019 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-018 | Done        | Firefox staged-manifest tests now pin script loading, Gecko metadata, and host parity.            |
+| ORE-019 | In Progress | Local Node version guidance is being rechecked before edits.                                      |
 | ORE-020 | Not Started | Pending Extension Queue order.                                                                    |
 
 ## Item Notes
@@ -682,6 +682,45 @@ Follow-ups: None for this item.
 
 ### ORE-018 - Add Firefox Staged Manifest Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/package-scripts.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/package-scripts.test.js`
+- `npm run lint:firefox`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: package-script focused suite, 3 tests.
+- PASS: Firefox extension lint, 0 errors and 0 warnings.
+- PASS: full Vitest suite, 197 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+- Known notice remains: `MISSING_DATA_COLLECTION_PERMISSIONS`; no metadata was
+  added because the exact AMO declaration is a manual review item.
+- Environment note: one initial focused-test attempt failed before returning
+  test output with `Wsl/Service/E_UNEXPECTED`; `wsl --shutdown` restored the
+  environment, and the same command passed afterward.
+
+Risks: Firefox packaging tests should verify staged-manifest behavior without
+publishing or changing AMO metadata unless the expected declaration is clear.
+
+Rollback notes: Revert package tests, any narrowly scoped staging fix, and
+status updates for this item.
+
+Follow-ups: Review the future AMO data-collection permission declaration before
+adding manifest metadata.
+
+### ORE-019 - Add Local Node Version Guidance
+
 Status: In Progress
 
 Files changed: pending
@@ -690,11 +729,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Firefox packaging tests should verify staged-manifest behavior without
-publishing or changing AMO metadata unless the expected declaration is clear.
+Risks: Node guidance should reduce local/CI drift without changing package
+dependencies or forcing a version manager.
 
-Rollback notes: Revert package tests, any narrowly scoped staging fix, and
-status updates for this item.
+Rollback notes: Revert docs/version-file changes and status updates for this
+item.
 
 Follow-ups: pending
 
