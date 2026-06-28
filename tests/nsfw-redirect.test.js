@@ -85,6 +85,9 @@ function executeClassicScript(relativePath) {
 executeClassicScript("src/core/nsfw-redirect.js");
 executeClassicScript("src/content/nsfw-redirect-detector.js");
 
+const originalPushState = window.history.pushState;
+const originalReplaceState = window.history.replaceState;
+
 function getStorage() {
   return storageModule.default;
 }
@@ -95,6 +98,20 @@ function getNsfwRedirect() {
 
 function getDetector() {
   return globalThis.NsfwRedirectDetector || window.NsfwRedirectDetector;
+}
+
+function reloadDetectorScript() {
+  window.history.pushState = originalPushState;
+  window.history.replaceState = originalReplaceState;
+  delete globalThis.NsfwRedirectDetector;
+  delete window.NsfwRedirectDetector;
+  delete globalThis.__oreNsfwRedirectDetectorInitialized;
+  delete window.__oreNsfwRedirectDetectorInitialized;
+  executeClassicScript("src/content/nsfw-redirect-detector.js");
+}
+
+function flushAsyncWork() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 describe("NSFW subreddit redirect - storage", () => {
@@ -256,6 +273,7 @@ describe("NSFW subreddit redirect - helper logic", () => {
 
 describe("NSFW subreddit redirect - detector", () => {
   beforeEach(() => {
+    reloadDetectorScript();
     chrome.runtime.sendMessage.mockClear();
   });
 
@@ -294,5 +312,55 @@ describe("NSFW subreddit redirect - detector", () => {
       false
     );
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("should suppress duplicate checks for the same normalized URL", async () => {
+    const Detector = getDetector();
+    const subredditUrl =
+      "https://www.reddit.com/r/test/comments/abc123?from=detector";
+
+    expect(await Detector.requestRedirectCheck(subredditUrl)).toBe(true);
+    expect(await Detector.requestRedirectCheck(subredditUrl)).toBe(false);
+
+    expect(chrome.runtime.sendMessage).toHaveBeenCalledTimes(1);
+    expect(chrome.runtime.sendMessage).toHaveBeenCalledWith({
+      type: "CHECK_NSFW_SUBREDDIT_REDIRECT",
+      url: subredditUrl,
+    });
+  });
+
+  it("should ignore invalid URLs without throwing", async () => {
+    const Detector = getDetector();
+
+    expect(Detector.shouldCheckUrl("https://[not-a-host")).toBe(false);
+    await expect(
+      Detector.requestRedirectCheck("https://[not-a-host")
+    ).resolves.toBe(false);
+    expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("should rerun checks for SPA navigation hooks", async () => {
+    const Detector = getDetector();
+    const requestRedirectCheck = vi
+      .spyOn(Detector, "requestRedirectCheck")
+      .mockResolvedValue(false);
+
+    Detector.init();
+    requestRedirectCheck.mockClear();
+
+    window.history.pushState({}, "", "/r/pushstate");
+    await flushAsyncWork();
+
+    window.history.replaceState({}, "", "/r/replacestate");
+    await flushAsyncWork();
+
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    await flushAsyncWork();
+
+    window.dispatchEvent(new Event("pageshow"));
+    await flushAsyncWork();
+
+    expect(requestRedirectCheck).toHaveBeenCalledTimes(4);
+    requestRedirectCheck.mockRestore();
   });
 });

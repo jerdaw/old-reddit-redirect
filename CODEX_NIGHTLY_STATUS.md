@@ -36,8 +36,8 @@ Started: 2026-06-28
 | ORE-013 | Done        | Import validation now rejects malformed retained settings and NSFW allowlists.                    |
 | ORE-022 | Done        | Lean settings export/import round-trip and invalid-import no-mutation tests added.                |
 | ORE-016 | Done        | Static rule tests now pin priority ranges, app-host allows, and host-permission parity.           |
-| ORE-017 | In Progress | NSFW redirect detector SPA hook behavior is being rechecked before edits.                         |
-| ORE-007 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-017 | Done        | Detector tests now cover duplicate suppression, invalid URLs, and SPA navigation hooks.           |
+| ORE-007 | In Progress | Dynamic subreddit rule generation is being rechecked before edits.                                |
 | ORE-021 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-012 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-018 | Not Started | Pending Extension Queue order.                                                                    |
@@ -554,6 +554,37 @@ Follow-ups: None for this item.
 
 ### ORE-017 - Add NSFW Redirect Detector SPA Regression Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/nsfw-redirect.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/nsfw-redirect.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: NSFW redirect focused suite, 18 tests.
+- PASS: full Vitest suite, 189 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Detector tests should pin duplicate suppression and SPA navigation hooks
+without broadening redirect behavior.
+
+Rollback notes: Revert detector tests, any focused detector fix, and status
+updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-007 - Add Dynamic Subreddit Rule Regression Coverage
+
 Status: In Progress
 
 Files changed: pending
@@ -562,10 +593,10 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Detector tests should pin duplicate suppression and SPA navigation hooks
-without broadening redirect behavior.
+Risks: Background tests should exercise dynamic rule generation through runtime
+listeners without exposing broad internals or changing redirect behavior.
 
-Rollback notes: Revert detector tests, any focused detector fix, and status
+Rollback notes: Revert background tests, any harness helper changes, and status
 updates for this item.
 
 Follow-ups: pending
