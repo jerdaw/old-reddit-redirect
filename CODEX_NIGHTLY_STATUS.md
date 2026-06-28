@@ -27,8 +27,8 @@ Started: 2026-06-28
 | ORE-005 | Done        | Stale statistics visualization tests replaced with lean counter storage tests; validation passes. |
 | ORE-006 | Done        | Tab-switching tests now exercise the real background message handler; validation passes.          |
 | ORE-014 | Done        | Popup DOM interaction tests added for retained controls; validation passes.                       |
-| ORE-015 | In Progress | Options DOM, script, and existing tests are being rechecked before edits.                         |
-| ORE-003 | Not Started | Pending Core Queue order.                                                                         |
+| ORE-015 | Done        | Options DOM interaction tests added for retained controls; validation passes.                     |
+| ORE-003 | In Progress | Content module refresh messages and options notifications are being rechecked before edits.       |
 | ORE-008 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-009 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-010 | Not Started | Pending Extension Queue order.                                                                    |
@@ -253,6 +253,37 @@ Follow-ups: None for this item.
 
 ### ORE-015 - Add Options DOM Interaction Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/options.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/options.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: options interaction tests, 6 tests.
+- PASS: full Vitest suite, 190 tests across 18 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Options tests execute an IIFE in JSDOM; keep harness setup scoped and
+avoid runtime refactors unless a retained behavior bug is proven.
+
+Rollback notes: Revert options tests, any focused options fix, and status
+updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-003 - Add Content-Script Refresh Message Handling
+
 Status: In Progress
 
 Files changed: pending
@@ -261,11 +292,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Options tests execute an IIFE in JSDOM; keep harness setup scoped and
-avoid runtime refactors unless a retained behavior bug is proven.
+Risks: Live-refresh behavior should stay within retained modules and existing
+messages. Unknown messages must remain ignored.
 
-Rollback notes: Revert options tests, any focused options fix, and status
-updates for this item.
+Rollback notes: Revert loader/module refresh edits, options notification edits,
+tests, and status updates for this item.
 
 Follow-ups: pending
 
