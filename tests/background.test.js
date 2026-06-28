@@ -1,109 +1,200 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
-const mockStorage = { enabled: true };
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const backgroundScript = fs.readFileSync(
+  path.join(__dirname, "..", "src/core/background.js"),
+  "utf8"
+);
 
-const chrome = {
-  declarativeNetRequest: {
-    updateEnabledRulesets: vi.fn((_opts, cb) => cb && cb()),
-    getEnabledRulesets: vi.fn((cb) => cb(["ruleset_1"])),
-    updateDynamicRules: vi.fn((_opts, cb) => cb && cb()),
-    getDynamicRules: vi.fn((cb) => cb([])),
-  },
-  action: {
-    setBadgeBackgroundColor: vi.fn((_opts, cb) => cb && cb()),
-    setBadgeText: vi.fn((_opts, cb) => cb && cb()),
-    setTitle: vi.fn((_opts, cb) => cb && cb()),
-  },
-  tabs: {
-    query: vi.fn(() => Promise.resolve([])),
-    create: vi.fn((_opts, cb) => cb && cb()),
-    update: vi.fn(() => Promise.resolve()),
-    sendMessage: vi.fn((_id, _msg, cb) => cb && cb()),
-  },
-  runtime: {
-    lastError: null,
-    sendMessage: vi.fn(() => Promise.resolve()),
-    getManifest: vi.fn(() => ({ version: "19.0.0" })),
-    onInstalled: { addListener: vi.fn() },
-    onStartup: { addListener: vi.fn() },
-    onMessage: { addListener: vi.fn() },
-  },
-  storage: {
-    local: {
-      get: vi.fn((keys, callback) => {
-        const result = {};
-        if (typeof keys === "object" && !Array.isArray(keys)) {
-          Object.keys(keys).forEach((key) => {
-            result[key] = key in mockStorage ? mockStorage[key] : keys[key];
-          });
-        }
-        callback?.(result);
-      }),
-      set: vi.fn((values, callback) => {
-        Object.assign(mockStorage, values);
-        callback?.();
-      }),
-      clear: vi.fn((callback) => callback?.()),
+function createEvent() {
+  return { addListener: vi.fn() };
+}
+
+function createChromeMock({ dynamicRules = [], tabs = [] } = {}) {
+  let messageListener = null;
+  let contextMenuClickListener = null;
+
+  const chrome = {
+    declarativeNetRequest: {
+      updateEnabledRulesets: vi.fn((_opts, callback) => callback?.()),
+      getEnabledRulesets: vi.fn((callback) => callback(["ruleset_1"])),
+      getDynamicRules: vi.fn((callback) => callback(dynamicRules)),
+      updateDynamicRules: vi.fn((_opts, callback) => callback?.()),
     },
-    sync: {
-      clear: vi.fn((callback) => callback?.()),
+    action: {
+      setBadgeBackgroundColor: vi.fn((_opts, callback) => callback?.()),
+      setBadgeText: vi.fn((_opts, callback) => callback?.()),
+      setTitle: vi.fn((_opts, callback) => callback?.()),
     },
-    onChanged: { addListener: vi.fn() },
-  },
-  commands: { onCommand: { addListener: vi.fn() } },
-  contextMenus: {
-    removeAll: vi.fn((cb) => cb && cb()),
-    create: vi.fn((_opts, cb) => cb && cb()),
-    onClicked: { addListener: vi.fn() },
-  },
-  alarms: {
-    create: vi.fn(),
-    clear: vi.fn((_name, cb) => cb && cb()),
-    onAlarm: { addListener: vi.fn() },
-  },
-  webNavigation: { onCompleted: { addListener: vi.fn() } },
-  permissions: {
-    onAdded: { addListener: vi.fn() },
-    onRemoved: { addListener: vi.fn() },
-  },
-};
+    tabs: {
+      query: vi.fn((_query, callback) => {
+        callback?.(tabs);
+        return Promise.resolve(tabs);
+      }),
+      create: vi.fn((_opts, callback) => callback?.()),
+      update: vi.fn(() => Promise.resolve()),
+      sendMessage: vi.fn((_id, _message, callback) => callback?.()),
+    },
+    runtime: {
+      lastError: null,
+      sendMessage: vi.fn(() => Promise.resolve()),
+      getManifest: vi.fn(() => ({ version: "19.1.0" })),
+      onInstalled: createEvent(),
+      onStartup: createEvent(),
+      onMessage: {
+        addListener: vi.fn((listener) => {
+          messageListener = listener;
+        }),
+      },
+    },
+    storage: {
+      local: {
+        get: vi.fn((_keys, callback) => callback?.({})),
+        set: vi.fn((_values, callback) => callback?.()),
+        clear: vi.fn((callback) => callback?.()),
+      },
+      sync: {
+        clear: vi.fn((callback) => callback?.()),
+      },
+      onChanged: createEvent(),
+    },
+    commands: { onCommand: createEvent() },
+    contextMenus: {
+      removeAll: vi.fn((callback) => callback?.()),
+      create: vi.fn((_opts, callback) => callback?.()),
+      onClicked: {
+        addListener: vi.fn((listener) => {
+          contextMenuClickListener = listener;
+        }),
+      },
+    },
+    alarms: {
+      create: vi.fn(),
+      clear: vi.fn((_name, callback) => callback?.()),
+      onAlarm: createEvent(),
+    },
+    webNavigation: { onCompleted: createEvent() },
+    permissions: {
+      onAdded: createEvent(),
+      onRemoved: createEvent(),
+    },
+  };
 
-globalThis.chrome = chrome;
+  return {
+    chrome,
+    getContextMenuClickListener: () => contextMenuClickListener,
+    getMessageListener: () => messageListener,
+  };
+}
 
-beforeEach(() => {
-  vi.clearAllMocks();
-});
+function loadBackground({
+  dynamicRules = [],
+  enabled = true,
+  subredditOverrides = { whitelist: [], mutedSubreddits: [] },
+  tabs = [],
+} = {}) {
+  const { chrome, getContextMenuClickListener, getMessageListener } =
+    createChromeMock({ dynamicRules, tabs });
+  globalThis.chrome = chrome;
+  globalThis.Logger = {
+    error: vi.fn(),
+    handleChromeError: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+  };
+  globalThis.RedditPermissions = {
+    hasRequiredAccess: vi.fn(async () => true),
+  };
+  globalThis.Storage = {
+    addMutedSubreddit: vi.fn(),
+    get: vi.fn(),
+    getEnabled: vi.fn(async () => enabled),
+    getStats: vi.fn(async () => ({ todayRedirects: 0 })),
+    getSubredditOverrides: vi.fn(async () => subredditOverrides),
+    getTemporaryDisable: vi.fn(async () => ({ active: false })),
+    incrementRedirectCount: vi.fn(),
+    initialize: vi.fn(),
+    isNsfwRedirectEnabled: vi.fn(async () => false),
+    migrateFromLegacy: vi.fn(),
+    setEnabled: vi.fn(),
+    setSubredditOverrides: vi.fn(),
+    setTemporaryDisable: vi.fn(),
+  };
+  globalThis.NsfwRedirect = {
+    buildOldRedditUrl: vi.fn(),
+    buildSubredditAboutUrl: vi.fn(),
+    extractSubredditFromUrl: vi.fn(),
+    isEligibleSubredditUrl: vi.fn(),
+    normalizeSubredditName: vi.fn(),
+    parseSubredditAboutPayload: vi.fn(),
+    shouldRedirectForNsfwSubreddit: vi.fn(),
+  };
 
-describe("Background Service Worker", () => {
-  describe("Message handler dispatch", () => {
-    it("keeps only lean message types", () => {
-      const messageTypes = [
-        "UPDATE_BADGE",
-        "SET_TEMP_DISABLE",
-        "CANCEL_TEMP_DISABLE",
-        "UPDATE_SUBREDDIT_RULES",
-        "UPDATE_FRONTEND_RULES",
-        "CHECK_NSFW_SUBREDDIT_REDIRECT",
-        "CHECK_NSFW_REDIRECT_URL",
-        "SWITCH_ALL_TABS_OLD",
-        "SWITCH_ALL_TABS_NEW",
-      ];
+  new Function(backgroundScript)();
 
-      expect(messageTypes).toContain("SWITCH_ALL_TABS_OLD");
-      expect(messageTypes).not.toContain("DISABLE_FOR_TAB");
-      expect(messageTypes).not.toContain("TRACKING_CLEANED");
-    });
+  return {
+    chrome,
+    getContextMenuClickListener,
+    sendMessage(message) {
+      return new Promise((resolve) => {
+        const listener = getMessageListener();
+        expect(listener).toEqual(expect.any(Function));
+        const keepAlive = listener(message, {}, resolve);
+        expect(keepAlive).toBe(true);
+      });
+    },
+    Storage: globalThis.Storage,
+  };
+}
+
+describe("Background service worker", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  describe("Redirect rules", () => {
-    it("enables the static ruleset for old Reddit", async () => {
-      await new Promise((resolve) => {
-        chrome.declarativeNetRequest.updateEnabledRulesets(
-          { enableRulesetIds: ["ruleset_1"] },
-          resolve
-        );
+  describe("Dynamic subreddit rules", () => {
+    it("removes existing generated rules before adding whitelist rules", async () => {
+      const { chrome, sendMessage, Storage } = loadBackground({
+        dynamicRules: [{ id: 1000 }, { id: 999 }, { id: 1004 }],
+        subredditOverrides: {
+          whitelist: ["programming", "c++"],
+          mutedSubreddits: [],
+        },
       });
 
+      await expect(
+        sendMessage({ type: "UPDATE_SUBREDDIT_RULES" })
+      ).resolves.toEqual({ success: true });
+
+      expect(Storage.getSubredditOverrides).toHaveBeenCalledTimes(1);
+      expect(
+        chrome.declarativeNetRequest.updateDynamicRules
+      ).toHaveBeenNthCalledWith(
+        1,
+        { removeRuleIds: [1000, 1004] },
+        expect.any(Function)
+      );
+
+      const addRules =
+        chrome.declarativeNetRequest.updateDynamicRules.mock.calls[1][0]
+          .addRules;
+      expect(addRules).toHaveLength(2);
+      expect(addRules[0]).toMatchObject({
+        id: 1000,
+        priority: 2,
+        action: { type: "allow" },
+        condition: {
+          regexFilter: "^https?://(?:www\\.)?reddit\\.com/r/programming(?:/|$)",
+          resourceTypes: ["main_frame"],
+        },
+      });
+      expect(addRules[1].condition.regexFilter).toBe(
+        "^https?://(?:www\\.)?reddit\\.com/r/c\\+\\+(?:/|$)"
+      );
       expect(
         chrome.declarativeNetRequest.updateEnabledRulesets
       ).toHaveBeenCalledWith(
@@ -112,34 +203,75 @@ describe("Background Service Worker", () => {
       );
     });
 
-    it("disables the static ruleset when redirect is off", async () => {
-      await new Promise((resolve) => {
-        chrome.declarativeNetRequest.updateEnabledRulesets(
-          { disableRulesetIds: ["ruleset_1"] },
-          resolve
-        );
+    it("removes generated rules and adds none for an empty whitelist", async () => {
+      const { chrome, sendMessage } = loadBackground({
+        dynamicRules: [{ id: 1000 }, { id: 1001 }, { id: 998 }],
+        subredditOverrides: { whitelist: [], mutedSubreddits: [] },
       });
 
+      await expect(
+        sendMessage({ type: "UPDATE_SUBREDDIT_RULES" })
+      ).resolves.toEqual({ success: true });
+
       expect(
-        chrome.declarativeNetRequest.updateEnabledRulesets
+        chrome.declarativeNetRequest.updateDynamicRules
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        chrome.declarativeNetRequest.updateDynamicRules
       ).toHaveBeenCalledWith(
-        { disableRulesetIds: ["ruleset_1"] },
+        { removeRuleIds: [1000, 1001] },
+        expect.any(Function)
+      );
+    });
+
+    it("adds whitelist rules without a remove call when no generated rules exist", async () => {
+      const { chrome, sendMessage } = loadBackground({
+        dynamicRules: [{ id: 20 }],
+        subredditOverrides: {
+          whitelist: ["javascript"],
+          mutedSubreddits: [],
+        },
+      });
+
+      await expect(
+        sendMessage({ type: "UPDATE_SUBREDDIT_RULES" })
+      ).resolves.toEqual({ success: true });
+
+      expect(
+        chrome.declarativeNetRequest.updateDynamicRules
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        chrome.declarativeNetRequest.updateDynamicRules
+      ).toHaveBeenCalledWith(
+        {
+          addRules: [
+            {
+              id: 1000,
+              priority: 2,
+              action: { type: "allow" },
+              condition: {
+                regexFilter:
+                  "^https?://(?:www\\.)?reddit\\.com/r/javascript(?:/|$)",
+                resourceTypes: ["main_frame"],
+              },
+            },
+          ],
+        },
         expect.any(Function)
       );
     });
   });
 
-  describe("Context menu scope", () => {
-    it("creates only retained context menu actions", () => {
-      const menuIds = [
-        "open-old-reddit",
-        "whitelist-subreddit",
-        "mute-subreddit",
-      ];
+  describe("Message handler dispatch", () => {
+    it("returns an error for unknown message types without throwing", async () => {
+      const { chrome, sendMessage } = loadBackground();
 
-      expect(menuIds).toContain("open-old-reddit");
-      expect(menuIds).not.toContain("open-new-reddit");
-      expect(menuIds).not.toContain("copy-old-reddit-link");
+      await expect(sendMessage({ type: "UNKNOWN" })).resolves.toEqual({
+        error: "Unknown message type",
+      });
+      expect(
+        chrome.declarativeNetRequest.updateDynamicRules
+      ).not.toHaveBeenCalled();
     });
   });
 });

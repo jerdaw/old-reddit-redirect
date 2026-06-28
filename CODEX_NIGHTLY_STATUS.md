@@ -37,8 +37,8 @@ Started: 2026-06-28
 | ORE-022 | Done        | Lean settings export/import round-trip and invalid-import no-mutation tests added.                |
 | ORE-016 | Done        | Static rule tests now pin priority ranges, app-host allows, and host-permission parity.           |
 | ORE-017 | Done        | Detector tests now cover duplicate suppression, invalid URLs, and SPA navigation hooks.           |
-| ORE-007 | In Progress | Dynamic subreddit rule generation is being rechecked before edits.                                |
-| ORE-021 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-007 | Done        | Background runtime tests now cover generated subreddit rule removal/addition behavior.            |
+| ORE-021 | In Progress | Context menu runtime behavior is being rechecked before edits.                                    |
 | ORE-012 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-018 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-019 | Not Started | Pending Extension Queue order.                                                                    |
@@ -585,6 +585,37 @@ Follow-ups: None for this item.
 
 ### ORE-007 - Add Dynamic Subreddit Rule Regression Coverage
 
+Status: Done
+
+Files changed:
+
+- `tests/background.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/background.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: background focused suite, 4 tests.
+- PASS: full Vitest suite, 189 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting `tests/background.test.js`.
+
+Risks: Background tests should exercise dynamic rule generation through runtime
+listeners without exposing broad internals or changing redirect behavior.
+
+Rollback notes: Revert background tests, any harness helper changes, and status
+updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-021 - Add Context Menu Runtime Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -593,11 +624,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Background tests should exercise dynamic rule generation through runtime
-listeners without exposing broad internals or changing redirect behavior.
+Risks: Context menu tests should exercise retained actions through the real
+background listener without changing menu scope.
 
-Rollback notes: Revert background tests, any harness helper changes, and status
-updates for this item.
+Rollback notes: Revert background context menu tests, any focused runtime fix,
+and status updates for this item.
 
 Follow-ups: pending
 
