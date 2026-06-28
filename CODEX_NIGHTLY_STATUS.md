@@ -31,8 +31,8 @@ Started: 2026-06-28
 | ORE-003 | Done        | Loader refresh handlers and options notifications added for retained modules; validation passes.  |
 | ORE-008 | Done        | Real content-filtering tests added for subreddit, keyword, case, empty, and refresh behavior.     |
 | ORE-009 | Done        | Real dark-mode tests added for modes, auto matchMedia behavior, and cleanup.                      |
-| ORE-010 | In Progress | Nag-blocking module and selector behavior are being rechecked before edits.                       |
-| ORE-011 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-010 | Done        | Real nag-blocking tests added for enabled, disabled, selectors, and safe query handling.          |
+| ORE-011 | In Progress | NSFW controls module and duplicated tests are being rechecked before edits.                       |
 | ORE-013 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-022 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-016 | Not Started | Pending Extension Queue order.                                                                    |
@@ -391,6 +391,37 @@ Follow-ups: None for this item.
 
 ### ORE-010 - Add Nag Blocking Implementation Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/nag-blocking.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/nag-blocking.test.js tests/modules.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: nag-blocking/module targeted tests, 24 tests.
+- PASS: full Vitest suite, 207 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting `tests/nag-blocking.test.js`.
+
+Risks: Nag-blocking tests should stay within the retained single-toggle
+selector set and avoid expanding granular nag-blocking behavior.
+
+Rollback notes: Revert nag-blocking tests, any narrowly scoped nag-blocking fix,
+and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-011 - Exercise Real NSFW Controls Module
+
 Status: In Progress
 
 Files changed: pending
@@ -399,11 +430,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Nag-blocking tests should stay within the retained single-toggle
-selector set and avoid expanding granular nag-blocking behavior.
+Risks: NSFW controls tests should import the real retained module and avoid
+duplicating behavior in test-only helpers.
 
-Rollback notes: Revert nag-blocking tests, any narrowly scoped nag-blocking fix,
-and status updates for this item.
+Rollback notes: Revert NSFW controls tests, any focused runtime fix, and status
+updates for this item.
 
 Follow-ups: pending
 
