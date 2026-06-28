@@ -1,16 +1,16 @@
-# Safe Overnight Work Queue Status
+# Safe Overnight Work Queue Status (Archived)
 
-Status artifact: `CODEX_NIGHTLY_STATUS.md`
+Status artifact: `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
-Source plan: `CODEX_NIGHTLY_PLAN.md`
+Source plan: `docs/archive/2026-06-28-autonomous-maintenance-plan.md`
 
 Started: 2026-06-28
 
 ## Current Baseline
 
 - Branch: `master`
-- Initial status before implementation: `## master...origin/master` with
-  untracked `CODEX_NIGHTLY_PLAN.md`
+- Initial status before implementation: `## master...origin/master` with an
+  untracked root planning artifact
 - Applicable instruction file re-read: `AGENTS.md`
 - Additional scope files checked: no `AGENTS.override.md` at repo root and no
   parent `AGENTS.md` or `AGENTS.override.md` one level up
@@ -57,7 +57,7 @@ Files changed:
 - `scripts/check-package.js`
 - `tests/package-scripts.test.js`
 - `Makefile`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -96,7 +96,7 @@ Files changed:
 - `src/pages/popup/popup.js`
 - `src/pages/options/options.js`
 - `tests/reddit-permissions.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -129,7 +129,7 @@ Status: Done
 Files changed:
 
 - `tests/modules.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -162,7 +162,7 @@ Status: Done
 Files changed:
 
 - `tests/stats.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -194,7 +194,7 @@ Status: Done
 Files changed:
 
 - `tests/switch-tabs.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -225,7 +225,7 @@ Status: Done
 Files changed:
 
 - `tests/popup.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -258,7 +258,7 @@ Status: Done
 Files changed:
 
 - `tests/options.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -295,7 +295,7 @@ Files changed:
 - `src/pages/options/options.js`
 - `tests/modules.test.js`
 - `tests/options.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -328,7 +328,7 @@ Status: Done
 Files changed:
 
 - `tests/content-filtering.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -362,7 +362,7 @@ Status: Done
 Files changed:
 
 - `tests/dark-mode.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -396,7 +396,7 @@ Status: Done
 Files changed:
 
 - `tests/nag-blocking.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -427,7 +427,7 @@ Status: Done
 Files changed:
 
 - `tests/nsfw-controls.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -463,7 +463,7 @@ Files changed:
 
 - `src/core/storage-migration.js`
 - `tests/storage.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -497,7 +497,7 @@ Status: Done
 Files changed:
 
 - `tests/storage.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -528,7 +528,7 @@ Status: Done
 Files changed:
 
 - `tests/rules.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -559,7 +559,7 @@ Status: Done
 Files changed:
 
 - `tests/nsfw-redirect.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -590,7 +590,7 @@ Status: Done
 Files changed:
 
 - `tests/background.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -621,7 +621,7 @@ Status: Done
 Files changed:
 
 - `tests/background.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -656,7 +656,7 @@ Files changed:
 
 - `src/core/storage.js`
 - `tests/storage.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -687,7 +687,7 @@ Status: Done
 Files changed:
 
 - `tests/package-scripts.test.js`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -728,7 +728,7 @@ Files changed:
 - `.nvmrc`
 - `README.md`
 - `CONTRIBUTING.md`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 
@@ -756,7 +756,7 @@ Files changed:
 
 - `ROADMAP.md`
 - `testing-guidelines.md`
-- `CODEX_NIGHTLY_STATUS.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Commands run:
 

@@ -7,7 +7,7 @@ Contributor and automation instructions for this repository.
 | Command                | Purpose                                  |
 | ---------------------- | ---------------------------------------- |
 | `npm ci`               | Install dependencies from lockfile       |
-| `npm test`             | Run the Vitest suite (203 tests)         |
+| `npm test`             | Run the Vitest suite                     |
 | `npm run dev`          | Live-reload dev server                   |
 | `npm run lint:fix`     | Fix linting issues                       |
 | `npm run format`       | Format with Prettier                     |

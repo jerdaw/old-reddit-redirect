@@ -1,21 +1,19 @@
-# Autonomous Overnight Work Plan
+# Autonomous Overnight Work Plan (Archived)
 
 This is a repo-specific queue for a long unattended maintenance run. It is an
-active temporary planning artifact and should move to `docs/archive/` only after
-the work is completed and summarized.
+archived as historical context after all queued work was completed and
+summarized.
 
 ## Chosen Path
 
-Path: `CODEX_NIGHTLY_PLAN.md`
+Path: `docs/archive/2026-06-28-autonomous-maintenance-plan.md`
 
 Why this fits:
 
 - `docs/README.md` says temporary implementation plans should live in the
-  project root while active.
-- `.gitignore` ignores generic `IMPLEMENTATION-PLAN*.md` and similar planning
-  names, so this specific filename stays reviewable.
-- The path is outside protected, generated, dependency, secret, and vendor
-  locations.
+  project root while active, then move into `docs/archive/` when completed.
+- The archived path uses an ISO date prefix and stays outside protected,
+  generated, dependency, secret, and vendor locations.
 
 ## Repo Facts
 

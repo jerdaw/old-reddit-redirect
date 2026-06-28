@@ -31,6 +31,8 @@ The lean-core feature reduction is complete and archived:
 
 - `docs/adr/006-lean-core-reset.md`
 - `docs/archive/2026-04-28-lean-core-feature-reduction-log.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-plan.md`
+- `docs/archive/2026-06-28-autonomous-maintenance-status.md`
 
 Removed from active product scope:
 

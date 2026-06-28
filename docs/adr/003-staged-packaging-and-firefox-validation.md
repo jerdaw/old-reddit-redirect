@@ -27,6 +27,8 @@ Adopt a staged package directory as the single source of truth for build and Fir
 - Build a staged extension payload under `build/package`
 - Copy only release-relevant files into the staged payload
 - Zip from the staged payload, not directly from the repo root
+- Create and inspect zip artifacts with repository Node tooling rather than
+  relying on host `zip` or `unzip` binaries
 - Verify that required files are present and repo-only files are absent before using the zip
 - Run `web-ext lint` against the staged payload
 - Treat Firefox compatibility as advisory in general CI, but keep it as a blocking check before Firefox publication
@@ -40,6 +42,8 @@ Adopt a staged package directory as the single source of truth for build and Fir
 ## Consequences
 
 - `make` now depends on the staged package scripts and verifies the final zip contents.
+- Local and CI package checks no longer depend on system `zip` or `unzip`
+  tools being installed.
 - Firefox lint now reflects actual extension compatibility issues instead of repo-root noise.
 - CI no longer blocks Chrome-first validation on known Firefox MV3 incompatibilities.
 - Firefox publishing remains explicitly gated, making the support boundary visible and intentional.

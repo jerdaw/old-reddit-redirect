@@ -43,6 +43,7 @@ ready to be turned into store copy for v19.1.0.
 
 - Fixed storage race conditions and nested-merge data loss in settings updates.
 - Added staged build verification to ensure packaged artifacts include `_locales/` and exclude repo-only files.
+- Removed the packaging dependency on system `zip` and `unzip` binaries.
 - Updated contributor tooling guidance to a Node 20+ baseline, matching the current test and CI stack.
 - Reduced Firefox compatibility lint noise to a notice-only state by replacing the remaining flagged dynamic `innerHTML` renderers.
 - Corrected release automation so Chrome and Firefox assets are built and published from their browser-specific packages.
@@ -52,7 +53,7 @@ ready to be turned into store copy for v19.1.0.
 
 - `npm run lint`
 - `npm run format:check`
-- `npm test` (203 tests across 16 suites)
+- `npm test` (197 tests across 21 files)
 - `make`
 - `make firefox`
 

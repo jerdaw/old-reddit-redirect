@@ -52,6 +52,8 @@ Historical planning and implementation documents:
 - **2026-03-16-firefox-parity-maintenance-log.md** - Firefox parity and product-scope cleanup log (completed)
 - **2026-04-22-v19.1.0-maintenance-log.md** - v19.1.0 maintenance, Firefox runtime recovery, and NSFW redirect completion log
 - **2026-04-28-lean-core-feature-reduction-log.md** - Lean-core feature reduction and settings reset log
+- **2026-06-28-autonomous-maintenance-plan.md** - Archived unattended maintenance queue
+- **2026-06-28-autonomous-maintenance-status.md** - Completed unattended maintenance status log
 - **PHASE-\*-SUMMARY.md** - Phase completion summaries
 - **SINK-IT-FEATURE-ANALYSIS.md** - Feature comparison analysis
 

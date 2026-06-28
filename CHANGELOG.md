@@ -25,7 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nag blocking**: Replaced granular categories with one toggle and one maintained selector set.
 - **Context menus**: Retained only old Reddit opening, subreddit exception, and subreddit mute actions.
 - **Support surface**: Retained external support links instead of in-extension report flows.
-- **Test suite**: Reduced coverage to supported behavior, now 203 Vitest tests across 16 suites.
+- **Test suite**: Reduced coverage to supported behavior, now 197 Vitest tests across 21 files.
+- **Package tooling**: Build and package verification no longer require system `zip` or `unzip` binaries.
 
 ### Fixed
 

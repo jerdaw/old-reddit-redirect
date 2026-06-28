@@ -103,7 +103,7 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 
 **Testing & Documentation:**
 
-- `tests/` - Focused test suite (203 tests across 16 suites)
+- `tests/` - Focused Vitest suite for retained behavior
 - `AGENTS.md` - Complete architecture and contributor guide
 - `docs/migration/MIGRATION-COMPLETE.md` - Modular architecture migration summary
 - `ROADMAP.md` - Feature roadmap and release planning
