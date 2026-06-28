@@ -25,8 +25,8 @@ Started: 2026-06-28
 | ORE-002 | Done        | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass.     |
 | ORE-004 | Done        | Placeholder module tests replaced with file-backed assertions; validation passes.                 |
 | ORE-005 | Done        | Stale statistics visualization tests replaced with lean counter storage tests; validation passes. |
-| ORE-006 | In Progress | Tab-switching tests and background runtime are being rechecked before edits.                      |
-| ORE-014 | Not Started | Pending Core Queue order.                                                                         |
+| ORE-006 | Done        | Tab-switching tests now exercise the real background message handler; validation passes.          |
+| ORE-014 | In Progress | Popup DOM, script, and existing popup tests are being rechecked before edits.                     |
 | ORE-015 | Not Started | Pending Core Queue order.                                                                         |
 | ORE-003 | Not Started | Pending Core Queue order.                                                                         |
 | ORE-008 | Not Started | Pending Extension Queue order.                                                                    |
@@ -189,6 +189,37 @@ Follow-ups: None for this item.
 
 ### ORE-006 - Exercise Real Tab-Switching Runtime Logic
 
+Status: Done
+
+Files changed:
+
+- `tests/switch-tabs.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/switch-tabs.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: switch-tabs runtime test, 16 tests.
+- PASS: full Vitest suite, 178 tests across 16 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Background service worker tests require careful Chrome API isolation.
+Prefer test harness changes over runtime behavior changes.
+
+Rollback notes: Revert `tests/switch-tabs.test.js`, any background harness
+helpers, and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-014 - Add Popup DOM Interaction Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -197,11 +228,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Background service worker tests require careful Chrome API isolation.
-Prefer test harness changes over runtime behavior changes.
+Risks: Popup tests execute an IIFE in JSDOM; keep harness setup scoped and avoid
+runtime refactors unless a retained behavior bug is proven.
 
-Rollback notes: Revert `tests/switch-tabs.test.js`, any background harness
-helpers, and status updates for this item.
+Rollback notes: Revert popup tests, any focused popup fix, and status updates
+for this item.
 
 Follow-ups: pending
 
