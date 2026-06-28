@@ -32,8 +32,8 @@ Started: 2026-06-28
 | ORE-008 | Done        | Real content-filtering tests added for subreddit, keyword, case, empty, and refresh behavior.     |
 | ORE-009 | Done        | Real dark-mode tests added for modes, auto matchMedia behavior, and cleanup.                      |
 | ORE-010 | Done        | Real nag-blocking tests added for enabled, disabled, selectors, and safe query handling.          |
-| ORE-011 | In Progress | NSFW controls module and duplicated tests are being rechecked before edits.                       |
-| ORE-013 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-011 | Done        | Duplicated NSFW helper tests replaced with real `applyNsfwControls()` DOM tests.                  |
+| ORE-013 | In Progress | Retained import validation paths are being rechecked before edits.                                |
 | ORE-022 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-016 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-017 | Not Started | Pending Extension Queue order.                                                                    |
@@ -422,6 +422,41 @@ Follow-ups: None for this item.
 
 ### ORE-011 - Exercise Real NSFW Controls Module
 
+Status: Done
+
+Files changed:
+
+- `tests/nsfw-controls.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/nsfw-controls.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: NSFW controls implementation test, 8 tests.
+- PASS: full Vitest suite, 176 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting `tests/nsfw-controls.test.js`.
+- The old file's duplicated pure helper assertions were replaced with
+  implementation-backed DOM coverage of disabled/show cleanup, blur, hide,
+  current-subreddit allowlist, per-post allowlist, warning overlays, and reveal
+  timing.
+
+Risks: NSFW controls tests should import the real retained module and avoid
+duplicating behavior in test-only helpers.
+
+Rollback notes: Revert NSFW controls tests, any focused runtime fix, and status
+updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-013 - Tighten Import Validation For Retained Settings
+
 Status: In Progress
 
 Files changed: pending
@@ -430,11 +465,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: NSFW controls tests should import the real retained module and avoid
-duplicating behavior in test-only helpers.
+Risks: Import validation should reject malformed retained settings before
+calling setter APIs, while keeping existing valid exports importable.
 
-Rollback notes: Revert NSFW controls tests, any focused runtime fix, and status
-updates for this item.
+Rollback notes: Revert storage migration validation edits, storage tests, and
+status updates for this item.
 
 Follow-ups: pending
 
