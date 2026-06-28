@@ -15,6 +15,12 @@ Use fast local checks to keep the repo healthy without overloading CI quotas.
 - Leave browser end-to-end coverage to GitHub CI when quota allows.
 - Prefer targeted manual checks and package validation over adding expensive CI jobs while on limited GitHub Actions quota.
 
+## Dependency Audits
+
+- Use `npm audit --omit=dev` as the production dependency audit check.
+- Treat full `npm audit --audit-level=moderate` findings as dev-tooling follow-up work unless production dependencies are affected.
+- Do not run `npm audit fix --force` unattended. The current forced audit path includes a breaking `web-ext@10.4.0` upgrade and needs manual review.
+
 ## Test Changes
 
 - Add or update tests whenever behavior, packaging rules, storage migrations, or support boundaries change.

@@ -8,7 +8,7 @@
 **Status**: Lean-core release candidate
 **Architecture**: Manifest V3, static declarative redirect rules, small content module loader
 **Storage schema**: v5 lean reset
-**Test coverage**: 203 Vitest tests across 16 suites
+**Test coverage**: 197 Vitest tests across 21 suites
 
 Old Reddit Enhanced is now focused on reliable old Reddit redirection with a
 small set of supporting controls:
@@ -57,7 +57,10 @@ Removed from active product scope:
 - Keep Chrome and Firefox desktop staged packages validated before release.
 - Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
   metadata if AMO requires it.
-- Revisit remaining dev-only `npm audit` findings in a tooling-only pass.
+- Keep `npm audit --omit=dev` green for production dependency posture.
+- Revisit remaining dev-only `npm audit` findings in a tooling-only pass; do
+  not run `npm audit fix --force` unattended because the current forced path
+  includes a breaking `web-ext@10.4.0` upgrade.
 - Keep GitHub Actions usage lean while the project remains on limited free-tier
   CI quota.
 - Monitor user feedback after the lean-core reset before adding any new product
@@ -93,4 +96,4 @@ New work should satisfy most of these criteria:
 - `roadmap-process.md` - roadmap and archive process.
 - `docs/archive/SINK-IT-FEATURE-ANALYSIS.md` - historical competitive analysis.
 
-_Last updated: 2026-04-28_
+_Last updated: 2026-06-28_

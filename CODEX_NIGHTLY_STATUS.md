@@ -19,30 +19,30 @@ Started: 2026-06-28
 
 ## Queue Status
 
-| ID      | Status      | Evidence                                                                                          |
-| ------- | ----------- | ------------------------------------------------------------------------------------------------- |
-| ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`.       |
-| ORE-002 | Done        | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass.     |
-| ORE-004 | Done        | Placeholder module tests replaced with file-backed assertions; validation passes.                 |
-| ORE-005 | Done        | Stale statistics visualization tests replaced with lean counter storage tests; validation passes. |
-| ORE-006 | Done        | Tab-switching tests now exercise the real background message handler; validation passes.          |
-| ORE-014 | Done        | Popup DOM interaction tests added for retained controls; validation passes.                       |
-| ORE-015 | Done        | Options DOM interaction tests added for retained controls; validation passes.                     |
-| ORE-003 | Done        | Loader refresh handlers and options notifications added for retained modules; validation passes.  |
-| ORE-008 | Done        | Real content-filtering tests added for subreddit, keyword, case, empty, and refresh behavior.     |
-| ORE-009 | Done        | Real dark-mode tests added for modes, auto matchMedia behavior, and cleanup.                      |
-| ORE-010 | Done        | Real nag-blocking tests added for enabled, disabled, selectors, and safe query handling.          |
-| ORE-011 | Done        | Duplicated NSFW helper tests replaced with real `applyNsfwControls()` DOM tests.                  |
-| ORE-013 | Done        | Import validation now rejects malformed retained settings and NSFW allowlists.                    |
-| ORE-022 | Done        | Lean settings export/import round-trip and invalid-import no-mutation tests added.                |
-| ORE-016 | Done        | Static rule tests now pin priority ranges, app-host allows, and host-permission parity.           |
-| ORE-017 | Done        | Detector tests now cover duplicate suppression, invalid URLs, and SPA navigation hooks.           |
-| ORE-007 | Done        | Background runtime tests now cover generated subreddit rule removal/addition behavior.            |
-| ORE-021 | Done        | Background runtime tests now cover retained context menu actions and invalid links.               |
-| ORE-012 | Done        | NSFW controls storage now normalizes modes, blur range, booleans, and allowlists.                 |
-| ORE-018 | Done        | Firefox staged-manifest tests now pin script loading, Gecko metadata, and host parity.            |
-| ORE-019 | Done        | Added `.nvmrc` and documented Node 20 local/CI baseline.                                          |
-| ORE-020 | In Progress | Dev audit follow-up documentation is being rechecked before edits.                                |
+| ID      | Status | Evidence                                                                                          |
+| ------- | ------ | ------------------------------------------------------------------------------------------------- |
+| ORE-001 | Done   | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`.       |
+| ORE-002 | Done   | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass.     |
+| ORE-004 | Done   | Placeholder module tests replaced with file-backed assertions; validation passes.                 |
+| ORE-005 | Done   | Stale statistics visualization tests replaced with lean counter storage tests; validation passes. |
+| ORE-006 | Done   | Tab-switching tests now exercise the real background message handler; validation passes.          |
+| ORE-014 | Done   | Popup DOM interaction tests added for retained controls; validation passes.                       |
+| ORE-015 | Done   | Options DOM interaction tests added for retained controls; validation passes.                     |
+| ORE-003 | Done   | Loader refresh handlers and options notifications added for retained modules; validation passes.  |
+| ORE-008 | Done   | Real content-filtering tests added for subreddit, keyword, case, empty, and refresh behavior.     |
+| ORE-009 | Done   | Real dark-mode tests added for modes, auto matchMedia behavior, and cleanup.                      |
+| ORE-010 | Done   | Real nag-blocking tests added for enabled, disabled, selectors, and safe query handling.          |
+| ORE-011 | Done   | Duplicated NSFW helper tests replaced with real `applyNsfwControls()` DOM tests.                  |
+| ORE-013 | Done   | Import validation now rejects malformed retained settings and NSFW allowlists.                    |
+| ORE-022 | Done   | Lean settings export/import round-trip and invalid-import no-mutation tests added.                |
+| ORE-016 | Done   | Static rule tests now pin priority ranges, app-host allows, and host-permission parity.           |
+| ORE-017 | Done   | Detector tests now cover duplicate suppression, invalid URLs, and SPA navigation hooks.           |
+| ORE-007 | Done   | Background runtime tests now cover generated subreddit rule removal/addition behavior.            |
+| ORE-021 | Done   | Background runtime tests now cover retained context menu actions and invalid links.               |
+| ORE-012 | Done   | NSFW controls storage now normalizes modes, blur range, booleans, and allowlists.                 |
+| ORE-018 | Done   | Firefox staged-manifest tests now pin script loading, Gecko metadata, and host parity.            |
+| ORE-019 | Done   | Added `.nvmrc` and documented Node 20 local/CI baseline.                                          |
+| ORE-020 | Done   | Dev audit follow-up docs now distinguish production audit from dev-tooling upgrades.              |
 
 ## Item Notes
 
@@ -750,13 +750,23 @@ Follow-ups: None for this item.
 
 ### ORE-020 - Document Dev Audit Follow-Up Without Force Upgrades
 
-Status: In Progress
+Status: Done
 
-Files changed: pending
+Files changed:
 
-Commands run: pending
+- `ROADMAP.md`
+- `testing-guidelines.md`
+- `CODEX_NIGHTLY_STATUS.md`
 
-Validation results: pending
+Commands run:
+
+- `npm run format:check`
+- `npm audit --omit=dev`
+
+Validation results:
+
+- PASS: Prettier format check.
+- PASS: production dependency audit found 0 vulnerabilities.
 
 Risks: Audit notes should distinguish production dependency safety from
 dev-tooling follow-up and must not change dependency files.
@@ -764,7 +774,8 @@ dev-tooling follow-up and must not change dependency files.
 Rollback notes: Revert documentation-only changes and status updates for this
 item.
 
-Follow-ups: pending
+Follow-ups: Manual review remains needed before any forced dev-tooling audit
+upgrade, especially the `web-ext@10.4.0` path.
 
 ## Final Inventory
 
