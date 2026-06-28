@@ -19,30 +19,30 @@ Started: 2026-06-28
 
 ## Queue Status
 
-| ID      | Status      | Evidence                                                                                      |
-| ------- | ----------- | --------------------------------------------------------------------------------------------- |
-| ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`.   |
-| ORE-002 | Done        | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass. |
-| ORE-004 | Done        | Placeholder module tests replaced with file-backed assertions; validation passes.             |
-| ORE-005 | In Progress | Statistics tests and storage files are being rechecked before edits.                          |
-| ORE-006 | Not Started | Pending Core Queue order.                                                                     |
-| ORE-014 | Not Started | Pending Core Queue order.                                                                     |
-| ORE-015 | Not Started | Pending Core Queue order.                                                                     |
-| ORE-003 | Not Started | Pending Core Queue order.                                                                     |
-| ORE-008 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-009 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-010 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-011 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-013 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-022 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-016 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-017 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-007 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-021 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-012 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-018 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-019 | Not Started | Pending Extension Queue order.                                                                |
-| ORE-020 | Not Started | Pending Extension Queue order.                                                                |
+| ID      | Status      | Evidence                                                                                          |
+| ------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`.       |
+| ORE-002 | Done        | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass.     |
+| ORE-004 | Done        | Placeholder module tests replaced with file-backed assertions; validation passes.                 |
+| ORE-005 | Done        | Stale statistics visualization tests replaced with lean counter storage tests; validation passes. |
+| ORE-006 | In Progress | Tab-switching tests and background runtime are being rechecked before edits.                      |
+| ORE-014 | Not Started | Pending Core Queue order.                                                                         |
+| ORE-015 | Not Started | Pending Core Queue order.                                                                         |
+| ORE-003 | Not Started | Pending Core Queue order.                                                                         |
+| ORE-008 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-009 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-010 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-011 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-013 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-022 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-016 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-017 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-007 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-021 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-012 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-018 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-019 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-020 | Not Started | Pending Extension Queue order.                                                                    |
 
 ## Item Notes
 
@@ -157,6 +157,38 @@ Follow-ups: None for this item.
 
 ### ORE-005 - Retarget Stale Statistics Tests To Lean Counters
 
+Status: Done
+
+Files changed:
+
+- `tests/stats.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/stats.test.js tests/storage.test.js`
+- `rg -n "Weekly|weekly|trend|perSubreddit|Subreddit percentage|history" tests/stats.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: stats/storage targeted tests, 18 tests.
+- PASS: removed-scope search now only finds assertions that those fields are absent from defaults.
+- PASS: full Vitest suite, 192 tests across 16 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Test edits should remove stale advanced-statistics assumptions without
+changing storage behavior unless a current-scope bug is proven.
+
+Rollback notes: Revert `tests/stats.test.js` and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-006 - Exercise Real Tab-Switching Runtime Logic
+
 Status: In Progress
 
 Files changed: pending
@@ -165,10 +197,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Test edits should remove stale advanced-statistics assumptions without
-changing storage behavior unless a current-scope bug is proven.
+Risks: Background service worker tests require careful Chrome API isolation.
+Prefer test harness changes over runtime behavior changes.
 
-Rollback notes: Revert `tests/stats.test.js` and status updates for this item.
+Rollback notes: Revert `tests/switch-tabs.test.js`, any background harness
+helpers, and status updates for this item.
 
 Follow-ups: pending
 
