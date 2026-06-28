@@ -39,8 +39,8 @@ Started: 2026-06-28
 | ORE-017 | Done        | Detector tests now cover duplicate suppression, invalid URLs, and SPA navigation hooks.           |
 | ORE-007 | Done        | Background runtime tests now cover generated subreddit rule removal/addition behavior.            |
 | ORE-021 | Done        | Background runtime tests now cover retained context menu actions and invalid links.               |
-| ORE-012 | In Progress | NSFW controls storage normalization is being rechecked before edits.                              |
-| ORE-018 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-012 | Done        | NSFW controls storage now normalizes modes, blur range, booleans, and allowlists.                 |
+| ORE-018 | In Progress | Firefox staged manifest/package tests are being rechecked before edits.                           |
 | ORE-019 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-020 | Not Started | Pending Extension Queue order.                                                                    |
 
@@ -650,6 +650,38 @@ Follow-ups: None for this item.
 
 ### ORE-012 - Normalize NSFW Controls Storage
 
+Status: Done
+
+Files changed:
+
+- `src/core/storage.js`
+- `tests/storage.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/storage.test.js tests/nsfw-controls.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: storage/NSFW-controls targeted tests, 29 tests.
+- PASS: full Vitest suite, 197 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting `src/core/storage.js`.
+
+Risks: Storage normalization tightens user-setting values; keep ranges aligned
+with the current UI and schema defaults.
+
+Rollback notes: Revert storage normalization edits, related storage/NSFW tests,
+and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-018 - Add Firefox Staged Manifest Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -658,11 +690,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Storage normalization tightens user-setting values; keep ranges aligned
-with the current UI and schema defaults.
+Risks: Firefox packaging tests should verify staged-manifest behavior without
+publishing or changing AMO metadata unless the expected declaration is clear.
 
-Rollback notes: Revert storage normalization edits, related storage/NSFW tests,
-and status updates for this item.
+Rollback notes: Revert package tests, any narrowly scoped staging fix, and
+status updates for this item.
 
 Follow-ups: pending
 

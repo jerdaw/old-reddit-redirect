@@ -1,7 +1,59 @@
 import { describe, it, expect, vi } from "vitest";
 
+const storageModule = await import("../src/core/storage.js");
+
 function getTodayDate() {
   return new Date().toISOString().split("T")[0];
+}
+
+function getStorageApi() {
+  return storageModule.default;
+}
+
+function mockChromeStorage(store = {}) {
+  const chromeMock = {
+    runtime: { lastError: null },
+    storage: {
+      local: {
+        get: vi.fn((keys, callback) => {
+          if (keys === null) {
+            callback({ ...store });
+            return;
+          }
+
+          const result = {};
+          if (typeof keys === "object" && !Array.isArray(keys)) {
+            for (const [key, defaultValue] of Object.entries(keys)) {
+              result[key] = key in store ? store[key] : defaultValue;
+            }
+          } else {
+            result[keys] = store[keys];
+          }
+          callback(result);
+        }),
+        set: vi.fn((values, callback) => {
+          Object.assign(store, values);
+          callback?.();
+        }),
+        remove: vi.fn((keys, callback) => {
+          const list = Array.isArray(keys) ? keys : [keys];
+          for (const key of list) {
+            delete store[key];
+          }
+          callback?.();
+        }),
+        clear: vi.fn((callback) => {
+          for (const key of Object.keys(store)) {
+            delete store[key];
+          }
+          callback?.();
+        }),
+      },
+    },
+  };
+  globalThis.chrome = chromeMock;
+  window.chrome = chromeMock;
+  return chromeMock;
 }
 
 describe("Storage API", () => {
@@ -43,6 +95,95 @@ describe("Storage API", () => {
       expect(defaults.sortPreferences).toBeUndefined();
       expect(defaults.scrollPositions).toBeUndefined();
       expect(defaults.mutedUsers).toBeUndefined();
+    });
+  });
+
+  describe("NSFW controls storage normalization", () => {
+    it("normalizes invalid NSFW control values at the write boundary", async () => {
+      const store = {};
+      mockChromeStorage(store);
+
+      await getStorageApi().setNsfwControls({
+        enabled: "yes",
+        visibility: "dim",
+        blurIntensity: 100,
+        revealOnHover: "no",
+        showWarning: 0,
+        allowedSubreddits: ["/r/Zed", " Art ", "art", "", "r/Pics"],
+      });
+
+      expect(store.nsfwControls).toEqual({
+        enabled: false,
+        visibility: "show",
+        blurIntensity: 20,
+        revealOnHover: true,
+        showWarning: true,
+        allowedSubreddits: ["art", "pics", "zed"],
+      });
+    });
+
+    it("preserves valid NSFW control values and false booleans", async () => {
+      const store = {};
+      mockChromeStorage(store);
+
+      await getStorageApi().setNsfwControls({
+        enabled: true,
+        visibility: "hide",
+        blurIntensity: "12",
+        revealOnHover: false,
+        showWarning: false,
+        allowedSubreddits: ["Gaming", "r/pics"],
+      });
+
+      expect(store.nsfwControls).toEqual({
+        enabled: true,
+        visibility: "hide",
+        blurIntensity: 12,
+        revealOnHover: false,
+        showWarning: false,
+        allowedSubreddits: ["gaming", "pics"],
+      });
+    });
+
+    it("clamps low blur intensity and caps allowed subreddits", async () => {
+      const store = {};
+      mockChromeStorage(store);
+
+      await getStorageApi().setNsfwControls({
+        blurIntensity: 2,
+        allowedSubreddits: Array.from(
+          { length: 105 },
+          (_, index) => `Sub${String(index).padStart(3, "0")}`
+        ),
+      });
+
+      expect(store.nsfwControls.blurIntensity).toBe(5);
+      expect(store.nsfwControls.allowedSubreddits).toHaveLength(100);
+      expect(store.nsfwControls.allowedSubreddits[0]).toBe("sub000");
+      expect(store.nsfwControls.allowedSubreddits[99]).toBe("sub099");
+    });
+
+    it("returns normalized NSFW controls from stored data", async () => {
+      const store = {
+        nsfwControls: {
+          enabled: true,
+          visibility: "unknown",
+          blurIntensity: "15",
+          revealOnHover: false,
+          showWarning: "yes",
+          allowedSubreddits: ["r/Art", "art", "Pics"],
+        },
+      };
+      mockChromeStorage(store);
+
+      await expect(getStorageApi().getNsfwControls()).resolves.toEqual({
+        enabled: true,
+        visibility: "show",
+        blurIntensity: 15,
+        revealOnHover: false,
+        showWarning: true,
+        allowedSubreddits: ["art", "pics"],
+      });
     });
   });
 

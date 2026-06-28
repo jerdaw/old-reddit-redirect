@@ -32,11 +32,65 @@
     return String(subreddit || "")
       .trim()
       .toLowerCase()
-      .replace(/^r\//, "");
+      .replace(/^\/?r\//, "");
   }
 
   function normalizeKeyword(keyword) {
     return String(keyword || "").trim();
+  }
+
+  const VALID_NSFW_VISIBILITY = new Set(["show", "blur", "hide"]);
+  const MIN_NSFW_BLUR_INTENSITY = 5;
+  const MAX_NSFW_BLUR_INTENSITY = 20;
+
+  function normalizeBoolean(value, fallback) {
+    return typeof value === "boolean" ? value : fallback;
+  }
+
+  function normalizeNsfwBlurIntensity(value) {
+    if (typeof value === "string" && value.trim() === "") {
+      return DEFAULTS.nsfwControls.blurIntensity;
+    }
+    if (typeof value !== "number" && typeof value !== "string") {
+      return DEFAULTS.nsfwControls.blurIntensity;
+    }
+
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) {
+      return DEFAULTS.nsfwControls.blurIntensity;
+    }
+
+    return Math.min(
+      MAX_NSFW_BLUR_INTENSITY,
+      Math.max(MIN_NSFW_BLUR_INTENSITY, Math.round(numeric))
+    );
+  }
+
+  function normalizeSubredditList(values, maxEntries) {
+    if (!Array.isArray(values)) {
+      return [];
+    }
+
+    return [...new Set(values.map(normalizeSubreddit).filter(Boolean))]
+      .sort()
+      .slice(0, maxEntries);
+  }
+
+  function normalizeNsfwControls(config) {
+    const defaults = DEFAULTS.nsfwControls;
+    return {
+      enabled: normalizeBoolean(config?.enabled, defaults.enabled),
+      visibility: VALID_NSFW_VISIBILITY.has(config?.visibility)
+        ? config.visibility
+        : defaults.visibility,
+      blurIntensity: normalizeNsfwBlurIntensity(config?.blurIntensity),
+      revealOnHover: normalizeBoolean(
+        config?.revealOnHover,
+        defaults.revealOnHover
+      ),
+      showWarning: normalizeBoolean(config?.showWarning, defaults.showWarning),
+      allowedSubreddits: normalizeSubredditList(config?.allowedSubreddits, 100),
+    };
   }
 
   const Storage = {
@@ -228,17 +282,14 @@
     },
 
     async getNsfwControls() {
-      return {
+      return normalizeNsfwControls({
         ...DEFAULTS.nsfwControls,
         ...(await this.get("nsfwControls", DEFAULTS.nsfwControls)),
-      };
+      });
     },
 
     async setNsfwControls(config) {
-      await this.set("nsfwControls", {
-        ...DEFAULTS.nsfwControls,
-        ...config,
-      });
+      await this.set("nsfwControls", normalizeNsfwControls(config));
     },
 
     async getNsfwAllowedSubreddits() {
