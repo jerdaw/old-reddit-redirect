@@ -12,7 +12,8 @@ Thank you for your interest in contributing to Old Reddit Enhanced.
    cd old-reddit-enhanced
    ```
 
-3. Ensure you have [Node.js](https://nodejs.org/en) 20+ installed
+3. Ensure you have [Node.js](https://nodejs.org/en) 20+ installed. CI uses
+   Node 20, and `.nvmrc` pins that baseline for local version managers.
 
 4. Install dependencies from the lockfile:
 
@@ -42,7 +43,7 @@ See `AGENTS.md` for complete architectural details and contributor rules.
 ### Testing Your Changes
 
 1. Make your changes to the source files
-2. Run automated tests: `npm test` (203 tests across 16 suites)
+2. Run automated tests: `npm test`
 3. Run linting and formatting:
    ```bash
    npm run lint

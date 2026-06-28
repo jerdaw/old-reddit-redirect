@@ -50,6 +50,9 @@ preserves only install/onboarding state.
 
 ## Development
 
+Use Node.js 20 or newer. CI runs on Node 20, and `.nvmrc` pins that local
+baseline for version managers that support it.
+
 ```bash
 npm ci
 npm test

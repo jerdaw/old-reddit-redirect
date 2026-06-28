@@ -41,8 +41,8 @@ Started: 2026-06-28
 | ORE-021 | Done        | Background runtime tests now cover retained context menu actions and invalid links.               |
 | ORE-012 | Done        | NSFW controls storage now normalizes modes, blur range, booleans, and allowlists.                 |
 | ORE-018 | Done        | Firefox staged-manifest tests now pin script loading, Gecko metadata, and host parity.            |
-| ORE-019 | In Progress | Local Node version guidance is being rechecked before edits.                                      |
-| ORE-020 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-019 | Done        | Added `.nvmrc` and documented Node 20 local/CI baseline.                                          |
+| ORE-020 | In Progress | Dev audit follow-up documentation is being rechecked before edits.                                |
 
 ## Item Notes
 
@@ -721,6 +721,35 @@ adding manifest metadata.
 
 ### ORE-019 - Add Local Node Version Guidance
 
+Status: Done
+
+Files changed:
+
+- `.nvmrc`
+- `README.md`
+- `CONTRIBUTING.md`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npm run format:check`
+- `npm run lint`
+
+Validation results:
+
+- PASS: Prettier format check.
+- PASS: ESLint.
+
+Risks: Node guidance should reduce local/CI drift without changing package
+dependencies or forcing a version manager.
+
+Rollback notes: Revert docs/version-file changes and status updates for this
+item.
+
+Follow-ups: None for this item.
+
+### ORE-020 - Document Dev Audit Follow-Up Without Force Upgrades
+
 Status: In Progress
 
 Files changed: pending
@@ -729,10 +758,10 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Node guidance should reduce local/CI drift without changing package
-dependencies or forcing a version manager.
+Risks: Audit notes should distinguish production dependency safety from
+dev-tooling follow-up and must not change dependency files.
 
-Rollback notes: Revert docs/version-file changes and status updates for this
+Rollback notes: Revert documentation-only changes and status updates for this
 item.
 
 Follow-ups: pending
