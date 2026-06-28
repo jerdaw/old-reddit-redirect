@@ -38,6 +38,9 @@ async function applyNsfwControls() {
         "orr-nsfw-hidden",
         "orr-nsfw-allowed"
       );
+      if (el.style.display === "none") {
+        el.style.display = "";
+      }
     });
     return;
   }
@@ -58,6 +61,12 @@ async function applyNsfwControls() {
       "orr-nsfw-hide",
       "orr-nsfw-reveal-hover"
     );
+    $$(".orr-nsfw-blurred, .orr-nsfw-hidden").forEach((el) => {
+      el.classList.remove("orr-nsfw-blurred", "orr-nsfw-hidden");
+      if (el.style.display === "none") {
+        el.style.display = "";
+      }
+    });
     return;
   }
 

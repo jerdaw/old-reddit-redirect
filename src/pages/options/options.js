@@ -152,6 +152,7 @@
             (subreddit) => subreddit !== item
           );
         await window.Storage.setSubredditOverrides(subredditOverrides);
+        notifyContentScripts("REFRESH_SUBREDDIT_MUTING");
         renderSubredditLists();
       }
     );
@@ -166,6 +167,7 @@
           (keyword) => keyword !== item
         );
         await window.Storage.setContentFiltering(contentFiltering);
+        notifyContentScripts("REFRESH_CONTENT_FILTERING");
         renderKeywordList();
       }
     );
@@ -213,6 +215,7 @@
 
     elements.nagBlockingEnabled.addEventListener("change", async (event) => {
       await window.Storage.setNagBlocking({ enabled: event.target.checked });
+      notifyContentScripts("REFRESH_NAG_BLOCKING");
     });
 
     elements.addMutedSubreddit.addEventListener("click", async () => {
@@ -226,6 +229,7 @@
       subredditOverrides.mutedSubreddits.push(subreddit);
       elements.mutedSubredditInput.value = "";
       await window.Storage.setSubredditOverrides(subredditOverrides);
+      notifyContentScripts("REFRESH_SUBREDDIT_MUTING");
       renderSubredditLists();
     });
 
@@ -235,12 +239,14 @@
       contentFiltering.mutedKeywords.push(keyword);
       elements.keywordInput.value = "";
       await window.Storage.setContentFiltering(contentFiltering);
+      notifyContentScripts("REFRESH_CONTENT_FILTERING");
       renderKeywordList();
     });
 
     elements.caseSensitive.addEventListener("change", async (event) => {
       contentFiltering.caseSensitive = event.target.checked;
       await window.Storage.setContentFiltering(contentFiltering);
+      notifyContentScripts("REFRESH_CONTENT_FILTERING");
     });
 
     elements.nsfwControlsEnabled.addEventListener("change", async (event) => {
@@ -249,6 +255,7 @@
         ...nsfwControls,
         enabled: event.target.checked,
       });
+      notifyContentScripts("REFRESH_NSFW_CONTROLS");
     });
 
     elements.nsfwVisibility.addEventListener("change", async (event) => {
@@ -257,6 +264,7 @@
         ...nsfwControls,
         visibility: event.target.value,
       });
+      notifyContentScripts("REFRESH_NSFW_CONTROLS");
     });
   }
 

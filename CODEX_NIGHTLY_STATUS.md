@@ -28,8 +28,8 @@ Started: 2026-06-28
 | ORE-006 | Done        | Tab-switching tests now exercise the real background message handler; validation passes.          |
 | ORE-014 | Done        | Popup DOM interaction tests added for retained controls; validation passes.                       |
 | ORE-015 | Done        | Options DOM interaction tests added for retained controls; validation passes.                     |
-| ORE-003 | In Progress | Content module refresh messages and options notifications are being rechecked before edits.       |
-| ORE-008 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-003 | Done        | Loader refresh handlers and options notifications added for retained modules; validation passes.  |
+| ORE-008 | In Progress | Content filtering module and implementation tests are being rechecked before edits.               |
 | ORE-009 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-010 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-011 | Not Started | Pending Extension Queue order.                                                                    |
@@ -284,6 +284,45 @@ Follow-ups: None for this item.
 
 ### ORE-003 - Add Content-Script Refresh Message Handling
 
+Status: Done
+
+Files changed:
+
+- `modules/loader.js`
+- `modules/core/content-filtering.js`
+- `modules/core/nag-blocking.js`
+- `modules/optional/nsfw-controls.js`
+- `src/pages/options/options.js`
+- `tests/modules.test.js`
+- `tests/options.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/modules.test.js`
+- `npx vitest run tests/options.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: module loader refresh tests, 19 tests.
+- PASS: options interaction tests, 6 tests.
+- PASS: full Vitest suite, 190 tests across 18 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting `tests/modules.test.js`.
+
+Risks: Live-refresh behavior should stay within retained modules and existing
+messages. Unknown messages must remain ignored.
+
+Rollback notes: Revert loader/module refresh edits, options notification edits,
+tests, and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-008 - Add Content Filtering Implementation Tests
+
 Status: In Progress
 
 Files changed: pending
@@ -292,11 +331,11 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Live-refresh behavior should stay within retained modules and existing
-messages. Unknown messages must remain ignored.
+Risks: Content filtering tests should cover retained subreddit/title muting and
+the refresh reset behavior without expanding filtering scope.
 
-Rollback notes: Revert loader/module refresh edits, options notification edits,
-tests, and status updates for this item.
+Rollback notes: Revert content filtering tests, any narrowly scoped content
+filtering fix, and status updates for this item.
 
 Follow-ups: pending
 

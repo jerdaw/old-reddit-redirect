@@ -122,7 +122,7 @@ describe("options interactions", () => {
   });
 
   it("normalizes muted subreddits before saving", async () => {
-    const { storage } = await loadOptions();
+    const { chrome, storage } = await loadOptions();
 
     document.getElementById("muted-subreddit-input").value = "r/Pics";
     click(document.getElementById("add-muted-subreddit"));
@@ -132,10 +132,15 @@ describe("options interactions", () => {
       whitelist: [],
       mutedSubreddits: ["pics"],
     });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
+      99,
+      { type: "REFRESH_SUBREDDIT_MUTING" },
+      expect.any(Function)
+    );
   });
 
   it("persists muted keywords and case-sensitive matching", async () => {
-    const { storage } = await loadOptions();
+    const { chrome, storage } = await loadOptions();
 
     document.getElementById("keyword-input").value = "Spoiler";
     click(document.getElementById("add-keyword"));
@@ -145,6 +150,11 @@ describe("options interactions", () => {
       mutedKeywords: ["Spoiler"],
       caseSensitive: false,
     });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
+      99,
+      { type: "REFRESH_CONTENT_FILTERING" },
+      expect.any(Function)
+    );
 
     document.getElementById("case-sensitive").checked = true;
     change(document.getElementById("case-sensitive"));
@@ -154,6 +164,11 @@ describe("options interactions", () => {
       mutedKeywords: ["Spoiler"],
       caseSensitive: true,
     });
+    expect(chrome.tabs.sendMessage).toHaveBeenLastCalledWith(
+      99,
+      { type: "REFRESH_CONTENT_FILTERING" },
+      expect.any(Function)
+    );
   });
 
   it("removing rendered pills updates storage", async () => {
@@ -184,10 +199,15 @@ describe("options interactions", () => {
       mutedKeywords: [],
       caseSensitive: false,
     });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
+      99,
+      { type: "REFRESH_CONTENT_FILTERING" },
+      expect.any(Function)
+    );
   });
 
   it("persists retained nag blocking and NSFW controls settings", async () => {
-    const { storage } = await loadOptions({
+    const { chrome, storage } = await loadOptions({
       nsfwControls: {
         enabled: false,
         visibility: "show",
@@ -199,6 +219,11 @@ describe("options interactions", () => {
     change(document.getElementById("nag-blocking-enabled"));
     await flushAsyncWork();
     expect(storage.setNagBlocking).toHaveBeenCalledWith({ enabled: false });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
+      99,
+      { type: "REFRESH_NAG_BLOCKING" },
+      expect.any(Function)
+    );
 
     document.getElementById("nsfw-controls-enabled").checked = true;
     change(document.getElementById("nsfw-controls-enabled"));
@@ -208,6 +233,11 @@ describe("options interactions", () => {
       visibility: "show",
       allowedSubreddits: [],
     });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
+      99,
+      { type: "REFRESH_NSFW_CONTROLS" },
+      expect.any(Function)
+    );
 
     document.getElementById("nsfw-visibility").value = "blur";
     change(document.getElementById("nsfw-visibility"));
@@ -217,6 +247,11 @@ describe("options interactions", () => {
       visibility: "blur",
       allowedSubreddits: [],
     });
+    expect(chrome.tabs.sendMessage).toHaveBeenLastCalledWith(
+      99,
+      { type: "REFRESH_NSFW_CONTROLS" },
+      expect.any(Function)
+    );
   });
 
   it("requests Reddit access from the supported permission helper", async () => {

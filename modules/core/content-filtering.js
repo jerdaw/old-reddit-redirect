@@ -21,6 +21,13 @@ function titleMatchesKeyword(title, keyword, caseSensitive) {
 }
 
 async function applySubredditMuting(prefs) {
+  for (const post of $$(".orr-muted-subreddit")) {
+    post.classList.remove("orr-muted-subreddit");
+    if (post.style.display === "none") {
+      post.style.display = "";
+    }
+  }
+
   const data =
     prefs ||
     (await getStorage({
@@ -44,6 +51,14 @@ async function applySubredditMuting(prefs) {
 }
 
 async function applyKeywordFiltering(prefs) {
+  for (const post of $$(".orr-muted-keyword")) {
+    post.classList.remove("orr-muted-keyword");
+    post.removeAttribute("data-muted-keyword");
+    if (post.style.display === "none") {
+      post.style.display = "";
+    }
+  }
+
   const data =
     prefs ||
     (await getStorage({

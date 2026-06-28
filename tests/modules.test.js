@@ -7,6 +7,10 @@ function readRepoFile(relativePath) {
   return fs.readFileSync(path.resolve(process.cwd(), relativePath), "utf8");
 }
 
+function flushAsyncWork() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 describe("Retained content module infrastructure", () => {
   describe("Page Detection", () => {
     it("should detect comments pages", async () => {
@@ -256,44 +260,67 @@ describe("Retained content module infrastructure", () => {
   });
 
   describe("Module Loader", () => {
+    let runtimeMessageListener;
+    let storedPrefs;
+
     beforeEach(() => {
-      // Mock chrome API
+      storedPrefs = {
+        debug: { enabled: true },
+        contentFiltering: { mutedKeywords: [], caseSensitive: false },
+        darkMode: { enabled: "light" },
+        nagBlocking: { enabled: true },
+        nsfwControls: { enabled: false, visibility: "show" },
+        subredditOverrides: { mutedSubreddits: [] },
+      };
+      runtimeMessageListener = null;
+
       global.chrome = {
         storage: {
           local: {
             get: vi.fn((defaults) => {
-              const stored = { debug: { enabled: true } };
-              return Promise.resolve({ ...(defaults || {}), ...stored });
+              return Promise.resolve({ ...(defaults || {}), ...storedPrefs });
             }),
           },
         },
         runtime: {
+          onMessage: {
+            addListener: vi.fn((listener) => {
+              runtimeMessageListener = listener;
+            }),
+          },
           sendMessage: vi.fn(),
         },
       };
+      window.chrome = global.chrome;
 
-      // Mock console
       global.console = {
         log: vi.fn(),
         error: vi.fn(),
       };
+      window.matchMedia = vi.fn(() => ({
+        addEventListener: vi.fn(),
+        matches: false,
+        removeEventListener: vi.fn(),
+      }));
 
-      // Mock window.location (saved for potential restoration in afterEach)
-      const _originalLocation = window.location;
       delete window.location;
       window.location = {
         pathname: "/",
       };
+      document.documentElement.className = "";
+      document.body.innerHTML = "";
     });
 
-    it("should initialize without errors", async () => {
-      // Dynamically import to trigger initialization
+    it("should initialize and handle retained module refresh messages", async () => {
+      document.body.innerHTML = `
+        <div class="thing link" data-subreddit="pics">
+          <a class="title">Visible title</a>
+        </div>
+      `;
+
       await import("../modules/loader.js");
+      await flushAsyncWork();
 
-      // Wait a bit for async initialization to complete
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      // Verify console logging happened
       expect(console.log).toHaveBeenCalledWith(
         expect.stringContaining(
           "Module loader: Starting feature initialization"
@@ -302,6 +329,41 @@ describe("Retained content module infrastructure", () => {
       expect(console.log).toHaveBeenCalledWith(
         expect.stringContaining("Module loader: Loading core features")
       );
+      expect(global.chrome.runtime.onMessage.addListener).toHaveBeenCalledWith(
+        expect.any(Function)
+      );
+
+      const unknownResponse = vi.fn();
+      expect(
+        runtimeMessageListener({ type: "UNKNOWN_REFRESH" }, {}, unknownResponse)
+      ).toBe(false);
+      expect(unknownResponse).not.toHaveBeenCalled();
+
+      storedPrefs.darkMode = { enabled: "dark" };
+      const darkResponse = vi.fn();
+      expect(
+        runtimeMessageListener({ type: "REFRESH_DARK_MODE" }, {}, darkResponse)
+      ).toBe(true);
+      await flushAsyncWork();
+      expect(document.body.classList.contains("orr-dark-mode")).toBe(true);
+      expect(darkResponse).toHaveBeenCalledWith({ success: true });
+
+      storedPrefs.subredditOverrides = { mutedSubreddits: ["pics"] };
+      const filterResponse = vi.fn();
+      const post = document.querySelector(".thing");
+      post.className = "thing link";
+      post.style.display = "";
+      expect(
+        runtimeMessageListener(
+          { type: "REFRESH_SUBREDDIT_MUTING" },
+          {},
+          filterResponse
+        )
+      ).toBe(true);
+      await flushAsyncWork();
+      expect(post.classList.contains("orr-muted-subreddit")).toBe(true);
+      expect(post.style.display).toBe("none");
+      expect(filterResponse).toHaveBeenCalledWith({ success: true });
     });
   });
 

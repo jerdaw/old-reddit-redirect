@@ -65,6 +65,13 @@ async function applyNagBlocking() {
   const prefs = await getStorage({ nagBlocking: { enabled: true } });
   const enabled = prefs.nagBlocking?.enabled !== false;
 
+  for (const element of $$(".orr-nag")) {
+    element.classList.remove("orr-nag");
+    if (element.style.display === "none") {
+      element.style.display = "";
+    }
+  }
+
   document.body.classList.toggle("orr-block-nags", enabled);
   if (!enabled) {
     return;
