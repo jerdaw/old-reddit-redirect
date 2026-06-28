@@ -23,8 +23,8 @@ Started: 2026-06-28
 | ------- | ----------- | --------------------------------------------------------------------------------------------- |
 | ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`.   |
 | ORE-002 | Done        | Popup/options now use `hasRequiredAccess` and `requestRequiredAccess`; regression tests pass. |
-| ORE-004 | In Progress | Module tests and related config files are being rechecked before edits.                       |
-| ORE-005 | Not Started | Pending Core Queue order.                                                                     |
+| ORE-004 | Done        | Placeholder module tests replaced with file-backed assertions; validation passes.             |
+| ORE-005 | In Progress | Statistics tests and storage files are being rechecked before edits.                          |
 | ORE-006 | Not Started | Pending Core Queue order.                                                                     |
 | ORE-014 | Not Started | Pending Core Queue order.                                                                     |
 | ORE-015 | Not Started | Pending Core Queue order.                                                                     |
@@ -124,6 +124,39 @@ Follow-ups: None for this item.
 
 ### ORE-004 - Replace Placeholder Module Tests With Real Assertions
 
+Status: Done
+
+Files changed:
+
+- `tests/modules.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/modules.test.js`
+- `rg -n "expect\\(true\\)\\.toBe\\(true\\)|Placeholder|Phase 1|manual verification" tests/modules.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: module test, 19 tests.
+- PASS: placeholder/stale-name search returned no matches.
+- PASS: full Vitest suite, 205 tests across 16 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+
+Risks: Test edits should assert current retained module/build behavior without
+changing runtime behavior.
+
+Rollback notes: Revert `tests/modules.test.js` and status updates for this
+item.
+
+Follow-ups: None for this item.
+
+### ORE-005 - Retarget Stale Statistics Tests To Lean Counters
+
 Status: In Progress
 
 Files changed: pending
@@ -132,11 +165,10 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Test edits should assert current retained module/build behavior without
-changing runtime behavior.
+Risks: Test edits should remove stale advanced-statistics assumptions without
+changing storage behavior unless a current-scope bug is proven.
 
-Rollback notes: Revert `tests/modules.test.js` and status updates for this
-item.
+Rollback notes: Revert `tests/stats.test.js` and status updates for this item.
 
 Follow-ups: pending
 

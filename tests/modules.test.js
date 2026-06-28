@@ -1,6 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import fs from "fs";
+import path from "path";
+import eslintConfig from "../eslint.config.js";
 
-describe("Modular Loading - Phase 1", () => {
+function readRepoFile(relativePath) {
+  return fs.readFileSync(path.resolve(process.cwd(), relativePath), "utf8");
+}
+
+describe("Retained content module infrastructure", () => {
   describe("Page Detection", () => {
     it("should detect comments pages", async () => {
       const { isCommentsPage } =
@@ -298,29 +305,51 @@ describe("Modular Loading - Phase 1", () => {
     });
   });
 
-  describe("Feature Flag Integration", () => {
-    it("should have experimental flag in storage schema", async () => {
-      // Import storage.js and check for experimental flag
-      const _storageModule = await import("../src/core/storage.js");
+  describe("Storage Schema Integration", () => {
+    it("should expose retained module defaults in the lean schema", () => {
+      const defaults = globalThis.StorageSchema.DEFAULTS;
 
-      // The DEFAULTS should be accessible (though in an IIFE, we can test via chrome.storage mock)
-      expect(true).toBe(true); // Placeholder - actual test would check chrome.storage.local.get defaults
+      expect(defaults.darkMode).toEqual({ enabled: "auto" });
+      expect(defaults.nagBlocking).toEqual({ enabled: true });
+      expect(defaults.contentFiltering).toEqual({
+        mutedKeywords: [],
+        caseSensitive: false,
+      });
+      expect(defaults.nsfwControls).toMatchObject({
+        enabled: false,
+        visibility: "show",
+        allowedSubreddits: [],
+      });
     });
   });
 
   describe("Build System", () => {
     it("should include modules directory in package", () => {
-      // This is more of a manual check, but we can verify the Makefile
-      // was updated to include modules/
-      expect(true).toBe(true); // Placeholder for manual verification
+      const makefile = readRepoFile("Makefile");
+      const buildScript = readRepoFile("scripts/build-package.js");
+
+      expect(makefile).toContain(
+        "package-stage: manifest.json rules.json src/ modules/"
+      );
+      expect(makefile).toContain(
+        "package-stage-firefox: manifest.json rules.json src/ modules/"
+      );
+      expect(buildScript).toContain(
+        'const DIRECTORIES_TO_COPY = ["src", "modules", "_locales"];'
+      );
     });
   });
 
   describe("ESLint Configuration", () => {
     it("should support ES modules in modules/ directory", () => {
-      // This test verifies the ESLint config change
-      // Actual validation happens via npm run lint
-      expect(true).toBe(true); // Placeholder for manual verification
+      const modulesOverride = eslintConfig.find((entry) =>
+        entry.files?.includes("modules/**/*.js")
+      );
+
+      expect(modulesOverride).toBeDefined();
+      expect(modulesOverride.languageOptions.sourceType).toBe("module");
+      expect(modulesOverride.rules.strict).toBe("off");
+      expect(modulesOverride.rules["no-implicit-globals"]).toBe("off");
     });
   });
 });
