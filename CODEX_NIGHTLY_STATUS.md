@@ -38,8 +38,8 @@ Started: 2026-06-28
 | ORE-016 | Done        | Static rule tests now pin priority ranges, app-host allows, and host-permission parity.           |
 | ORE-017 | Done        | Detector tests now cover duplicate suppression, invalid URLs, and SPA navigation hooks.           |
 | ORE-007 | Done        | Background runtime tests now cover generated subreddit rule removal/addition behavior.            |
-| ORE-021 | In Progress | Context menu runtime behavior is being rechecked before edits.                                    |
-| ORE-012 | Not Started | Pending Extension Queue order.                                                                    |
+| ORE-021 | Done        | Background runtime tests now cover retained context menu actions and invalid links.               |
+| ORE-012 | In Progress | NSFW controls storage normalization is being rechecked before edits.                              |
 | ORE-018 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-019 | Not Started | Pending Extension Queue order.                                                                    |
 | ORE-020 | Not Started | Pending Extension Queue order.                                                                    |
@@ -616,6 +616,40 @@ Follow-ups: None for this item.
 
 ### ORE-021 - Add Context Menu Runtime Tests
 
+Status: Done
+
+Files changed:
+
+- `tests/background.test.js`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/background.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+
+Validation results:
+
+- PASS: background focused suite, 8 tests.
+- PASS: full Vitest suite, 193 tests across 21 files.
+- PASS: ESLint.
+- PASS: Prettier format check.
+- Environment note: one initial focused-test attempt failed before returning
+  test output with `Wsl/Service/E_UNEXPECTED`; `wsl --shutdown` restored the
+  environment, and the same command passed afterward.
+
+Risks: Context menu tests should exercise retained actions through the real
+background listener without changing menu scope.
+
+Rollback notes: Revert background context menu tests, any focused runtime fix,
+and status updates for this item.
+
+Follow-ups: None for this item.
+
+### ORE-012 - Normalize NSFW Controls Storage
+
 Status: In Progress
 
 Files changed: pending
@@ -624,10 +658,10 @@ Commands run: pending
 
 Validation results: pending
 
-Risks: Context menu tests should exercise retained actions through the real
-background listener without changing menu scope.
+Risks: Storage normalization tightens user-setting values; keep ranges aligned
+with the current UI and schema defaults.
 
-Rollback notes: Revert background context menu tests, any focused runtime fix,
+Rollback notes: Revert storage normalization edits, related storage/NSFW tests,
 and status updates for this item.
 
 Follow-ups: pending

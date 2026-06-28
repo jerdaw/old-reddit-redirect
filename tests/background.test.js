@@ -138,6 +138,11 @@ function loadBackground({
 
   return {
     chrome,
+    clickContextMenu(info) {
+      const listener = getContextMenuClickListener();
+      expect(listener).toEqual(expect.any(Function));
+      return listener(info);
+    },
     getContextMenuClickListener,
     sendMessage(message) {
       return new Promise((resolve) => {
@@ -259,6 +264,103 @@ describe("Background service worker", () => {
         },
         expect.any(Function)
       );
+    });
+  });
+
+  describe("Context menu actions", () => {
+    it("opens Reddit links on old Reddit", async () => {
+      const { chrome, clickContextMenu } = loadBackground();
+
+      await clickContextMenu({
+        menuItemId: "open-old-reddit",
+        linkUrl:
+          "https://www.reddit.com/r/javascript/comments/abc123/post/?sort=new#thing",
+      });
+
+      expect(chrome.tabs.create).toHaveBeenCalledWith(
+        {
+          url: "https://old.reddit.com/r/javascript/comments/abc123/post/?sort=new#thing",
+        },
+        expect.any(Function)
+      );
+    });
+
+    it("stores normalized subreddit exceptions and refreshes dynamic rules", async () => {
+      const subredditOverrides = { whitelist: [], mutedSubreddits: [] };
+      const { chrome, clickContextMenu, Storage } = loadBackground({
+        subredditOverrides,
+      });
+
+      await clickContextMenu({
+        menuItemId: "whitelist-subreddit",
+        linkUrl: "https://www.reddit.com/r/JavaScript/comments/abc123/post/",
+      });
+
+      expect(Storage.setSubredditOverrides).toHaveBeenCalledWith({
+        whitelist: ["javascript"],
+        mutedSubreddits: [],
+      });
+      expect(
+        chrome.declarativeNetRequest.updateDynamicRules
+      ).toHaveBeenCalledWith(
+        {
+          addRules: [
+            {
+              id: 1000,
+              priority: 2,
+              action: { type: "allow" },
+              condition: {
+                regexFilter:
+                  "^https?://(?:www\\.)?reddit\\.com/r/javascript(?:/|$)",
+                resourceTypes: ["main_frame"],
+              },
+            },
+          ],
+        },
+        expect.any(Function)
+      );
+    });
+
+    it("mutes linked subreddits and refreshes old Reddit tabs", async () => {
+      const { chrome, clickContextMenu, Storage } = loadBackground({
+        tabs: [{ id: 10 }, { id: 11 }],
+      });
+
+      await clickContextMenu({
+        menuItemId: "mute-subreddit",
+        linkUrl: "https://www.reddit.com/r/Technology/comments/abc123/post/",
+      });
+
+      expect(Storage.addMutedSubreddit).toHaveBeenCalledWith("technology");
+      expect(chrome.tabs.query).toHaveBeenCalledWith(
+        { url: "*://old.reddit.com/*" },
+        expect.any(Function)
+      );
+      expect(chrome.tabs.sendMessage).toHaveBeenNthCalledWith(
+        1,
+        10,
+        { type: "REFRESH_SUBREDDIT_MUTING" },
+        expect.any(Function)
+      );
+      expect(chrome.tabs.sendMessage).toHaveBeenNthCalledWith(
+        2,
+        11,
+        { type: "REFRESH_SUBREDDIT_MUTING" },
+        expect.any(Function)
+      );
+    });
+
+    it("ignores invalid context menu link URLs", async () => {
+      const { chrome, clickContextMenu, Storage } = loadBackground();
+
+      await clickContextMenu({
+        menuItemId: "open-old-reddit",
+        linkUrl: "not a url",
+      });
+
+      expect(chrome.tabs.create).not.toHaveBeenCalled();
+      expect(Storage.setSubredditOverrides).not.toHaveBeenCalled();
+      expect(Storage.addMutedSubreddit).not.toHaveBeenCalled();
     });
   });
 
