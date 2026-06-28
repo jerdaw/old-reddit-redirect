@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
+import { listZipEntries } from "../scripts/zip-utils.js";
 
 const repoRoot = process.cwd();
 const testRoot = path.join(repoRoot, "build", "test-package-scripts");
@@ -14,16 +15,6 @@ function runNodeScript(scriptPath, args = []) {
     cwd: repoRoot,
     stdio: "pipe",
   });
-}
-
-function listZipEntries(filePath) {
-  return execFileSync("unzip", ["-Z", "-1", filePath], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  })
-    .split("\n")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
 }
 
 describe.sequential("package scripts", () => {

@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "fs";
 import { dirname, join, resolve } from "path";
-import { execFileSync } from "child_process";
+import { createZipFromDirectory } from "./zip-utils.js";
 
 function getArg(flag) {
   const index = process.argv.indexOf(flag);
@@ -159,11 +159,7 @@ function createZip() {
   }
 
   rmSync(zipPath, { force: true });
-
-  execFileSync("zip", ["-r", zipPath, ".", "-x", "*.DS_Store"], {
-    cwd: stageDir,
-    stdio: "inherit",
-  });
+  createZipFromDirectory(stageDir, zipPath);
 }
 
 try {

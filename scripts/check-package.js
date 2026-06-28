@@ -2,7 +2,7 @@
 
 import { existsSync } from "fs";
 import { resolve } from "path";
-import { execFileSync } from "child_process";
+import { listZipEntries } from "./zip-utils.js";
 
 function getArg(flag) {
   const index = process.argv.indexOf(flag);
@@ -40,20 +40,6 @@ function assert(condition, message) {
   }
 }
 
-function listZipEntries(filePath) {
-  const output = execFileSync("unzip", ["-Z", "-1", filePath], {
-    cwd: rootDir,
-    encoding: "utf8",
-  });
-
-  return new Set(
-    output
-      .split("\n")
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-  );
-}
-
 try {
   assert(existsSync(stageDir), `Missing stage directory: ${stageDir}`);
   assert(existsSync(zipPath), `Missing zip file: ${zipPath}`);
@@ -65,7 +51,7 @@ try {
     );
   }
 
-  const zipEntries = listZipEntries(zipPath);
+  const zipEntries = new Set(listZipEntries(zipPath));
 
   for (const relativePath of REQUIRED_FILES) {
     assert(zipEntries.has(relativePath), `Zip file is missing ${relativePath}`);

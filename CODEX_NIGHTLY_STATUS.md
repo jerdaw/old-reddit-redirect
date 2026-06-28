@@ -1,0 +1,111 @@
+# Safe Overnight Work Queue Status
+
+Status artifact: `CODEX_NIGHTLY_STATUS.md`
+
+Source plan: `CODEX_NIGHTLY_PLAN.md`
+
+Started: 2026-06-28
+
+## Current Baseline
+
+- Branch: `master`
+- Initial status before implementation: `## master...origin/master` with
+  untracked `CODEX_NIGHTLY_PLAN.md`
+- Applicable instruction file re-read: `AGENTS.md`
+- Additional scope files checked: no `AGENTS.override.md` at repo root and no
+  parent `AGENTS.md` or `AGENTS.override.md` one level up
+- Current baseline blocker from plan: `npm test` had 1 failing package-script
+  test because system `zip` was missing (`spawnSync zip ENOENT`)
+
+## Queue Status
+
+| ID      | Status      | Evidence                                                                                    |
+| ------- | ----------- | ------------------------------------------------------------------------------------------- |
+| ORE-001 | Done        | Internal zip writer/reader added; package validations pass without system `zip` or `unzip`. |
+| ORE-002 | In Progress | Permission helper, popup, options, and tests are being rechecked before edits.              |
+| ORE-004 | Not Started | Pending Core Queue order.                                                                   |
+| ORE-005 | Not Started | Pending Core Queue order.                                                                   |
+| ORE-006 | Not Started | Pending Core Queue order.                                                                   |
+| ORE-014 | Not Started | Pending Core Queue order.                                                                   |
+| ORE-015 | Not Started | Pending Core Queue order.                                                                   |
+| ORE-003 | Not Started | Pending Core Queue order.                                                                   |
+| ORE-008 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-009 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-010 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-011 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-013 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-022 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-016 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-017 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-007 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-021 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-012 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-018 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-019 | Not Started | Pending Extension Queue order.                                                              |
+| ORE-020 | Not Started | Pending Extension Queue order.                                                              |
+
+## Item Notes
+
+### ORE-001 - Remove Packaging Dependence On System Zip Tools
+
+Status: Done
+
+Files changed:
+
+- `scripts/zip-utils.js`
+- `scripts/build-package.js`
+- `scripts/check-package.js`
+- `tests/package-scripts.test.js`
+- `Makefile`
+- `CODEX_NIGHTLY_STATUS.md`
+
+Commands run:
+
+- `npx vitest run tests/package-scripts.test.js`
+- `npm test`
+- `npm run lint`
+- `npm run format:check`
+- `npm run package:stage`
+- `npm run package:stage:firefox`
+- `make`
+- `make firefox`
+
+Validation results:
+
+- PASS: package script test, 3 tests.
+- PASS: full Vitest suite, 203 tests across 16 files.
+- PASS: ESLint.
+- PASS: Prettier format check after formatting new files.
+- PASS: Chrome and Firefox staging.
+- PASS: Chrome and Firefox package builds and package-content checks.
+
+Risks: Packaging tooling changes can affect release artifacts. Keep the change
+scoped to archive creation/inspection and preserve package content checks.
+
+Rollback notes: Revert packaging script, package test, and status updates for
+this item. Remove generated ignored `build/` output and zip files if needed.
+
+Follow-ups: None for this item.
+
+### ORE-002 - Fix Firefox Permission Helper Wiring
+
+Status: In Progress
+
+Files changed: pending
+
+Commands run: pending
+
+Validation results: pending
+
+Risks: Popup/options behavior should remain limited to the existing Firefox
+site-access recovery flow.
+
+Rollback notes: Revert permission helper, popup/options, tests, and status
+updates for this item.
+
+Follow-ups: pending
+
+## Final Inventory
+
+Pending. This section will be completed after every queued item is Done or
+Blocked with evidence.
