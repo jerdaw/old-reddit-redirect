@@ -779,5 +779,46 @@ upgrade, especially the `web-ext@10.4.0` path.
 
 ## Final Inventory
 
-Pending. This section will be completed after every queued item is Done or
-Blocked with evidence.
+Completed: ORE-001, ORE-002, ORE-003, ORE-004, ORE-005, ORE-006, ORE-007,
+ORE-008, ORE-009, ORE-010, ORE-011, ORE-012, ORE-013, ORE-014, ORE-015,
+ORE-016, ORE-017, ORE-018, ORE-019, ORE-020, ORE-021, ORE-022.
+
+Partially Done: none.
+
+Blocked: none.
+
+Not Started: none.
+
+Final completion checklist:
+
+- PASS: `git status --short --branch --ignored=no` showed a clean tracked
+  worktree on `master`, ahead of origin.
+- PASS: `npm run validate`.
+- PASS: `npm run lint`.
+- PASS: `npm run format:check`.
+- PASS: `npm run version:check`.
+- PASS: `npm test`, 197 tests across 21 files.
+- PASS: `npm run lint:firefox`, 0 errors and 0 warnings. Known notice:
+  `MISSING_DATA_COLLECTION_PERMISSIONS`.
+- PASS: `npm audit --omit=dev`, 0 vulnerabilities.
+- PASS: `make`.
+- PASS: `make firefox`.
+
+Final review:
+
+- `git diff --stat` and `git diff --exit-code` showed no final tracked diff
+  before this final status update.
+- Non-human attribution search found only the policy text in `AGENTS.md`.
+- `CLAUDE.md` and `GEMINI.md` remain relative symlinks to `AGENTS.md`.
+- Secret-pattern search found only planning/archive prose about checking
+  secrets, not credentials.
+- Disabled/focused test search found no `describe.skip`, `it.skip`,
+  `test.skip`, or `.only(` matches.
+- Placeholder search found no `expect(true).toBe(true)`, `Placeholder`, or
+  `manual verification` matches in `tests/`.
+- Removed-feature-family search found only intentional absence tests,
+  legacy-reset fixtures, sync storage mocks, and docs that describe removed
+  scope.
+- Ignored generated outputs present after final validation: `build/`,
+  `node_modules/`, `old-reddit-enhanced.zip`, and
+  `old-reddit-enhanced-firefox.zip`.
