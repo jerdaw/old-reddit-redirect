@@ -54,11 +54,13 @@ Use Node.js 20 or newer. CI runs on Node 20, and `.nvmrc` pins that local
 baseline for version managers that support it.
 
 ```bash
+nvm use
 npm ci
 npm test
 npm run lint
 npm run format:check
 npm run validate
+npm run version:check
 ```
 
 ## Links

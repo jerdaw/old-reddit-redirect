@@ -12,6 +12,24 @@ function flushAsyncWork() {
 }
 
 describe("Retained content module infrastructure", () => {
+  describe("Repository hygiene", () => {
+    it("does not keep stale constants files for removed feature families", () => {
+      const staleFiles = [
+        "src/core/constants.js",
+        "modules/shared/constants.js",
+      ];
+
+      for (const relativePath of staleFiles) {
+        expect(fs.existsSync(path.resolve(process.cwd(), relativePath))).toBe(
+          false
+        );
+      }
+
+      const eslintFiles = eslintConfig.flatMap((entry) => entry.files || []);
+      expect(eslintFiles).not.toContain("src/core/constants.js");
+    });
+  });
+
   describe("Page Detection", () => {
     it("should detect comments pages", async () => {
       const { isCommentsPage } =

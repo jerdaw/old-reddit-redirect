@@ -34,10 +34,9 @@ Key outcomes:
 Manual test checklists for major releases:
 
 - **MANUAL-TEST-v19.1.0.md** - Current Chrome/Firefox release smoke test
-- **MANUAL-TEST-v7.0.0.md** - Dark mode and content filtering tests
-- **MANUAL-TEST-v7.1.0.md** - Comment enhancements tests
-- **MANUAL-TEST-v7.2.0.md** - Navigation features tests
-- **MANUAL-TEST-v8.0.0.md** - User tagging and sort preferences tests
+
+Older v7 and v8 manual test checklists cover removed feature families and now
+live in `docs/archive/` as historical context.
 
 ## Archive (`archive/`)
 
@@ -54,6 +53,9 @@ Historical planning and implementation documents:
 - **2026-04-28-lean-core-feature-reduction-log.md** - Lean-core feature reduction and settings reset log
 - **2026-06-28-autonomous-maintenance-plan.md** - Archived unattended maintenance queue
 - **2026-06-28-autonomous-maintenance-status.md** - Completed unattended maintenance status log
+- **2026-07-05-maintenance-log.md** - Deep evidence repo-health maintenance log
+- **2026-02-04-accessibility-audit.md** - Historical options-page accessibility audit from the pre-lean-core UI
+- **MANUAL-TEST-v7.0.0.md** through **MANUAL-TEST-v8.0.0.md** - Historical manual checks for removed feature families
 - **PHASE-\*-SUMMARY.md** - Phase completion summaries
 - **SINK-IT-FEATURE-ANALYSIS.md** - Feature comparison analysis
 

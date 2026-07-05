@@ -84,16 +84,39 @@ describe("NSFW controls module", () => {
         class="thing over18 orr-nsfw-blurred orr-nsfw-hidden orr-nsfw-allowed"
         style="display: none"
       ></div>
+      <div id="allowed" class="thing over18 orr-nsfw-allowed"></div>
     `;
 
     await applyNsfwControls();
 
     const post = document.querySelector("#post");
+    const allowed = document.querySelector("#allowed");
     expect(document.body.className).toBe("");
     expect(post.classList.contains("orr-nsfw-blurred")).toBe(false);
     expect(post.classList.contains("orr-nsfw-hidden")).toBe(false);
     expect(post.classList.contains("orr-nsfw-allowed")).toBe(false);
+    expect(allowed.classList.contains("orr-nsfw-allowed")).toBe(false);
     expect(post.style.display).toBe("");
+  });
+
+  it("removes warning overlays when controls are disabled after blurring", async () => {
+    setStoredControls({
+      enabled: true,
+      visibility: "blur",
+      showWarning: true,
+    });
+    document.body.innerHTML = nsfwPost({ id: "nsfw" });
+
+    await applyNsfwControls();
+    expect(document.querySelectorAll(".orr-nsfw-warning")).toHaveLength(1);
+
+    setStoredControls({ enabled: false, visibility: "show" });
+    await applyNsfwControls();
+
+    expect(document.querySelectorAll(".orr-nsfw-warning")).toHaveLength(0);
+    expect(
+      document.querySelector("#nsfw").classList.contains("orr-nsfw-blurred")
+    ).toBe(false);
   });
 
   it("blurs NSFW posts and creates warning overlays", async () => {

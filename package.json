@@ -3,7 +3,7 @@
   "version": "19.1.0",
   "private": true,
   "type": "module",
-  "description": "Browser extension to enhance old Reddit with modern features",
+  "description": "Browser extension for reliable old Reddit redirection with lean controls",
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

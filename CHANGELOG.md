@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nag blocking**: Replaced granular categories with one toggle and one maintained selector set.
 - **Context menus**: Retained only old Reddit opening, subreddit exception, and subreddit mute actions.
 - **Support surface**: Retained external support links instead of in-extension report flows.
-- **Test suite**: Reduced coverage to supported behavior, now 197 Vitest tests across 21 files.
+- **Test suite**: Reduced coverage to supported behavior, now 200 Vitest tests across 22 files.
 - **Package tooling**: Build and package verification no longer require system `zip` or `unzip` binaries.
 
 ### Fixed
@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Video URL redirect**: URLs with a title slug after the post ID now redirect to the correct old Reddit comments path.
 - **Popup icon paths**: Popup and onboarding icon references now resolve inside staged browser packages.
 - **NSFW-only toolbar badge**: The toolbar no longer displays an `18+` badge when only the NSFW override is active.
+- **Service worker logging**: Logger classic-script loading now works in MV3 service workers where `window` is unavailable.
+- **NSFW controls cleanup**: Disabling NSFW visibility controls or allowing a subreddit now removes stale warning overlays and NSFW state classes.
+- **Privacy and store copy**: Privacy policy and store-facing descriptions now reflect local settings/counters, current permissions, and the optional direct Reddit NSFW metadata request.
 
 ### Removed
 

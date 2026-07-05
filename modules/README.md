@@ -14,7 +14,7 @@ src/content/content-script.js -> modules/loader.js -> retained feature modules
 - `modules/core/content-filtering.js` hides muted subreddits and posts whose
   titles match muted keywords.
 - `modules/optional/nsfw-controls.js` optionally blurs or hides NSFW posts.
-- `modules/shared/` contains page, DOM, storage, constants, and debug helpers.
+- `modules/shared/` contains page, DOM, storage, and debug helpers.
 
 ## Removed Modules
 

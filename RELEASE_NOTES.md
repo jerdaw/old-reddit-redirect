@@ -48,18 +48,22 @@ ready to be turned into store copy for v19.1.0.
 - Reduced Firefox compatibility lint noise to a notice-only state by replacing the remaining flagged dynamic `innerHTML` renderers.
 - Corrected release automation so Chrome and Firefox assets are built and published from their browser-specific packages.
 - Added Firefox runtime permission recovery so missing Reddit host access is shown and requestable from the extension UI.
+- Fixed MV3 service worker logger loading in contexts without `window`.
+- Cleaned up stale NSFW warning overlays and state classes when NSFW visibility controls are disabled or bypassed.
+- Updated privacy policy and store copy to match current local storage, permissions, and optional direct Reddit NSFW metadata behavior.
 
 ## Validation Status
 
 - `npm run lint`
 - `npm run format:check`
-- `npm test` (197 tests across 21 files)
+- `npm test` (200 tests across 22 files)
 - `make`
 - `make firefox`
 
 ## Follow-Up Before Release
 
-- Finalize store copy.
-- Decide whether Chrome and Firefox store publishing should stay disabled for this release while retaining desktop build/lint/manual-test support in-repo.
+- Finalize release timing and tagging.
+- Decide whether Chrome and Firefox store publishing should stay disabled for
+  this release while retaining desktop build/lint/manual-test support in-repo.
 - Add Firefox `data_collection_permissions` metadata if/when AMO requires it.
 - Triage remaining dev-only `npm audit` findings that require future tooling upgrades.

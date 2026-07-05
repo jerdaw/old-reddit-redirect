@@ -1,6 +1,7 @@
 # Old Reddit Enhanced
 
-Prefer the classic Reddit interface? This extension automatically redirects all Reddit URLs to old.reddit.com.
+Prefer the classic Reddit interface? This extension redirects supported Reddit
+URLs to old.reddit.com while keeping new-Reddit-only areas on new Reddit.
 
 ## Features
 
@@ -42,12 +43,21 @@ https://github.com/jerdaw/old-reddit-enhanced
 
 ## Privacy
 
-This extension collects no data. It operates entirely locally in your browser. See our full privacy policy on GitHub.
+This extension collects no personal data, does not use analytics, and does not
+send data to any extension-operated server. Core redirects and settings run
+locally in your browser. If the optional NSFW subreddit redirect feature is
+enabled, the extension may request Reddit's public subreddit metadata directly
+from Reddit to check whether a subreddit is marked over 18. See the full privacy
+policy on GitHub.
 
 ## Permissions Explained
 
 - **declarativeNetRequest**: Required to redirect URLs
 - **contextMenus**: For right-click menu options
+- **storage**: Saves local settings and counters
+- **tabs**: Supports popup actions that switch open Reddit tabs
+- **webNavigation**: Updates local redirect counters after old Reddit loads
+- **alarms**: Restores redirects after a temporary pause expires
 - **Host permissions**: Only for Reddit domains
 
 ## Support

@@ -7,6 +7,10 @@ import { getStorage } from "../shared/storage-helpers.js";
 import { $$ } from "../shared/dom-helpers.js";
 import { getCurrentSubreddit } from "../shared/page-detection.js";
 
+function removeWarningOverlays(context = document) {
+  $$(".orr-nsfw-warning", context).forEach((warning) => warning.remove());
+}
+
 /**
  * Apply NSFW content controls based on user preferences
  * @returns {Promise<void>}
@@ -32,16 +36,20 @@ async function applyNsfwControls() {
       "orr-nsfw-hide",
       "orr-nsfw-reveal-hover"
     );
-    $$(".orr-nsfw-blurred, .orr-nsfw-hidden").forEach((el) => {
+    $$(
+      ".orr-nsfw-blurred, .orr-nsfw-hidden, .orr-nsfw-allowed, .orr-nsfw-revealed"
+    ).forEach((el) => {
       el.classList.remove(
         "orr-nsfw-blurred",
         "orr-nsfw-hidden",
-        "orr-nsfw-allowed"
+        "orr-nsfw-allowed",
+        "orr-nsfw-revealed"
       );
       if (el.style.display === "none") {
         el.style.display = "";
       }
     });
+    removeWarningOverlays();
     return;
   }
 
@@ -61,12 +69,20 @@ async function applyNsfwControls() {
       "orr-nsfw-hide",
       "orr-nsfw-reveal-hover"
     );
-    $$(".orr-nsfw-blurred, .orr-nsfw-hidden").forEach((el) => {
-      el.classList.remove("orr-nsfw-blurred", "orr-nsfw-hidden");
+    $$(
+      ".orr-nsfw-blurred, .orr-nsfw-hidden, .orr-nsfw-allowed, .orr-nsfw-revealed"
+    ).forEach((el) => {
+      el.classList.remove(
+        "orr-nsfw-blurred",
+        "orr-nsfw-hidden",
+        "orr-nsfw-allowed",
+        "orr-nsfw-revealed"
+      );
       if (el.style.display === "none") {
         el.style.display = "";
       }
     });
+    removeWarningOverlays();
     return;
   }
 
@@ -99,7 +115,12 @@ async function applyNsfwControls() {
     const postSubreddit = post.getAttribute("data-subreddit")?.toLowerCase();
     if (postSubreddit && allowedSubreddits.includes(postSubreddit)) {
       post.classList.add("orr-nsfw-allowed");
-      post.classList.remove("orr-nsfw-blurred", "orr-nsfw-hidden");
+      post.classList.remove(
+        "orr-nsfw-blurred",
+        "orr-nsfw-hidden",
+        "orr-nsfw-revealed"
+      );
+      removeWarningOverlays(post);
       continue;
     }
 
@@ -107,13 +128,16 @@ async function applyNsfwControls() {
       post.classList.add("orr-nsfw-hidden");
       post.classList.remove("orr-nsfw-blurred");
       post.style.display = "none";
+      removeWarningOverlays(post);
     } else if (config.visibility === "blur") {
       post.classList.add("orr-nsfw-blurred");
       post.classList.remove("orr-nsfw-hidden");
       post.style.display = "";
 
       // Add warning overlay if enabled and not already present
-      if (config.showWarning && !post.querySelector(".orr-nsfw-warning")) {
+      if (!config.showWarning) {
+        removeWarningOverlays(post);
+      } else if (!post.querySelector(".orr-nsfw-warning")) {
         const thumbnail = post.querySelector(".thumbnail");
         if (thumbnail && !thumbnail.classList.contains("self")) {
           const warning = document.createElement("div");

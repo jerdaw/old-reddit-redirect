@@ -5,7 +5,7 @@
  * Provides context-aware logging with configurable levels
  */
 
-(function () {
+(function (root) {
   const LOG_PREFIX = "[OldRedditEnhanced]";
 
   const LOG_LEVELS = {
@@ -92,6 +92,6 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = Logger;
   } else {
-    window.Logger = Logger;
+    root.Logger = Logger;
   }
-})();
+})(typeof globalThis !== "undefined" ? globalThis : window);
