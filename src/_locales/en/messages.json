@@ -3,7 +3,7 @@
     "message": "Old Reddit Enhanced"
   },
   "extDescription": {
-    "message": "Redirect Reddit links to old Reddit with lean core controls."
+    "message": "Redirect supported Reddit links to old Reddit with lean core controls."
   },
   "toggleRedirect": {
     "message": "Toggle Reddit redirect"

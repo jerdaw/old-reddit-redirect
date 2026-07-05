@@ -50,7 +50,7 @@ ready to be turned into store copy for v19.1.0.
 - Added Firefox runtime permission recovery so missing Reddit host access is shown and requestable from the extension UI.
 - Fixed MV3 service worker logger loading in contexts without `window`.
 - Cleaned up stale NSFW warning overlays and state classes when NSFW visibility controls are disabled or bypassed.
-- Updated privacy policy and store copy to match current local storage, permissions, and optional direct Reddit NSFW metadata behavior.
+- Updated privacy policy, store copy, and visible redirect-scope wording to match current local storage, permissions, allowlisted paths, and optional direct Reddit NSFW metadata behavior.
 
 ## Validation Status
 

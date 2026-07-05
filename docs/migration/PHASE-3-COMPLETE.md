@@ -422,7 +422,7 @@ location.href = "https://old.reddit.com/r/programming/comments/abc123/";
 - Feed features (Phase 5) will provide symmetric benefit to comment pages
 - Keyboard integration pattern established - other phases can export functions similarly
 - Promise.allSettled better for optional features (fail gracefully)
-- Page detection utilities working perfectly for conditional imports
+- Page detection utilities support conditional imports
 
 ## References
 

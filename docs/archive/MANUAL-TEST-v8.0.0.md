@@ -297,7 +297,7 @@ This guide provides step-by-step instructions for manually testing the new subre
 
 **Goal**: Verify LRU eviction when limit reached
 
-**Note**: This test requires scripting or patience. You can skip if short on time.
+**Note**: This test is optional unless the storage limit changes.
 
 **Steps**:
 

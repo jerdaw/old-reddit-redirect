@@ -27,7 +27,8 @@ small set of supporting controls:
 
 ## Recently Completed
 
-The lean-core feature reduction is complete and archived:
+The lean-core feature reduction and follow-up maintenance are complete and
+archived:
 
 - `docs/adr/006-lean-core-reset.md`
 - `docs/archive/2026-04-28-lean-core-feature-reduction-log.md`

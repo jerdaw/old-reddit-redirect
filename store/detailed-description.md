@@ -5,7 +5,7 @@ URLs to old.reddit.com while keeping new-Reddit-only areas on new Reddit.
 
 ## Features
 
-- **Automatic Redirect**: All Reddit links open in old.reddit.com
+- **Automatic Redirect**: Supported Reddit links open in old.reddit.com
 - **Simple Popup Controls**: Toggle redirects, pause for a custom number of
   minutes, switch tabs, and open options
 - **Keyboard Shortcut**: Press Alt+Shift+R to toggle redirects

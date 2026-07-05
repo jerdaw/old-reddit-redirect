@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **NSFW-only toolbar badge**: The toolbar no longer displays an `18+` badge when only the NSFW override is active.
 - **Service worker logging**: Logger classic-script loading now works in MV3 service workers where `window` is unavailable.
 - **NSFW controls cleanup**: Disabling NSFW visibility controls or allowing a subreddit now removes stale warning overlays and NSFW state classes.
-- **Privacy and store copy**: Privacy policy and store-facing descriptions now reflect local settings/counters, current permissions, and the optional direct Reddit NSFW metadata request.
+- **Privacy, store, and UI copy**: Public-facing descriptions now reflect supported redirect scope, local settings/counters, current permissions, and the optional direct Reddit NSFW metadata request.
 
 ### Removed
 

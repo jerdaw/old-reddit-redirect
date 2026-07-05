@@ -159,7 +159,7 @@ Module loader includes comprehensive error handling:
 
 - Try/catch around dynamic imports
 - Fallback to legacy code on module load failure
-- Error reporting to background for telemetry
+- Error reporting to background for local diagnostics
 - Console logging for debugging
 
 ## Performance Impact

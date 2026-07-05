@@ -7,7 +7,7 @@
  * Phase 7: Legacy code removed, modular loading is now default
  */
 
-// Synchronous theme cache to prevent flash of wrong theme (FOIT)
+// Synchronous theme cache to prevent a flash of the wrong theme.
 try {
   const cached = localStorage.getItem("ore-theme-cache");
   if (cached && cached !== "light") {
@@ -21,7 +21,7 @@ try {
 import("../../modules/loader.js").catch((error) => {
   console.error("[ORE] Failed to load modules:", error);
 
-  // Report error to background for telemetry
+  // Notify the background worker for local diagnostics when available.
   try {
     chrome.runtime.sendMessage({
       type: "MODULE_LOAD_ERROR",

@@ -4,7 +4,7 @@
 
 ## Overview
 
-Old Reddit Enhanced is a browser extension that automatically redirects Reddit URLs to old.reddit.com. This privacy policy explains what data the extension collects and how it is used.
+Old Reddit Enhanced is a browser extension that automatically redirects supported Reddit URLs to old.reddit.com. This privacy policy explains what data the extension collects and how it is used.
 
 ## Data Collection
 
@@ -21,7 +21,7 @@ Specifically, the extension:
 
 ## How the Extension Works
 
-The extension operates entirely within your browser using the declarativeNetRequest API. When you navigate to a Reddit URL, the browser automatically redirects it to old.reddit.com before the page loads. This happens locally in your browser without any data leaving your device.
+The extension operates entirely within your browser using the declarativeNetRequest API. When you navigate to a supported Reddit URL that is not allowlisted for new Reddit, the browser automatically redirects it to old.reddit.com before the page loads. This happens locally in your browser without any data leaving your device.
 
 If the optional NSFW subreddit redirect feature is enabled, the extension may
 request Reddit's public subreddit metadata endpoint for the subreddit page you

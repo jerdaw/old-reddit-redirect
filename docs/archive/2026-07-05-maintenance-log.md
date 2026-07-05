@@ -1,7 +1,8 @@
 # 2026-07-05 Maintenance Log
 
 **Status:** Completed
-**Scope:** Deep evidence repository health pass and post-run maintenance cleanup
+**Scope:** Deep evidence repository health pass, code-adjacent writing
+professionalization, and post-run maintenance cleanup
 **Version context:** v19.1.0 lean-core release candidate
 
 ## Completed
@@ -20,6 +21,16 @@
 - Updated README, docs index, modules docs, roadmap, changelog, release notes,
   privacy policy, package metadata, and store copy to match the current lean
   scope.
+- Ran a code-adjacent writing professionalization pass and recorded the evidence
+  ledger in `docs/maintenance-audit.md`.
+- Tightened public-facing redirect wording so privacy, store, onboarding,
+  options, and locale copy describe supported redirect scope instead of implying
+  all Reddit URLs redirect.
+- Replaced stale telemetry, overconfident migration-status, and time-pressure
+  wording in maintained docs/comments with durable diagnostics and validation
+  language.
+- Documented that Firefox lint and package/build commands should run
+  sequentially because they share staged package directories.
 
 ## Verification
 
@@ -32,6 +43,18 @@
 - `npm test`
 - `npm audit --omit=dev`
 - `npm ls --depth=0`
+- `npm run lint:firefox`
+- `make`
+- `make firefox`
+- `make clean`
+- `git diff --check`
+
+Additional verification for the writing professionalization pass:
+
+- `npx prettier --write` on touched files
+- `npm run format:check`
+- `npm run lint`
+- `npm test`
 - `npm run lint:firefox`
 - `make`
 - `make firefox`

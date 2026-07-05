@@ -30,7 +30,7 @@ Phase 7 removes all legacy IIFE code from content-script.js and makes modular lo
 import("./modules/loader.js").catch((error) => {
   console.error("[ORR] Failed to load modules:", error);
 
-  // Report error to background for telemetry
+  // Notify the background worker for local diagnostics when available.
   try {
     chrome.runtime.sendMessage({
       type: "MODULE_LOAD_ERROR",
@@ -210,7 +210,7 @@ import("./modules/loader.js").catch((error) => {
   // Log error
   console.error("[ORR] Failed to load modules:", error);
 
-  // Report to background for telemetry
+  // Report to background for local diagnostics
   chrome.runtime.sendMessage({
     type: "MODULE_LOAD_ERROR",
     module: "loader",
@@ -394,8 +394,8 @@ If bundle size becomes critical:
 
 ### 5. Performance Monitoring
 
-- Add telemetry for module load times
-- Track which features users actually enable
+- Add local diagnostics for module load times
+- Track feature-enable rates only if the project adopts an explicit privacy-safe measurement policy
 - Identify candidates for further optimization
 
 ## Conclusion

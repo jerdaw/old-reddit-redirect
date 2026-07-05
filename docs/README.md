@@ -53,7 +53,7 @@ Historical planning and implementation documents:
 - **2026-04-28-lean-core-feature-reduction-log.md** - Lean-core feature reduction and settings reset log
 - **2026-06-28-autonomous-maintenance-plan.md** - Archived unattended maintenance queue
 - **2026-06-28-autonomous-maintenance-status.md** - Completed unattended maintenance status log
-- **2026-07-05-maintenance-log.md** - Deep evidence repo-health maintenance log
+- **2026-07-05-maintenance-log.md** - Deep evidence repo-health and code-adjacent writing maintenance log
 - **2026-02-04-accessibility-audit.md** - Historical options-page accessibility audit from the pre-lean-core UI
 - **MANUAL-TEST-v7.0.0.md** through **MANUAL-TEST-v8.0.0.md** - Historical manual checks for removed feature families
 - **PHASE-\*-SUMMARY.md** - Phase completion summaries

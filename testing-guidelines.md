@@ -8,6 +8,8 @@ Use fast local checks to keep the repo healthy without overloading CI quotas.
 - Run `npm run lint` and `npm run format:check` before committing.
 - Run `npm run lint:firefox` when packaging, manifest, background/runtime, or browser-support changes are involved.
 - Run `make` and `make firefox` when build/package behavior changes.
+- Run Firefox lint and package/build commands sequentially; they recreate shared
+  `build/package*` staging directories.
 
 ## Browser Testing
 
