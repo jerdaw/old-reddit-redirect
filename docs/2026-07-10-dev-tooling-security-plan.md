@@ -75,4 +75,10 @@ Firefox 140 is explicitly left to the release owner.
 - [~] Move this completed plan to `docs/archive/2026-07-10-dev-tooling-security-maintenance.md` after the change is merged.
   - The plan remains active because GitHub Actions is currently unavailable at
     the account level due to the confirmed billing/spending-limit blocker.
-- [ ] Commit, open a PR, and merge only after all available checks are green.
+- [~] Commit, open a PR, and merge only after all available checks are green.
+  - Local implementation commit: `593260c`.
+  - Push and PR creation are intentionally deferred because this repository has
+    push-triggered GitHub Actions and the account's confirmed billing/spending
+    blocker prevents jobs from starting. After Actions access is restored,
+    push `chore/dev-audit-toolchain`, open the PR, verify CI, merge, archive this
+    plan, and clean up the worktree and branches.
