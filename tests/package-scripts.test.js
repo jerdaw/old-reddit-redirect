@@ -77,10 +77,10 @@ describe.sequential("package scripts", () => {
     expect(manifest.browser_specific_settings.gecko).toEqual({
       id: "{9063c2e9-e07c-4c2c-9646-cfe7ca8d0498}",
       strict_min_version: "130.0",
+      data_collection_permissions: {
+        required: ["none"],
+      },
     });
-    expect(
-      manifest.browser_specific_settings.gecko.data_collection_permissions
-    ).toBeUndefined();
     expect(manifest.browser_specific_settings.gecko_android).toBeUndefined();
     expect(manifest.host_permissions).toEqual(
       expect.arrayContaining([

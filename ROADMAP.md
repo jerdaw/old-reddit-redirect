@@ -59,12 +59,11 @@ Removed from active product scope:
 
 - Finalize v19.1.0 release timing and tagging.
 - Keep Chrome and Firefox desktop staged packages validated before release.
-- Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
-  metadata if AMO requires it.
+- Release-owner decision: keep Firefox 130 compatibility with two Web-ext
+  warnings because data-collection declarations were introduced in Firefox
+  140, or raise the minimum supported desktop version to 140. Do not change
+  the supported browser floor without an explicit release decision.
 - Keep `npm audit --omit=dev` green for production dependency posture.
-- Revisit remaining dev-only `npm audit` findings in a tooling-only pass; do
-  not run `npm audit fix --force` unattended because the current forced path
-  includes a breaking `web-ext@10.4.0` upgrade.
 - Keep GitHub Actions usage lean while the project remains on limited free-tier
   CI quota.
 - Monitor user feedback after the lean-core reset before adding any new product
