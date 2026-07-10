@@ -61,7 +61,13 @@ npm run lint
 npm run format:check
 npm run validate
 npm run version:check
+npm run smoke:prepare
 ```
+
+`npm run smoke:prepare` rebuilds and verifies the Chrome and Firefox staged
+packages, records hashes and manifest support metadata, and writes separate
+blank browser result sheets under ignored `artifacts/manual-smoke/v19.1.0/`.
+It does not open a browser, tag, publish, upload, or authorize a release.
 
 ## Links
 

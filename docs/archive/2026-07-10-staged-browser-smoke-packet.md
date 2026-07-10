@@ -2,8 +2,8 @@
 
 ## Status
 
-Authorized by the workspace-wide 2026-07-10 remaining-work design. Browser
-loading and release actions remain manual.
+Implemented and locally verified on 2026-07-10. Browser loading and release
+actions remain manual.
 
 ## Goal
 
@@ -53,3 +53,30 @@ The generated packet reduces setup time but cannot prove:
 Those observations remain blank for the human tester. Firefox compatibility and
 AMO data-collection metadata remain unchanged unless separately approved.
 
+## Implementation Record
+
+- Added `npm run smoke:prepare`.
+- Added deterministic sequential Chrome/Firefox build and package verification.
+- Added SHA-256, manifest, permission, source-state, and Firefox support metadata
+  capture under ignored `artifacts/manual-smoke/v19.1.0/`.
+- Added separate blank Chrome and Firefox result sheets.
+- Added explicit no-release, no-publish, no-minimum-version-change, and
+  no-data-collection-metadata-change flags.
+- Updated the canonical manual guide to use portable staged-package paths.
+
+## Verification Record
+
+- Red test: focused Vitest initially failed because
+  `scripts/prepare-smoke-packet.js` did not exist.
+- Focused package tests: 4 of 4 passed.
+- Full Vitest suite: 201 of 201 passed across 22 files.
+- `npm run lint`: passed.
+- `npm run format:check`: passed after formatting the two new files.
+- `npm run lint:firefox`: zero errors, zero warnings, one expected notice that
+  `data_collection_permissions` will be required in the future.
+- `make` and `make firefox`: both staged, zipped, and verified successfully.
+- `npm run smoke:prepare`: passed; browser sheets remained blank and
+  `releaseAuthorized` remained `false`.
+- `npm audit --omit=dev`: zero vulnerabilities.
+- Not run: Chrome/Firefox loading, live Reddit, browser commands, permission
+  recovery, tagging, publishing, upload, or release.

@@ -22,17 +22,24 @@ From the repo root, run:
 npm ci
 npm test
 npm run lint
+npm run format:check
 npm run lint:firefox
-make
-make firefox
+npm run smoke:prepare
 ```
 
-This produces:
+The final command rebuilds and verifies both packages sequentially and produces:
 
 - Chrome/Chromium: `build/package/`
 - Firefox desktop: `build/package-firefox/`
 - Chrome zip: `old-reddit-enhanced.zip`
 - Firefox zip: `old-reddit-enhanced-firefox.zip`
+- Packet metadata and hashes: `artifacts/manual-smoke/v19.1.0/packet.json`
+- Blank result sheets: `chrome-results.md` and `firefox-results.md` in the same
+  ignored packet directory
+
+For final release evidence, require `source.dirty` to be `false`. The packet
+always records `releaseAuthorized: false`; preparing or completing it does not
+authorize tagging, publishing, or store upload.
 
 ## Load The Extension Locally
 
@@ -40,7 +47,7 @@ This produces:
 
 1. Open `about:debugging#/runtime/this-firefox`
 2. Click `Load Temporary Add-on...`
-3. Select `/home/jer/repos/old-reddit-enhanced/build/package-firefox/manifest.json`
+3. Select `build/package-firefox/manifest.json` from this repository checkout
 4. Open `about:addons`
 5. Open `Old Reddit Enhanced`
 6. Confirm Reddit site access is granted for Reddit hosts
@@ -52,7 +59,7 @@ This produces:
 1. Open `chrome://extensions/`
 2. Turn on `Developer mode`
 3. Click `Load unpacked`
-4. Select `/home/jer/repos/old-reddit-enhanced/build/package/`
+4. Select `build/package/` from this repository checkout
 
 ## Smoke Tests
 

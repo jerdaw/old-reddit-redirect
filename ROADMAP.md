@@ -8,7 +8,7 @@
 **Status**: Lean-core release candidate
 **Architecture**: Manifest V3, static declarative redirect rules, small content module loader
 **Storage schema**: v5 lean reset
-**Test coverage**: 200 Vitest tests across 22 suites
+**Test coverage**: 201 Vitest tests across 22 suites
 
 Old Reddit Enhanced is now focused on reliable old Reddit redirection with a
 small set of supporting controls:
@@ -59,6 +59,8 @@ Removed from active product scope:
 
 - Finalize v19.1.0 release timing and tagging.
 - Keep Chrome and Firefox desktop staged packages validated before release.
+  `npm run smoke:prepare` now handles deterministic local build/check/hash setup;
+  the two browser result sheets remain manual release evidence.
 - Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
   metadata if AMO requires it.
 - Keep `npm audit --omit=dev` green for production dependency posture.

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Local browser smoke packet**: Added a no-release command that rebuilds and
+  verifies both staged packages, records SHA-256 and manifest support metadata,
+  and creates separate blank Chrome and Firefox result sheets.
 - **Lean-core product reset**: Refocused the extension on reliable old Reddit redirection plus a small retained control surface.
 - **Custom pause duration**: Popup pause now accepts a remembered number of minutes, defaulting to 30.
 - **Compact popup UI**: Popup now uses one streamlined control panel for redirect, NSFW override, pause, display mode, tab switching, options, shortcut, and small stats.
@@ -25,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nag blocking**: Replaced granular categories with one toggle and one maintained selector set.
 - **Context menus**: Retained only old Reddit opening, subreddit exception, and subreddit mute actions.
 - **Support surface**: Retained external support links instead of in-extension report flows.
-- **Test suite**: Reduced coverage to supported behavior, now 200 Vitest tests across 22 files.
+- **Test suite**: Reduced coverage to supported behavior, now 201 Vitest tests across 22 files.
 - **Package tooling**: Build and package verification no longer require system `zip` or `unzip` binaries.
 
 ### Fixed

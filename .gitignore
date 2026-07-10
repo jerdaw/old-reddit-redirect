@@ -2,6 +2,7 @@ _metadata
 node_modules
 build
 web-ext-artifacts
+artifacts/
 *.swp
 *.zip
 .DS_Store

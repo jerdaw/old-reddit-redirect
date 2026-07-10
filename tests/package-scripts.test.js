@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
 import { listZipEntries } from "../scripts/zip-utils.js";
+import { createSmokePacket } from "../scripts/prepare-smoke-packet.js";
 
 const repoRoot = process.cwd();
 const testRoot = path.join(repoRoot, "build", "test-package-scripts");
@@ -116,5 +117,65 @@ describe.sequential("package scripts", () => {
     expect(entries).toContain("src/pages/popup/popup.html");
     expect(entries.some((entry) => entry.startsWith("docs/"))).toBe(false);
     expect(entries).not.toContain("package-lock.json");
+  });
+
+  it("creates a no-release Chrome and Firefox smoke packet", () => {
+    const chromeZipPath = path.join(testRoot, "chrome.zip");
+    const firefoxZipPath = path.join(testRoot, "firefox.zip");
+    const outputDir = path.join(testRoot, "smoke-packet");
+
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "chrome",
+      "--stage-dir",
+      stageDir,
+      "--zip",
+      chromeZipPath,
+    ]);
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "firefox",
+      "--stage-dir",
+      firefoxStageDir,
+      "--zip",
+      firefoxZipPath,
+    ]);
+
+    const result = createSmokePacket({
+      repoRoot,
+      outputDir,
+      chromeStageDir: stageDir,
+      chromeZipPath,
+      firefoxStageDir,
+      firefoxZipPath,
+      sourceCommit: "test-commit",
+      sourceDirty: false,
+    });
+    const packet = JSON.parse(fs.readFileSync(result.packetPath, "utf8"));
+    const chromeResults = fs.readFileSync(result.chromeResultsPath, "utf8");
+    const firefoxResults = fs.readFileSync(result.firefoxResultsPath, "utf8");
+
+    expect(packet.releaseAuthorized).toBe(false);
+    expect(packet.published).toBe(false);
+    expect(packet.source).toEqual({ commit: "test-commit", dirty: false });
+    expect(packet.chrome.stageDir).not.toMatch(/^\//);
+    expect(packet.firefox.stageDir).not.toMatch(/^\//);
+    expect(packet.chrome.zipSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(packet.firefox.zipSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(packet.chrome.manifest.background.service_worker).toBe(
+      "src/core/background.js"
+    );
+    expect(packet.firefox.manifest.background.scripts).toContain(
+      "src/core/background.js"
+    );
+    expect(packet.firefox.manifest.strictMinVersion).toBe("130.0");
+    expect(packet.firefox.manifest.dataCollectionPermissionsPresent).toBe(
+      false
+    );
+    expect(packet.firefox.minimumVersionChangeAuthorized).toBe(false);
+    expect(chromeResults).toMatch(/Tester:/);
+    expect(chromeResults).not.toMatch(/\[x\]/i);
+    expect(firefoxResults).toMatch(/Host permission recovery/);
+    expect(firefoxResults).not.toMatch(/\[x\]/i);
   });
 });
