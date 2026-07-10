@@ -22,6 +22,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.sublime-*
+.worktrees/
 
 # Planning/temporary docs (keep in local, not in repo)
 IMPLEMENTATION-PLAN*.md
