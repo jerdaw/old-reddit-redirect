@@ -61,6 +61,9 @@ Removed from active product scope:
 - Keep Chrome and Firefox desktop staged packages validated before release.
   `npm run smoke:prepare` now handles deterministic local build/check/hash setup;
   the two browser result sheets remain manual release evidence.
+  A 2026-07-10 disposable Chrome automation attempt stopped at the browser URL
+  safety boundary before any observation; its result sheet remains entirely
+  unchecked, so a human-operated Chrome session is still required.
 - Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
   metadata if AMO requires it.
 - Keep `npm audit --omit=dev` green for production dependency posture.

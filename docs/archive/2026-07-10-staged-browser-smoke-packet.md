@@ -80,3 +80,27 @@ AMO data-collection metadata remain unchanged unless separately approved.
 - `npm audit --omit=dev`: zero vulnerabilities.
 - Not run: Chrome/Firefox loading, live Reddit, browser commands, permission
   recovery, tagging, publishing, upload, or release.
+
+## Chrome Attempt Record
+
+After explicit action-time approval, Chrome 150.0.7871.101 was launched with a
+fresh Windows profile and the verified 42-file staged package. The copied
+manifest SHA-256 matched the packet:
+
+```text
+b5af62e559d60de8fc45132d876894df24ad85b363326bc63800cb20b2629e42
+```
+
+A Chrome extension renderer process appeared, but Windows control stopped
+before the extensions page could be inspected because it could not determine
+the current browser URL confidently enough to enforce policy. No Reddit page
+was visited, no extension setting was changed, and no checklist observation
+was made. The user closed Chrome, process inspection showed zero remaining
+disposable-profile processes, and the exact temporary Windows staging root was
+verified and deleted.
+
+The ignored `chrome-results.md` records the attempt as `blocked` with every
+checkbox blank. Do not retry this through fallback keyboard/mouse automation.
+The remaining Chrome evidence requires a human-operated browser session using
+the canonical checklist. Regenerate/stage the packet immediately before that
+session, then record only directly observed results.
