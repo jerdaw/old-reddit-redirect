@@ -60,10 +60,13 @@ Removed from active product scope:
 - Finalize v19.1.0 release timing and tagging.
 - Keep Chrome and Firefox desktop staged packages validated before release.
   `npm run smoke:prepare` now handles deterministic local build/check/hash setup;
-  the two browser result sheets remain manual release evidence.
-  A 2026-07-10 disposable Chrome automation attempt stopped at the browser URL
-  safety boundary before any observation; its result sheet remains entirely
-  unchecked, so a human-operated Chrome session is still required.
+  the two browser result sheets remain manual release evidence. On 2026-07-13,
+  the verified Chrome package loaded in a fresh disposable profile and all four
+  canonical redirect-baseline checks passed. The owner accepted that evidence
+  for personal use and declined the remaining manual matrix. Treat the
+  unchecked Chrome items and Firefox smoke as issue-driven or future-release
+  gates; do not present this partial session as complete release evidence or
+  repeatedly request it during personal use.
 - Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
   metadata if AMO requires it.
 - Keep `npm audit --omit=dev` green for production dependency posture.

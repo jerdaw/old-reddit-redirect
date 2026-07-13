@@ -101,6 +101,20 @@ verified and deleted.
 
 The ignored `chrome-results.md` records the attempt as `blocked` with every
 checkbox blank. Do not retry this through fallback keyboard/mouse automation.
-The remaining Chrome evidence requires a human-operated browser session using
-the canonical checklist. Regenerate/stage the packet immediately before that
-session, then record only directly observed results.
+
+## Human-Operated Chrome Follow-Up
+
+On 2026-07-13, the user loaded the same verified package through Chrome's
+developer-mode `Load unpacked` flow in a fresh disposable profile. Chrome
+opened the extension's onboarding URL with extension ID
+`agegecejjpmagfkaiogebnjnfjnoggac`. The user then directly confirmed all four
+canonical redirect-baseline checks, including the `/settings` allowlist and
+the gallery/video comments-path rewrites.
+
+The owner accepted that bounded evidence for personal use and declined the
+remaining Chrome matrix. The unchecked Chrome items and Firefox temporary
+add-on session are intentionally deferred until a reported issue or an
+explicit release/publishing decision. They are not passed and this partial
+session is not complete release evidence. If release validation resumes,
+regenerate/stage the packet immediately before the session and record only
+directly observed results.
