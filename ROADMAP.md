@@ -108,4 +108,4 @@ New work should satisfy most of these criteria:
 - `roadmap-process.md` - roadmap and archive process.
 - `docs/archive/SINK-IT-FEATURE-ANALYSIS.md` - historical competitive analysis.
 
-_Last updated: 2026-07-05_
+_Last updated: 2026-07-13_
