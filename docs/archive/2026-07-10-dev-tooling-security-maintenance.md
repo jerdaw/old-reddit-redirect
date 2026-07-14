@@ -21,6 +21,11 @@ The required no-data declaration is now covered by a package regression test.
 Firefox 130 support remains unchanged; deciding whether to raise the minimum to
 Firefox 140 is explicitly left to the release owner.
 
+Official references:
+
+- <https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/browser_specific_settings>
+- <https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/>
+
 ## Constraints
 
 - Production dependencies must remain at zero known vulnerabilities.
