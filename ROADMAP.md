@@ -8,7 +8,7 @@
 **Status**: Lean-core release candidate
 **Architecture**: Manifest V3, static declarative redirect rules, small content module loader
 **Storage schema**: v5 lean reset
-**Test coverage**: 200 Vitest tests across 22 suites
+**Test coverage**: 203 Vitest tests across 22 suites
 
 Old Reddit Enhanced is now focused on reliable old Reddit redirection with a
 small set of supporting controls:
@@ -59,6 +59,14 @@ Removed from active product scope:
 
 - Finalize v19.1.0 release timing and tagging.
 - Keep Chrome and Firefox desktop staged packages validated before release.
+  `npm run smoke:prepare` now handles deterministic local build/check/hash setup;
+  the two browser result sheets remain manual release evidence. On 2026-07-13,
+  the verified Chrome package loaded in a fresh disposable profile and all four
+  canonical redirect-baseline checks passed. The owner accepted that evidence
+  for personal use and declined the remaining manual matrix. Treat the
+  unchecked Chrome items and Firefox smoke as issue-driven or future-release
+  gates; do not present this partial session as complete release evidence or
+  repeatedly request it during personal use.
 - Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
   metadata if AMO requires it.
 - Keep `npm audit --omit=dev` green for production dependency posture.
@@ -100,4 +108,4 @@ New work should satisfy most of these criteria:
 - `roadmap-process.md` - roadmap and archive process.
 - `docs/archive/SINK-IT-FEATURE-ANALYSIS.md` - historical competitive analysis.
 
-_Last updated: 2026-07-05_
+_Last updated: 2026-07-13_

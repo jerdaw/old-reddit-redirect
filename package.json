@@ -16,6 +16,7 @@
     "package:stage:firefox": "node scripts/build-package.js --target firefox --stage-dir build/package-firefox",
     "package:check": "node scripts/check-package.js --stage-dir build/package --zip old-reddit-enhanced.zip",
     "package:check:firefox": "node scripts/check-package.js --stage-dir build/package-firefox --zip old-reddit-enhanced-firefox.zip",
+    "smoke:prepare": "node scripts/prepare-smoke-packet.js",
     "lint:firefox": "node scripts/build-package.js --target firefox --stage-dir build/package-firefox && web-ext lint --source-dir build/package-firefox",
     "version:check": "node scripts/sync-version.js --check",
     "version:sync": "node scripts/sync-version.js",
