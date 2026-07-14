@@ -4,6 +4,7 @@ import path from "path";
 import { execFileSync } from "child_process";
 import { listZipEntries } from "../scripts/zip-utils.js";
 import { createSmokePacket } from "../scripts/prepare-smoke-packet.js";
+import eslintConfig from "../eslint.config.js";
 
 const repoRoot = process.cwd();
 const testRoot = path.join(repoRoot, "build", "test-package-scripts");
@@ -25,6 +26,11 @@ describe.sequential("package scripts", () => {
 
   afterEach(() => {
     fs.rmSync(testRoot, { recursive: true, force: true });
+  });
+
+  it("keeps linked worktrees out of repository-wide lint", () => {
+    const ignoredPaths = eslintConfig.flatMap((entry) => entry.ignores || []);
+    expect(ignoredPaths).toContain(".worktrees/**");
   });
 
   it("stages the extension payload with required files", () => {
@@ -78,10 +84,10 @@ describe.sequential("package scripts", () => {
     expect(manifest.browser_specific_settings.gecko).toEqual({
       id: "{9063c2e9-e07c-4c2c-9646-cfe7ca8d0498}",
       strict_min_version: "130.0",
+      data_collection_permissions: {
+        required: ["none"],
+      },
     });
-    expect(
-      manifest.browser_specific_settings.gecko.data_collection_permissions
-    ).toBeUndefined();
     expect(manifest.browser_specific_settings.gecko_android).toBeUndefined();
     expect(manifest.host_permissions).toEqual(
       expect.arrayContaining([
@@ -169,9 +175,10 @@ describe.sequential("package scripts", () => {
       "src/core/background.js"
     );
     expect(packet.firefox.manifest.strictMinVersion).toBe("130.0");
-    expect(packet.firefox.manifest.dataCollectionPermissionsPresent).toBe(
-      false
-    );
+    expect(packet.firefox.manifest.dataCollectionPermissionsPresent).toBe(true);
+    expect(packet.firefox.manifest.dataCollectionPermissions).toEqual({
+      required: ["none"],
+    });
     expect(packet.firefox.minimumVersionChangeAuthorized).toBe(false);
     expect(chromeResults).toMatch(/Tester:/);
     expect(chromeResults).toContain(

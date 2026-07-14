@@ -21,7 +21,8 @@ Use fast local checks to keep the repo healthy without overloading CI quotas.
 
 - Use `npm audit --omit=dev` as the production dependency audit check.
 - Treat full `npm audit --audit-level=moderate` findings as dev-tooling follow-up work unless production dependencies are affected.
-- Do not run `npm audit fix --force` unattended. The current forced audit path includes a breaking `web-ext@10.4.0` upgrade and needs manual review.
+- Do not run `npm audit fix --force` unattended. Resolve future findings with
+  explicit dependency changes and the full local compatibility gates.
 
 ## Test Changes
 

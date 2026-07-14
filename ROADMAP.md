@@ -8,7 +8,7 @@
 **Status**: Lean-core release candidate
 **Architecture**: Manifest V3, static declarative redirect rules, small content module loader
 **Storage schema**: v5 lean reset
-**Test coverage**: 203 Vitest tests across 22 suites
+**Test coverage**: 204 Vitest tests across 22 suites
 
 Old Reddit Enhanced is now focused on reliable old Reddit redirection with a
 small set of supporting controls:
@@ -67,12 +67,11 @@ Removed from active product scope:
   unchecked Chrome items and Firefox smoke as issue-driven or future-release
   gates; do not present this partial session as complete release evidence or
   repeatedly request it during personal use.
-- Add Firefox `browser_specific_settings.gecko.data_collection_permissions`
-  metadata if AMO requires it.
+- Release-owner decision: keep Firefox 130 compatibility with two Web-ext
+  warnings because data-collection declarations were introduced in Firefox
+  140, or raise the minimum supported desktop version to 140. Do not change
+  the supported browser floor without an explicit release decision.
 - Keep `npm audit --omit=dev` green for production dependency posture.
-- Revisit remaining dev-only `npm audit` findings in a tooling-only pass; do
-  not run `npm audit fix --force` unattended because the current forced path
-  includes a breaking `web-ext@10.4.0` upgrade.
 - Keep GitHub Actions usage lean while the project remains on limited free-tier
   CI quota.
 - Monitor user feedback after the lean-core reset before adding any new product

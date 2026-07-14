@@ -28,8 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nag blocking**: Replaced granular categories with one toggle and one maintained selector set.
 - **Context menus**: Retained only old Reddit opening, subreddit exception, and subreddit mute actions.
 - **Support surface**: Retained external support links instead of in-extension report flows.
-- **Test suite**: Reduced coverage to supported behavior, now 203 Vitest tests across 22 files.
+- **Test suite**: Reduced coverage to supported behavior, now 204 Vitest tests across 22 files.
 - **Package tooling**: Build and package verification no longer require system `zip` or `unzip` binaries.
+- **Development security tooling**: Upgraded Web-ext to 10.4.0 and refreshed in-range test/build dependencies, clearing all production and development `npm audit` findings without a forced audit rewrite.
+- **Firefox data declaration**: Declared that the extension collects or transmits no personal data, as required by Mozilla's current manifest schema; Firefox 130 remains supported pending a release-owner decision about the newer Firefox 140 metadata floor.
 
 ### Fixed
 

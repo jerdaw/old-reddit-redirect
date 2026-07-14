@@ -184,6 +184,7 @@ export function createSmokePacket({
           gecko,
           "data_collection_permissions"
         ),
+        dataCollectionPermissions: gecko.data_collection_permissions || null,
       },
       minimumVersionChangeAuthorized: false,
       dataCollectionMetadataChangeAuthorized: false,

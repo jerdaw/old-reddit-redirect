@@ -82,8 +82,11 @@ AMO data-collection metadata remain unchanged unless separately approved.
   recovery, tagging, publishing, upload, or release.
 - 2026-07-13 evidence-integrity follow-up: packet output is now restricted to a
   new repository-local directory, existing evidence cannot be overwritten,
-  Chrome/Firefox version mismatches fail closed, and generated headings use the
-  staged manifest version. The full Vitest suite passed 203 of 203 tests.
+  Chrome/Firefox version mismatches fail closed, generated headings use the
+  staged manifest version, and the packet records the exact Firefox no-data
+  declaration after the tooling-security integration. The smoke-only branch
+  passed 203 of 203 tests before the integrated suite added its lint-isolation
+  regression.
 
 ## Chrome Attempt Record
 
