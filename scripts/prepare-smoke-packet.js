@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { createHash } from "crypto";
 import { spawnSync } from "child_process";
 import { fileURLToPath } from "url";
-import { relative, resolve, sep } from "path";
+import { dirname, relative, resolve, sep } from "path";
 
 function getArg(flag) {
   const index = process.argv.indexOf(flag);
@@ -28,6 +28,17 @@ function repoRelative(repoRoot, filePath) {
   return value;
 }
 
+function assertNewOutputDirectory(repoRoot, outputDir) {
+  const resolvedOutputDir = resolve(outputDir);
+  repoRelative(resolve(repoRoot), resolvedOutputDir);
+  if (existsSync(resolvedOutputDir)) {
+    throw new Error(
+      `Smoke packet output already exists; preserve it or choose a new directory: ${resolvedOutputDir}`
+    );
+  }
+  return resolvedOutputDir;
+}
+
 function readManifest(stageDir) {
   const manifestPath = resolve(stageDir, "manifest.json");
   if (!existsSync(manifestPath)) {
@@ -49,7 +60,7 @@ function summarizeManifest(manifest) {
   };
 }
 
-function resultSheet(browser) {
+function resultSheet(browser, version) {
   const firefoxOnly =
     browser === "Firefox"
       ? [
@@ -59,7 +70,7 @@ function resultSheet(browser) {
         ]
       : [];
 
-  return `# ${browser} v19.1.0 Staged-Package Smoke Result
+  return `# ${browser} v${version} Staged-Package Smoke Result
 
 Tester:
 Date (YYYY-MM-DD):
@@ -91,8 +102,8 @@ publishing, store upload, or a Firefox support-policy change.
 `;
 }
 
-function packetReadme() {
-  return `# v19.1.0 Local Browser Smoke Packet
+function packetReadme(version) {
+  return `# v${version} Local Browser Smoke Packet
 
 This ignored packet was generated from locally built and verified packages.
 It does not authorize a release or publish anything.
@@ -121,9 +132,22 @@ export function createSmokePacket({
   sourceDirty,
 }) {
   const resolvedRepoRoot = resolve(repoRoot);
-  const resolvedOutputDir = resolve(outputDir);
+  const resolvedOutputDir = assertNewOutputDirectory(
+    resolvedRepoRoot,
+    outputDir
+  );
   const chromeManifest = readManifest(chromeStageDir);
   const firefoxManifest = readManifest(firefoxStageDir);
+
+  if (
+    !chromeManifest.data.version ||
+    chromeManifest.data.version !== firefoxManifest.data.version
+  ) {
+    throw new Error(
+      `Chrome and Firefox package versions must match: ${chromeManifest.data.version || "missing"} != ${firefoxManifest.data.version || "missing"}`
+    );
+  }
+  const version = chromeManifest.data.version;
 
   for (const zipPath of [chromeZipPath, firefoxZipPath]) {
     if (!existsSync(zipPath)) {
@@ -134,7 +158,7 @@ export function createSmokePacket({
   const gecko = firefoxManifest.data.browser_specific_settings?.gecko || {};
   const packet = {
     generatedAt: new Date().toISOString(),
-    version: chromeManifest.data.version,
+    version,
     releaseAuthorized: false,
     published: false,
     source: {
@@ -170,15 +194,25 @@ export function createSmokePacket({
     },
   };
 
-  mkdirSync(resolvedOutputDir, { recursive: true });
+  mkdirSync(dirname(resolvedOutputDir), { recursive: true });
+  try {
+    mkdirSync(resolvedOutputDir);
+  } catch (error) {
+    if (error?.code === "EEXIST") {
+      throw new Error(
+        `Smoke packet output already exists; preserve it or choose a new directory: ${resolvedOutputDir}`
+      );
+    }
+    throw error;
+  }
   const packetPath = resolve(resolvedOutputDir, "packet.json");
   const readmePath = resolve(resolvedOutputDir, "README.md");
   const chromeResultsPath = resolve(resolvedOutputDir, "chrome-results.md");
   const firefoxResultsPath = resolve(resolvedOutputDir, "firefox-results.md");
   writeFileSync(packetPath, `${JSON.stringify(packet, null, 2)}\n`);
-  writeFileSync(readmePath, packetReadme());
-  writeFileSync(chromeResultsPath, resultSheet("Chrome/Chromium"));
-  writeFileSync(firefoxResultsPath, resultSheet("Firefox"));
+  writeFileSync(readmePath, packetReadme(version));
+  writeFileSync(chromeResultsPath, resultSheet("Chrome/Chromium", version));
+  writeFileSync(firefoxResultsPath, resultSheet("Firefox", version));
 
   return {
     packetPath,
@@ -227,6 +261,7 @@ function main() {
     repoRoot,
     getArg("--output-dir") || `artifacts/manual-smoke/v${version}`
   );
+  assertNewOutputDirectory(repoRoot, outputDir);
 
   runNodeScript(repoRoot, "scripts/build-package.js", [
     "--target",

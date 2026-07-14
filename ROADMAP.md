@@ -8,7 +8,7 @@
 **Status**: Lean-core release candidate
 **Architecture**: Manifest V3, static declarative redirect rules, small content module loader
 **Storage schema**: v5 lean reset
-**Test coverage**: 201 Vitest tests across 22 suites
+**Test coverage**: 203 Vitest tests across 22 suites
 
 Old Reddit Enhanced is now focused on reliable old Reddit redirection with a
 small set of supporting controls:

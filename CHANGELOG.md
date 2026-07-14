@@ -28,10 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nag blocking**: Replaced granular categories with one toggle and one maintained selector set.
 - **Context menus**: Retained only old Reddit opening, subreddit exception, and subreddit mute actions.
 - **Support surface**: Retained external support links instead of in-extension report flows.
-- **Test suite**: Reduced coverage to supported behavior, now 201 Vitest tests across 22 files.
+- **Test suite**: Reduced coverage to supported behavior, now 203 Vitest tests across 22 files.
 - **Package tooling**: Build and package verification no longer require system `zip` or `unzip` binaries.
 
 ### Fixed
+
+- **Smoke evidence integrity**: Packet preparation now refuses outside-repository
+  or existing output directories, rejects browser-package version mismatches,
+  and labels result sheets from the staged manifest version.
 
 - **Video URL redirect**: URLs with a title slug after the post ID now redirect to the correct old Reddit comments path.
 - **Popup icon paths**: Popup and onboarding icon references now resolve inside staged browser packages.

@@ -80,6 +80,10 @@ AMO data-collection metadata remain unchanged unless separately approved.
 - `npm audit --omit=dev`: zero vulnerabilities.
 - Not run: Chrome/Firefox loading, live Reddit, browser commands, permission
   recovery, tagging, publishing, upload, or release.
+- 2026-07-13 evidence-integrity follow-up: packet output is now restricted to a
+  new repository-local directory, existing evidence cannot be overwritten,
+  Chrome/Firefox version mismatches fail closed, and generated headings use the
+  staged manifest version. The full Vitest suite passed 203 of 203 tests.
 
 ## Chrome Attempt Record
 

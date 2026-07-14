@@ -40,6 +40,9 @@ The final command rebuilds and verifies both packages sequentially and produces:
 For final release evidence, require `source.dirty` to be `false`. The packet
 always records `releaseAuthorized: false`; preparing or completing it does not
 authorize tagging, publishing, or store upload.
+Packet preparation refuses to overwrite an existing output directory. Preserve
+or move earlier evidence first, or pass a new ignored repository-local path with
+`npm run smoke:prepare -- --output-dir artifacts/manual-smoke/<unique-name>`.
 
 ## Load The Extension Locally
 
