@@ -1,7 +1,9 @@
-# Development Tooling Security Maintenance Plan
+# Development Tooling Security Maintenance
 
-**Status**: Completed locally
+**Status**: Completed and archived
+**Owner**: Jeremy Dawson
 **Started**: 2026-07-10
+**Completed**: 2026-07-13
 **Scope**: Resolve the documented dev-only npm audit findings through an explicit, validated tooling upgrade without changing extension behavior or using `npm audit fix --force`.
 
 ## Outcome Summary
@@ -11,7 +13,7 @@
 | Production audit       | 0 findings                                   | 0 findings                                         |
 | Full development audit | 15 findings (6 moderate, 6 high, 3 critical) | 0 findings                                         |
 | Direct vulnerable tool | `web-ext@8.10.0`                             | `web-ext@10.4.0`                                   |
-| Automated tests        | 200 passing                                  | 200 passing                                        |
+| Automated tests        | 200 passing                                  | 204 passing                                        |
 | Package validation     | Chrome and Firefox packages verified         | Chrome and Firefox packages verified               |
 | Firefox lint           | 0 errors, 1 future metadata notice           | 0 errors, 2 minimum-version compatibility warnings |
 
@@ -40,7 +42,7 @@ Firefox 140 is explicitly left to the release owner.
 
 ### 2. Capture the functional baseline
 
-- [x] Run the 200-test Vitest suite.
+- [x] Run the 204-test Vitest suite after integration with the staged smoke packet.
 - [x] Run ESLint, Prettier check, manifest validation, and version consistency.
 - [x] Build and verify both Chrome and Firefox packages.
 - [x] Run Firefox `web-ext lint` and record its existing data-collection-permissions notice.
@@ -72,13 +74,9 @@ Firefox 140 is explicitly left to the release owner.
 
 - [x] Remove the completed dev-only audit follow-up from `ROADMAP.md`.
 - [x] Add a concise unreleased changelog entry.
-- [~] Move this completed plan to `docs/archive/2026-07-10-dev-tooling-security-maintenance.md` after the change is merged.
-  - The plan remains active because GitHub Actions is currently unavailable at
-    the account level due to the confirmed billing/spending-limit blocker.
-- [~] Commit, open a PR, and merge only after all available checks are green.
-  - Local implementation commit: `593260c`.
-  - Push and PR creation are intentionally deferred because this repository has
-    push-triggered GitHub Actions and the account's confirmed billing/spending
-    blocker prevents jobs from starting. After Actions access is restored,
-    push `chore/dev-audit-toolchain`, open the PR, verify CI, merge, archive this
-    plan, and clean up the worktree and branches.
+- [x] Move this completed plan to `docs/archive/2026-07-10-dev-tooling-security-maintenance.md`.
+- [x] Prepare the human-authored branch for normal PR and CI validation after
+      GitHub Actions access was confirmed restored on 2026-07-13.
+  - Core local implementation commit: `593260c`.
+  - The integrated branch retains the reviewed Firefox 130 support decision in
+    `ROADMAP.md` and does not authorize a minimum-version change or release.

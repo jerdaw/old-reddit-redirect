@@ -3,6 +3,8 @@ import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
 import { listZipEntries } from "../scripts/zip-utils.js";
+import { createSmokePacket } from "../scripts/prepare-smoke-packet.js";
+import eslintConfig from "../eslint.config.js";
 
 const repoRoot = process.cwd();
 const testRoot = path.join(repoRoot, "build", "test-package-scripts");
@@ -24,6 +26,11 @@ describe.sequential("package scripts", () => {
 
   afterEach(() => {
     fs.rmSync(testRoot, { recursive: true, force: true });
+  });
+
+  it("keeps linked worktrees out of repository-wide lint", () => {
+    const ignoredPaths = eslintConfig.flatMap((entry) => entry.ignores || []);
+    expect(ignoredPaths).toContain(".worktrees/**");
   });
 
   it("stages the extension payload with required files", () => {
@@ -116,5 +123,166 @@ describe.sequential("package scripts", () => {
     expect(entries).toContain("src/pages/popup/popup.html");
     expect(entries.some((entry) => entry.startsWith("docs/"))).toBe(false);
     expect(entries).not.toContain("package-lock.json");
+  });
+
+  it("creates a no-release Chrome and Firefox smoke packet", () => {
+    const chromeZipPath = path.join(testRoot, "chrome.zip");
+    const firefoxZipPath = path.join(testRoot, "firefox.zip");
+    const outputDir = path.join(testRoot, "smoke-packet");
+
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "chrome",
+      "--stage-dir",
+      stageDir,
+      "--zip",
+      chromeZipPath,
+    ]);
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "firefox",
+      "--stage-dir",
+      firefoxStageDir,
+      "--zip",
+      firefoxZipPath,
+    ]);
+
+    const result = createSmokePacket({
+      repoRoot,
+      outputDir,
+      chromeStageDir: stageDir,
+      chromeZipPath,
+      firefoxStageDir,
+      firefoxZipPath,
+      sourceCommit: "test-commit",
+      sourceDirty: false,
+    });
+    const packet = JSON.parse(fs.readFileSync(result.packetPath, "utf8"));
+    const chromeResults = fs.readFileSync(result.chromeResultsPath, "utf8");
+    const firefoxResults = fs.readFileSync(result.firefoxResultsPath, "utf8");
+
+    expect(packet.releaseAuthorized).toBe(false);
+    expect(packet.published).toBe(false);
+    expect(packet.source).toEqual({ commit: "test-commit", dirty: false });
+    expect(packet.chrome.stageDir).not.toMatch(/^\//);
+    expect(packet.firefox.stageDir).not.toMatch(/^\//);
+    expect(packet.chrome.zipSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(packet.firefox.zipSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(packet.chrome.manifest.background.service_worker).toBe(
+      "src/core/background.js"
+    );
+    expect(packet.firefox.manifest.background.scripts).toContain(
+      "src/core/background.js"
+    );
+    expect(packet.firefox.manifest.strictMinVersion).toBe("130.0");
+    expect(packet.firefox.manifest.dataCollectionPermissionsPresent).toBe(true);
+    expect(packet.firefox.manifest.dataCollectionPermissions).toEqual({
+      required: ["none"],
+    });
+    expect(packet.firefox.minimumVersionChangeAuthorized).toBe(false);
+    expect(chromeResults).toMatch(/Tester:/);
+    expect(chromeResults).toContain(
+      `# Chrome/Chromium v${packet.version} Staged-Package Smoke Result`
+    );
+    expect(chromeResults).not.toMatch(/\[x\]/i);
+    expect(firefoxResults).toMatch(/Host permission recovery/);
+    expect(firefoxResults).toContain(
+      `# Firefox v${packet.version} Staged-Package Smoke Result`
+    );
+    expect(firefoxResults).not.toMatch(/\[x\]/i);
+  });
+
+  it("refuses packet output outside the repository or over existing evidence", () => {
+    const outsideOutput = path.resolve(repoRoot, "../outside-smoke-packet");
+    expect(() =>
+      createSmokePacket({
+        repoRoot,
+        outputDir: outsideOutput,
+        chromeStageDir: "missing",
+        chromeZipPath: "missing",
+        firefoxStageDir: "missing",
+        firefoxZipPath: "missing",
+        sourceCommit: "test-commit",
+        sourceDirty: false,
+      })
+    ).toThrow(/must stay inside the repository/);
+
+    const chromeZipPath = path.join(testRoot, "chrome.zip");
+    const firefoxZipPath = path.join(testRoot, "firefox.zip");
+    const outputDir = path.join(testRoot, "smoke-packet");
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "chrome",
+      "--stage-dir",
+      stageDir,
+      "--zip",
+      chromeZipPath,
+    ]);
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "firefox",
+      "--stage-dir",
+      firefoxStageDir,
+      "--zip",
+      firefoxZipPath,
+    ]);
+    const options = {
+      repoRoot,
+      outputDir,
+      chromeStageDir: stageDir,
+      chromeZipPath,
+      firefoxStageDir,
+      firefoxZipPath,
+      sourceCommit: "test-commit",
+      sourceDirty: false,
+    };
+
+    createSmokePacket(options);
+    expect(() => createSmokePacket(options)).toThrow(
+      /Smoke packet output already exists/
+    );
+  });
+
+  it("rejects mismatched Chrome and Firefox package versions", () => {
+    const chromeZipPath = path.join(testRoot, "chrome.zip");
+    const firefoxZipPath = path.join(testRoot, "firefox.zip");
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "chrome",
+      "--stage-dir",
+      stageDir,
+      "--zip",
+      chromeZipPath,
+    ]);
+    runNodeScript("scripts/build-package.js", [
+      "--target",
+      "firefox",
+      "--stage-dir",
+      firefoxStageDir,
+      "--zip",
+      firefoxZipPath,
+    ]);
+    const firefoxManifestPath = path.join(firefoxStageDir, "manifest.json");
+    const firefoxManifest = JSON.parse(
+      fs.readFileSync(firefoxManifestPath, "utf8")
+    );
+    firefoxManifest.version = "19.1.1";
+    fs.writeFileSync(
+      firefoxManifestPath,
+      `${JSON.stringify(firefoxManifest, null, 2)}\n`
+    );
+
+    expect(() =>
+      createSmokePacket({
+        repoRoot,
+        outputDir: path.join(testRoot, "mismatched-packet"),
+        chromeStageDir: stageDir,
+        chromeZipPath,
+        firefoxStageDir,
+        firefoxZipPath,
+        sourceCommit: "test-commit",
+        sourceDirty: false,
+      })
+    ).toThrow(/Chrome and Firefox package versions must match/);
   });
 });

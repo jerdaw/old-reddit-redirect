@@ -72,6 +72,7 @@ export default [
   {
     ignores: [
       "build/**",
+      ".worktrees/**",
       "node_modules/**",
       "*.zip",
       "_metadata/**",
